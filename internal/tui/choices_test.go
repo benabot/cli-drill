@@ -81,8 +81,8 @@ func TestMultipleChoiceEveryEmbeddedOption(t *testing.T) {
 				if choice == item.Answer.Primary {
 					correct = 1
 				}
-				if strings.HasPrefix(m.feedback, "Correct.") != (correct == 1) {
-					t.Fatalf("wrong feedback for %q: %s", choice, m.feedback)
+				if (m.answerState == answerCorrect) != (correct == 1) {
+					t.Fatalf("wrong feedback for %q: %v", choice, m.answerState)
 				}
 				for _, line := range strings.Split(item.Explanation, "\n") {
 					assertContains(t, m.View(), line)
@@ -181,8 +181,8 @@ func TestMultipleChoiceTransitionsResetSelectionAndPreserveText(t *testing.T) {
 		assertNotContains(t, m.View(), "Choix")
 		m = press(t, m, tea.KeyRunes, []rune("pwd")...)
 		m = press(t, m, tea.KeyEnter)
-		if !strings.HasPrefix(m.feedback, "Correct.") {
-			t.Fatalf("text exercise regressed: %s", m.feedback)
+		if m.answerState != answerCorrect {
+			t.Fatalf("text exercise regressed: %v", m.answerState)
 		}
 		m = press(t, m, tea.KeyEnter)
 	}
@@ -266,7 +266,7 @@ func TestMultipleChoiceSaveFailureRetainsSelectionForRetry(t *testing.T) {
 		m = press(t, m, tea.KeyEnter)
 		assertContains(t, m.View(), "Progress could not be saved")
 		assertContains(t, m.View(), "> wrong")
-		if m.feedback != "" || m.summary.Total != 0 || m.itemIndex != 0 {
+		if m.answerState != answerPending || m.summary.Total != 0 || m.itemIndex != 0 {
 			t.Fatal("failed save consumed the choice")
 		}
 		assertSavedRecording(t, target, 0, 0)

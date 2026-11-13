@@ -60,7 +60,7 @@ func (m model) page() readablePage {
 	actions := styles.Footer.Render(m.wrapActions(m.footer()))
 	bottom := actions
 	var input string
-	if m.screen == screenTraining && m.currentItem() != nil && !m.isMultipleChoice() && m.feedback == "" {
+	if m.screen == screenTraining && m.currentItem() != nil && !m.isMultipleChoice() && m.answerState == answerPending {
 		input = m.wrap(m.input.View())
 		bottom = styles.Muted.Render("Réponse") + "\n" + input + "\n" + bottom
 	}

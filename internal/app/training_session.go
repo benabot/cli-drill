@@ -35,7 +35,7 @@ func runTrainingFrom(opts Options, selected chapter.Chapter, state progress.Prog
 		return errCaptureUnavailable
 	}
 	reader := bufio.NewReader(opts.In)
-	view := newTextTrainingView(opts.Out)
+	view := newTextTrainingView(opts.Out, opts.Messages)
 	visit := chapter.NewVisit(selected, opts.AllExercises)
 
 	for visit.HasNext() {

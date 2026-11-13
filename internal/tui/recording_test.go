@@ -11,6 +11,7 @@ import (
 
 	"github.com/benabot/cli-drill/internal/chapter"
 	"github.com/benabot/cli-drill/internal/exercise"
+	"github.com/benabot/cli-drill/internal/i18n"
 	"github.com/benabot/cli-drill/internal/progress"
 	tea "github.com/charmbracelet/bubbletea"
 )
@@ -26,7 +27,7 @@ func recordingChapter() chapter.Chapter {
 	return result
 }
 
-func recordingModel(t *testing.T, path, entry string) model {
+func recordingModel(t *testing.T, path string, entry homeAction) model {
 	t.Helper()
 	m := newModel(Options{Chapters: []chapter.Chapter{recordingChapter()}, ProgressPath: path})
 	m.home.Select(homeActionIndex(entry))
@@ -79,8 +80,8 @@ func assertQuitCommand(t *testing.T, cmd tea.Cmd) {
 }
 
 func TestTUIRecordsEachTextSubmissionBeforeAdvancing(t *testing.T) {
-	for _, entry := range []string{homeActionStartTraining, homeActionBrowse} {
-		t.Run(entry, func(t *testing.T) {
+	for _, entry := range []homeAction{homeActionStartTraining, homeActionBrowse} {
+		t.Run(homeItems(i18n.Catalog{})[homeActionIndex(entry)].(listItem).title, func(t *testing.T) {
 			path := recordingPath(t)
 			m := recordingModel(t, path, entry)
 			correct := 0
@@ -209,7 +210,7 @@ func TestTUISaveFailureRetainsAnswerForRetry(t *testing.T) {
 	for range 2 {
 		m = press(t, m, tea.KeyEnter)
 		assertContains(t, m.View(), "Progress could not be saved")
-		if m.feedback != "" || m.summary.Total != 0 || m.itemIndex != 0 || m.input.Value() != "pwd" {
+		if m.answerState != answerPending || m.summary.Total != 0 || m.itemIndex != 0 || m.input.Value() != "pwd" {
 			t.Fatal("failed save advanced or consumed the answer")
 		}
 		got, err := os.ReadFile(target)
@@ -235,7 +236,7 @@ func TestTUISaveFailureCanQuitWithoutPersisting(t *testing.T) {
 	m = press(t, m, tea.KeyEnter)
 	assertScreen(t, m, screenTraining)
 	assertContains(t, m.View(), "Progress could not be saved")
-	if m.feedback != "" || m.summary.Total != 0 || m.summary.Correct != 0 || len(m.summary.Missed) != 0 ||
+	if m.answerState != answerPending || m.summary.Total != 0 || m.summary.Correct != 0 || len(m.summary.Missed) != 0 ||
 		m.itemIndex != 0 || m.input.Value() != "pwd" {
 		t.Fatal("failed save advanced or consumed the answer")
 	}
@@ -279,8 +280,8 @@ func TestTUIReadFailureIsVisibleAndNeverOverwritten(t *testing.T) {
 }
 
 func TestTUIKeyRoutesDoNotRecordNavigation(t *testing.T) {
-	for _, entry := range []string{homeActionBrowse, homeActionShortcuts} {
-		t.Run(entry, func(t *testing.T) {
+	for _, entry := range []homeAction{homeActionBrowse, homeActionShortcuts} {
+		t.Run(homeItems(i18n.Catalog{})[homeActionIndex(entry)].(listItem).title, func(t *testing.T) {
 			path := recordingPath(t)
 			m := newModel(Options{Chapters: []chapter.Chapter{keySequenceChapter()}, ProgressPath: path})
 			m.home.Select(homeActionIndex(entry))

@@ -8,6 +8,7 @@ import (
 	"github.com/benabot/cli-drill/data"
 	"github.com/benabot/cli-drill/internal/chapter"
 	"github.com/benabot/cli-drill/internal/exercise"
+	"github.com/benabot/cli-drill/internal/i18n"
 	tea "github.com/charmbracelet/bubbletea"
 	"github.com/charmbracelet/lipgloss"
 )
@@ -58,16 +59,16 @@ func TestChaptersKeepDescriptionInDetailAndShowCompactMetadata(t *testing.T) {
 	m := newTestModel(t, Options{Chapters: []chapter.Chapter{first, second}})
 	resized, _ := m.Update(tea.WindowSizeMsg{Width: 80, Height: 24})
 	m = resized.(model)
-	m.home.Select(homeActionIndex("Browse chapters"))
+	m.home.Select(homeActionIndex(homeActionBrowse))
 	m = press(t, m, tea.KeyEnter)
 
 	view := m.View()
 	wantFooter := footerText(footerNavigation)
 
 	assertContains(t, view, "│ Raccourcis terminal")
-	assertContains(t, view, "Exercices éligibles : 1/1 · 01-raccourcis-terminal")
+	assertContains(t, view, "Eligible exercises: 1/1 · 01-raccourcis-terminal")
 	assertNotContains(t, view, "Memoriser les raccourcis")
-	assertContains(t, view, "Exercices éligibles : 1/1 · 02-navigation-shell")
+	assertContains(t, view, "Eligible exercises: 1/1 · 02-navigation-shell")
 	assertNotContains(t, view, "Move between directories")
 	assertContains(t, m.chapterList.Items()[1].FilterValue(), second.Description)
 	if width, height := lipgloss.Size(view); width > 80 || height > 24 {
@@ -119,7 +120,7 @@ func TestCompactChapterListPagesThroughEmbeddedCorpusAt80Columns(t *testing.T) {
 func TestNavigationHomeChaptersDetailBackHome(t *testing.T) {
 	m := newTestModel(t, Options{})
 
-	m.home.Select(homeActionIndex("Browse chapters"))
+	m.home.Select(homeActionIndex(homeActionBrowse))
 	m = press(t, m, tea.KeyEnter)
 	assertScreen(t, m, screenChapters)
 
@@ -137,7 +138,7 @@ func TestNavigationHomeChaptersDetailBackHome(t *testing.T) {
 
 func TestChapterDetailStartsTraining(t *testing.T) {
 	m := newTestModel(t, Options{})
-	m.home.Select(homeActionIndex("Browse chapters"))
+	m.home.Select(homeActionIndex(homeActionBrowse))
 	m = press(t, m, tea.KeyEnter)
 	m = press(t, m, tea.KeyEnter)
 
@@ -150,7 +151,7 @@ func TestChapterDetailStartsTraining(t *testing.T) {
 
 func TestChapterDetailShowsCLIOnlyGuidanceForKeySequence(t *testing.T) {
 	m := newTestModel(t, Options{Chapters: []chapter.Chapter{keySequenceChapter()}})
-	m.home.Select(homeActionIndex("Browse chapters"))
+	m.home.Select(homeActionIndex(homeActionBrowse))
 	m = press(t, m, tea.KeyEnter)
 	m = press(t, m, tea.KeyEnter)
 
@@ -163,7 +164,7 @@ func TestChapterDetailShowsCLIOnlyGuidanceForKeySequence(t *testing.T) {
 
 func TestChapterDetailKeySequenceFooterOffersRunInCLI(t *testing.T) {
 	m := newTestModel(t, Options{Chapters: []chapter.Chapter{keySequenceChapter()}})
-	m.home.Select(homeActionIndex("Browse chapters"))
+	m.home.Select(homeActionIndex(homeActionBrowse))
 	m = press(t, m, tea.KeyEnter)
 	m = press(t, m, tea.KeyEnter)
 
@@ -172,7 +173,7 @@ func TestChapterDetailKeySequenceFooterOffersRunInCLI(t *testing.T) {
 
 func TestChapterDetailDoesNotStartBubbleTrainingForKeySequence(t *testing.T) {
 	m := newTestModel(t, Options{Chapters: []chapter.Chapter{keySequenceChapter()}})
-	m.home.Select(homeActionIndex("Browse chapters"))
+	m.home.Select(homeActionIndex(homeActionBrowse))
 	m = press(t, m, tea.KeyEnter)
 	m = press(t, m, tea.KeyEnter)
 
@@ -184,7 +185,7 @@ func TestChapterDetailDoesNotStartBubbleTrainingForKeySequence(t *testing.T) {
 
 func TestChapterDetailKeySequenceEnterReturnsCLITrainIntent(t *testing.T) {
 	m := newTestModel(t, Options{Chapters: []chapter.Chapter{keySequenceChapter()}})
-	m.home.Select(homeActionIndex("Browse chapters"))
+	m.home.Select(homeActionIndex(homeActionBrowse))
 	m = press(t, m, tea.KeyEnter)
 	m = press(t, m, tea.KeyEnter)
 
@@ -205,7 +206,7 @@ func TestChapterDetailKeySequenceEnterReturnsCLITrainIntent(t *testing.T) {
 
 func TestChapterDetailStillStartsBubbleTrainingForTextChapter(t *testing.T) {
 	m := newTestModel(t, Options{Chapters: []chapter.Chapter{textChapter()}})
-	m.home.Select(homeActionIndex("Browse chapters"))
+	m.home.Select(homeActionIndex(homeActionBrowse))
 	m = press(t, m, tea.KeyEnter)
 	m = press(t, m, tea.KeyEnter)
 
@@ -218,7 +219,7 @@ func TestChapterDetailStillStartsBubbleTrainingForTextChapter(t *testing.T) {
 
 func TestTrainingTextInputKeepsPrintableKeysInTheAnswer(t *testing.T) {
 	m := newTestModel(t, Options{Chapters: []chapter.Chapter{textChapter()}})
-	m.home.Select(homeActionIndex("Browse chapters"))
+	m.home.Select(homeActionIndex(homeActionBrowse))
 	m = press(t, m, tea.KeyEnter)
 	m = press(t, m, tea.KeyEnter)
 	m = press(t, m, tea.KeyEnter)
@@ -299,8 +300,8 @@ func TestTrainingSummaryShowsMissedAnswersAndOffersRetry(t *testing.T) {
 	assertNotContains(t, m.View(), "Explication")
 	m.input.SetValue("Ctrl+L")
 	m = press(t, m, tea.KeyEnter)
-	assertContains(t, m.View(), "Réponse incorrecte.")
-	assertContains(t, m.View(), "Réponse attendue : Ctrl+A")
+	assertContains(t, m.View(), "Incorrect answer.")
+	assertContains(t, m.View(), "Expected answer: Ctrl+A")
 	assertContains(t, m.View(), "Explication")
 	assertContains(t, m.View(), "Ctrl+A place le curseur au debut.")
 	m = press(t, m, tea.KeyEnter)
@@ -310,7 +311,7 @@ func TestTrainingSummaryShowsMissedAnswersAndOffersRetry(t *testing.T) {
 	assertContains(t, view, "Bonnes réponses : 0/1")
 	assertContains(t, view, "À revoir")
 	assertContains(t, view, "Aller au debut de ligne")
-	assertContains(t, view, "Réponse attendue : Ctrl+A")
+	assertContains(t, view, "Expected answer: Ctrl+A")
 	assertContains(t, view, "Ta réponse : Ctrl+L")
 	assertContains(t, view, "r Revoir mes erreurs")
 
@@ -362,7 +363,7 @@ func TestFooterHintsAreContextual(t *testing.T) {
 	assertContains(t, m.View(), "h help")
 	assertContains(t, m.View(), "q quit")
 
-	m.home.Select(homeActionIndex("Browse chapters"))
+	m.home.Select(homeActionIndex(homeActionBrowse))
 	m = press(t, m, tea.KeyEnter)
 	m = press(t, m, tea.KeyEnter)
 
@@ -373,7 +374,7 @@ func TestFooterHintsAreContextual(t *testing.T) {
 
 func TestBackAndQuitKeys(t *testing.T) {
 	m := newTestModel(t, Options{})
-	m.home.Select(homeActionIndex("My progress"))
+	m.home.Select(homeActionIndex(homeActionStats))
 	m = press(t, m, tea.KeyEnter)
 	assertScreen(t, m, screenStats)
 
@@ -400,7 +401,7 @@ func newTestModel(t *testing.T, opts Options) model {
 func newTrainingModel(t *testing.T) model {
 	t.Helper()
 	m := newTestModel(t, Options{Chapters: []chapter.Chapter{textChapter()}})
-	m.home.Select(homeActionIndex("Browse chapters"))
+	m.home.Select(homeActionIndex(homeActionBrowse))
 	m = press(t, m, tea.KeyEnter)
 	m = press(t, m, tea.KeyEnter)
 	m = press(t, m, tea.KeyEnter)
@@ -471,13 +472,13 @@ func assertNotContains(t *testing.T, value, needle string) {
 	}
 }
 
-func homeActionIndex(title string) int {
-	for i, action := range homeActions {
-		if action.title == title {
+func homeActionIndex(id homeAction) int {
+	for i, item := range homeItems(i18n.Catalog{}) {
+		if item.(listItem).action == id {
 			return i
 		}
 	}
-	return 0
+	panic("unknown home action")
 }
 
 func startTestTraining(t *testing.T, m model) model {

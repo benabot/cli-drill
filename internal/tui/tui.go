@@ -9,6 +9,7 @@ import (
 	"github.com/atotto/clipboard"
 	"github.com/benabot/cli-drill/internal/chapter"
 	"github.com/benabot/cli-drill/internal/exercise"
+	"github.com/benabot/cli-drill/internal/i18n"
 	"github.com/benabot/cli-drill/internal/progress"
 	"github.com/charmbracelet/bubbles/list"
 	"github.com/charmbracelet/bubbles/textinput"
@@ -29,17 +30,26 @@ const (
 	screenPreferences
 )
 
+type homeAction uint8
+
 const (
-	homeActionStartTraining = "Start training"
-	homeActionBrowse        = "Browse chapters"
-	homeActionShortcuts     = "Keyboard shortcuts"
-	homeActionStats         = "My progress"
-	homeActionPreferences   = "Preferences"
-	homeActionQuit          = "Quit"
+	homeActionStartTraining homeAction = iota + 1
+	homeActionBrowse
+	homeActionShortcuts
+	homeActionStats
+	homeActionPreferences
+	homeActionQuit
+)
+
+type answerState uint8
+
+const (
+	answerPending answerState = iota
+	answerCorrect
+	answerIncorrect
 )
 
 const homeTagline = "Learn the terminal by doing."
-const incorrectAnswer = "Réponse incorrecte."
 
 var homeASCIIBanner = []string{
 	"   ____ _     ___               _      _ _ _",
@@ -66,23 +76,30 @@ const (
 	footerHome
 )
 
-var homeActions = []listItem{
-	{title: homeActionStartTraining, description: "Begin a built-in chapter. No setup required."},
-	{title: homeActionBrowse, description: "Choose a chapter and inspect its exercises."},
-	{title: homeActionShortcuts, description: "Practise keyboard shortcuts with real key capture."},
-	{title: homeActionStats, description: "Review local training progress."},
-	{title: homeActionPreferences, description: "Choose CLI modules and a default difficulty."},
-	{title: homeActionQuit, description: "Close cli-drill."},
+func homeItems(messages i18n.Catalog) []list.Item {
+	text := messages.Home()
+	item := func(action homeAction, text i18n.ActionText) listItem {
+		return listItem{action: action, title: text.Title, description: text.Description}
+	}
+	return []list.Item{
+		item(homeActionStartTraining, text.StartTraining),
+		item(homeActionBrowse, text.Browse),
+		item(homeActionShortcuts, text.Shortcuts),
+		item(homeActionStats, text.Progress),
+		item(homeActionPreferences, text.Preferences),
+		item(homeActionQuit, text.Quit),
+	}
 }
 
 type Options struct {
 	In                 io.Reader
 	Out                io.Writer
 	Chapters           []chapter.Chapter
+	Messages           i18n.Catalog
 	ProgressPath       string
 	LoadPreferences    func() ([]string, chapter.Difficulty, error)
 	SavePreferences    func([]string, chapter.Difficulty) error
-	CaptureUnavailable string
+	CaptureUnavailable bool
 }
 
 type Result struct {
@@ -102,6 +119,7 @@ func pasteTrainingAnswer() tea.Msg {
 }
 
 type listItem struct {
+	action            homeAction
 	title             string
 	description       string
 	searchDescription string
@@ -146,8 +164,10 @@ func newTUIStyles() tuiStyleSet {
 
 type model struct {
 	screen             screen
+	messages           i18n.Catalog
 	home               list.Model
 	chapterList        list.Model
+	browserScope       chapter.ExerciseScope
 	preferences        preferencesScreen
 	input              textinput.Model
 	chapters           []chapter.Chapter
@@ -157,7 +177,7 @@ type model struct {
 	chapterIndex       int
 	itemIndex          int
 	choiceIndex        int
-	feedback           string
+	answerState        answerState
 	summary            chapter.BatchResult
 	firstSummary       chapter.BatchResult
 	reviewing          bool
@@ -170,7 +190,7 @@ type model struct {
 	detailAll          bool
 	detailScope        chapter.ExerciseScope
 	browserNotice      string
-	captureUnavailable string
+	captureUnavailable bool
 	session            chapter.Chapter
 	visit              chapter.Visit
 	width, height      int
@@ -214,12 +234,7 @@ func newModel(opts Options) model {
 		Foreground(lipgloss.Color("177")).
 		BorderForeground(lipgloss.Color("177"))
 
-	homeItems := make([]list.Item, 0, len(homeActions))
-	for i, action := range homeActions {
-		action.index = i
-		homeItems = append(homeItems, action)
-	}
-	home := list.New(homeItems, delegate, 80, 24)
+	home := list.New(homeItems(opts.Messages), delegate, 80, 24)
 	home.Title = "Actions"
 	home.SetShowStatusBar(false)
 	home.SetFilteringEnabled(false)
@@ -238,7 +253,6 @@ func newModel(opts Options) model {
 	chapterDelegate.Styles.SelectedDesc = chapterDelegate.Styles.SelectedDesc.
 		Foreground(secondary).BorderForeground(accent)
 	chapterList := list.New(nil, chapterDelegate, 80, 20)
-	chapterList.Title = "Chapters"
 	chapterList.SetShowTitle(false)
 	chapterList.SetShowStatusBar(false)
 	chapterList.SetShowHelp(false)
@@ -250,6 +264,7 @@ func newModel(opts Options) model {
 	preferences := newPreferencesScreen(opts, delegate)
 	return model{
 		screen:             screenHome,
+		messages:           opts.Messages,
 		home:               home,
 		chapterList:        chapterList,
 		preferences:        preferences,
@@ -270,7 +285,7 @@ func (m model) Init() tea.Cmd {
 func (m model) Update(msg tea.Msg) (tea.Model, tea.Cmd) {
 	switch msg := msg.(type) {
 	case trainingPasteMsg:
-		if m.screen != screenTraining || m.feedback != "" || m.isMultipleChoice() {
+		if m.screen != screenTraining || m.answerState != answerPending || m.isMultipleChoice() {
 			return m, nil
 		}
 		if msg.err != nil {
@@ -327,7 +342,7 @@ func (m model) Update(msg tea.Msg) (tea.Model, tea.Cmd) {
 			return m, nil
 		}
 		if m.screen == screenTraining {
-			if m.feedback == "" && !m.isMultipleChoice() && msg.Type == tea.KeyRunes && strings.ContainsAny(string(msg.Runes), "\r\n") {
+			if m.answerState == answerPending && !m.isMultipleChoice() && msg.Type == tea.KeyRunes && strings.ContainsAny(string(msg.Runes), "\r\n") {
 				m.input.Err = errors.New("Paste rejected: enter the answer on a single line.")
 				return m, nil
 			}
@@ -340,11 +355,11 @@ func (m model) Update(msg tea.Msg) (tea.Model, tea.Cmd) {
 			case "enter":
 				return m.handleEnter()
 			case "ctrl+v":
-				if m.feedback == "" && !m.isMultipleChoice() {
+				if m.answerState == answerPending && !m.isMultipleChoice() {
 					return m, pasteTrainingAnswer
 				}
 			}
-			if m.feedback == "" {
+			if m.answerState == answerPending {
 				if m.isMultipleChoice() {
 					if !msg.Paste {
 						switch msg.String() {
@@ -451,7 +466,7 @@ func (m model) handleEnter() (tea.Model, tea.Cmd) {
 		if !ok {
 			return m, nil
 		}
-		switch selected.title {
+		switch selected.action {
 		case homeActionStartTraining:
 			m.openChapters(false)
 			i := m.filter.FirstTextChapter(m.chapters)
@@ -488,11 +503,7 @@ func (m model) handleEnter() (tea.Model, tea.Cmd) {
 		if !ok {
 			return m, nil
 		}
-		scope := chapter.AllExercises
-		if m.chapterList.Title == homeActionShortcuts {
-			scope = chapter.KeyExercises
-		}
-		m.openDetail(selected.index, scope)
+		m.openDetail(selected.index, m.browserScope)
 		return m, nil
 	case screenChapterDetail:
 		m.refreshSessionFilter()
@@ -524,7 +535,7 @@ func (m *model) openChapters(shortcutsOnly bool) {
 		}
 		items = append(items, listItem{
 			title:             current.Title,
-			description:       fmt.Sprintf("Exercices éligibles : %d/%d · %s", count, len(current.Items), current.ID),
+			description:       m.messages.EligibleExercises(count, len(current.Items), current.ID),
 			searchDescription: current.Description,
 			index:             i,
 		})
@@ -532,15 +543,12 @@ func (m *model) openChapters(shortcutsOnly bool) {
 	m.chapterList.ResetFilter()
 	m.chapterList.SetItems(items)
 	m.chapterList.Select(0)
-	m.chapterList.Title = "Chapters"
-	if shortcutsOnly {
-		m.chapterList.Title = homeActionShortcuts
-		if len(items) == 0 {
-			m.browserNotice = fmt.Sprintf("No eligible keyboard shortcuts at %s difficulty.\nCheck enabled CLI modules or choose another level via Browse chapters.", m.filter.Difficulty)
-		}
+	m.browserScope = scope
+	if shortcutsOnly && len(items) == 0 {
+		m.browserNotice = m.messages.NoEligibleShortcuts(string(m.filter.Difficulty))
 	}
 	m.screen = screenChapters
-	m.feedback = ""
+	m.answerState = answerPending
 	m.showHelp = false
 	m.scrollOffset = 0
 }
@@ -574,11 +582,11 @@ func (m model) answerOrAdvance() model {
 		m.screen = screenHome
 		return m
 	}
-	if m.feedback != "" {
+	if m.answerState != answerPending {
 		m.itemIndex++
 		m.scrollOffset = 0
 		m.choiceIndex = 0
-		m.feedback = ""
+		m.answerState = answerPending
 		m.input.SetValue("")
 		if m.currentItem() == nil {
 			m.screen = screenTrainingSummary
@@ -607,9 +615,9 @@ func (m model) answerOrAdvance() model {
 	m.scrollOffset = 0
 	m.summary.Record(*current, answered, correct)
 	if correct {
-		m.feedback = "Correct."
+		m.answerState = answerCorrect
 	} else {
-		m.feedback = incorrectAnswer
+		m.answerState = answerIncorrect
 	}
 	return m
 }
@@ -675,9 +683,9 @@ func (m model) chaptersView() string {
 
 func (m model) chaptersHeader() string {
 	styles := newTUIStyles()
-	title := "Chapitres"
-	if m.chapterList.Title == homeActionShortcuts {
-		title = "Raccourcis clavier"
+	title := m.messages.ChaptersTitle()
+	if m.browserScope == chapter.KeyExercises {
+		title = m.messages.Home().Shortcuts.Title
 	}
 	return strings.Join([]string{
 		styles.ScreenTitle.Render(title),
@@ -736,8 +744,8 @@ func (m model) chapterDetailView() string {
 		lines = append(lines, styles.Info.Render("Tous les exercices de ce filtre sont acquis. Choisis Réviser avec m, ou le parcours intégral avec a."))
 	case prepared.HasKeyExercises():
 		lines = append(lines, styles.Info.Render("Capture réelle des raccourcis dans un mode dédié."))
-		if m.captureUnavailable != "" {
-			lines = append(lines, styles.Warning.Render(m.captureUnavailable))
+		if m.captureUnavailable {
+			lines = append(lines, styles.Warning.Render(m.messages.CaptureUnavailable()))
 		}
 	}
 	lines = append(lines,
@@ -766,15 +774,18 @@ func (m model) trainingView() string {
 	if m.height == 0 || m.height >= 20 {
 		lines = append(lines, m.separator())
 	}
-	if m.feedback == incorrectAnswer {
-		lines = append(lines, styles.Warning.Render(m.feedback))
-	} else if m.feedback != "" {
-		lines = append(lines, styles.Success.Render(m.feedback))
-	} else if !m.isMultipleChoice() && m.input.Err != nil {
-		lines = append(lines, styles.Warning.Render(m.input.Err.Error()))
+	switch m.answerState {
+	case answerIncorrect:
+		lines = append(lines, styles.Warning.Render(m.messages.IncorrectAnswer()))
+	case answerCorrect:
+		lines = append(lines, styles.Success.Render(m.messages.CorrectAnswer()))
+	case answerPending:
+		if !m.isMultipleChoice() && m.input.Err != nil {
+			lines = append(lines, styles.Warning.Render(m.input.Err.Error()))
+		}
 	}
 	lines = append(lines, styles.Muted.Render("Question"), current.Prompt)
-	if m.feedback == "" {
+	if m.answerState == answerPending {
 		if m.isMultipleChoice() {
 			lines = append(lines, "", styles.Muted.Render("Choix"))
 			for i, choice := range current.Choices {
@@ -792,8 +803,8 @@ func (m model) trainingView() string {
 		answer = current.Choices[m.choiceIndex]
 	}
 	lines = append(lines, "", styles.Muted.Render("Réponse"), m.answerLine("> ", answer))
-	if m.feedback == incorrectAnswer {
-		lines = append(lines, m.answerLine("Réponse attendue : ", current.Answer.Primary))
+	if m.answerState == answerIncorrect {
+		lines = append(lines, m.answerLine(m.messages.ExpectedAnswerLabel()+" ", current.Answer.Primary))
 	}
 	if current.Explanation != "" {
 		lines = append(lines, styles.Muted.Render("Explication"), current.Explanation)
@@ -836,7 +847,7 @@ func (m model) trainingSummaryView() string {
 		}
 		lines = append(lines,
 			missed.Item.Prompt,
-			styles.Muted.Render(m.answerLine("Réponse attendue : ", missed.Item.Answer.Primary)),
+			styles.Muted.Render(m.answerLine(m.messages.ExpectedAnswerLabel()+" ", missed.Item.Answer.Primary)),
 			styles.Muted.Render(m.answerLine("Ta réponse : ", valueOrFallback(missed.Answered, "(vide)"))),
 		)
 	}
@@ -936,7 +947,7 @@ func (m model) footerContext() footerContext {
 		if current := m.currentChapter(); current != nil {
 			selected := *current
 			selected.Items = m.detailFilter().VisitItems(selected, m.detailScope, m.detailMode, m.detailAll, m.progress.CompletedExercises)
-			if len(selected.Items) == 0 || (selected.HasKeyExercises() && m.captureUnavailable != "") {
+			if len(selected.Items) == 0 || (selected.HasKeyExercises() && m.captureUnavailable) {
 				return footerReadOnly
 			}
 			if selected.HasKeyExercises() {
@@ -945,7 +956,7 @@ func (m model) footerContext() footerContext {
 		}
 		return footerChapterDetail
 	case screenTraining:
-		if m.feedback != "" {
+		if m.answerState != answerPending {
 			return footerTextFeedback
 		}
 		if m.isMultipleChoice() {

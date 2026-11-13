@@ -43,7 +43,7 @@ func TestKeyboardShortcutsReuseBrowserAndOriginalChapterIndices(t *testing.T) {
 	first.ID, first.Title = "keys-one", "Keys one"
 	second.ID, second.Title = "keys-two", "Keys two"
 	m := newTestModel(t, Options{Chapters: []chapter.Chapter{textChapter(), first, textChapter(), second}})
-	m.home.Select(homeActionIndex("Keyboard shortcuts"))
+	m.home.Select(homeActionIndex(homeActionShortcuts))
 	m = press(t, m, tea.KeyEnter)
 	assertScreen(t, m, screenChapters)
 	if len(m.chapterList.Items()) != 2 {
@@ -65,7 +65,7 @@ func TestKeyboardShortcutsReuseBrowserAndOriginalChapterIndices(t *testing.T) {
 		t.Fatal("back lost the keyboard-only browser")
 	}
 	m = press(t, m, tea.KeyRunes, 'g')
-	m.home.Select(homeActionIndex("Browse chapters"))
+	m.home.Select(homeActionIndex(homeActionBrowse))
 	m = press(t, m, tea.KeyEnter)
 	if len(m.chapterList.Items()) != 4 {
 		t.Fatal("Browse chapters did not restore the complete corpus")
@@ -74,7 +74,7 @@ func TestKeyboardShortcutsReuseBrowserAndOriginalChapterIndices(t *testing.T) {
 
 func TestChapterFilterOwnsPrintableKeysAndBackspace(t *testing.T) {
 	m := newTestModel(t, Options{})
-	m.home.Select(homeActionIndex("Browse chapters"))
+	m.home.Select(homeActionIndex(homeActionBrowse))
 	m = press(t, m, tea.KeyEnter)
 	m = press(t, m, tea.KeyRunes, '/')
 	for _, key := range []rune{'g', 'h', 'q'} {
@@ -99,7 +99,7 @@ func TestChapterFilterOwnsPrintableKeysAndBackspace(t *testing.T) {
 
 func TestMyProgressHasNoDirectoryCounter(t *testing.T) {
 	m := newTestModel(t, Options{})
-	m.home.Select(homeActionIndex("My progress"))
+	m.home.Select(homeActionIndex(homeActionStats))
 	m = press(t, m, tea.KeyEnter)
 	assertScreen(t, m, screenStats)
 	assertContains(t, m.View(), "Ma progression")
@@ -111,13 +111,19 @@ func TestMyProgressHasNoDirectoryCounter(t *testing.T) {
 }
 
 func TestNavigationScreensFitTerminalDimensions(t *testing.T) {
-	for _, action := range []string{"Home", "Browse chapters", "Keyboard shortcuts", "My progress"} {
-		t.Run(action, func(t *testing.T) {
+	for _, action := range []struct {
+		name string
+		id   homeAction
+	}{
+		{"Home", 0}, {"Browse chapters", homeActionBrowse},
+		{"Keyboard shortcuts", homeActionShortcuts}, {"My progress", homeActionStats},
+	} {
+		t.Run(action.name, func(t *testing.T) {
 			m := newTestModel(t, Options{Chapters: []chapter.Chapter{keySequenceChapter()}})
 			updated, _ := m.Update(tea.WindowSizeMsg{Width: 80, Height: 24})
 			m = updated.(model)
-			if action != "Home" {
-				m.home.Select(homeActionIndex(action))
+			if action.id != 0 {
+				m.home.Select(homeActionIndex(action.id))
 				m = press(t, m, tea.KeyEnter)
 			}
 			view := m.View()

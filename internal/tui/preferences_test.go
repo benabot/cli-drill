@@ -100,7 +100,7 @@ func TestPreferencesFailuresRemainVisible(t *testing.T) {
 		t.Fatalf("invalid loaded state reached the writer: %d attempts", attempts)
 	}
 	m = press(t, m, tea.KeyEsc)
-	m.home.Select(homeActionIndex("Start training"))
+	m.home.Select(homeActionIndex(homeActionStartTraining))
 	m = press(t, m, tea.KeyEnter)
 	assertScreen(t, m, screenTraining)
 }
@@ -136,7 +136,7 @@ func TestPreferencesFitTerminalAndPaginate(t *testing.T) {
 
 func openTestPreferences(t *testing.T, m model) model {
 	t.Helper()
-	m.home.Select(homeActionIndex("Preferences"))
+	m.home.Select(homeActionIndex(homeActionPreferences))
 	m = press(t, m, tea.KeyEnter)
 	assertScreen(t, m, screenPreferences)
 	return m

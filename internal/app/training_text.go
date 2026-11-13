@@ -7,17 +7,19 @@ import (
 
 	"github.com/benabot/cli-drill/internal/chapter"
 	"github.com/benabot/cli-drill/internal/exercise"
+	"github.com/benabot/cli-drill/internal/i18n"
 	"github.com/charmbracelet/lipgloss"
 )
 
 type textTrainingView struct {
 	out                     io.Writer
+	messages                i18n.Catalog
 	title, label, secondary lipgloss.Style
 	success, failure        lipgloss.Style
 }
 
-func newTextTrainingView(out io.Writer) textTrainingView {
-	view := textTrainingView{out: out}
+func newTextTrainingView(out io.Writer, messages i18n.Catalog) textTrainingView {
+	view := textTrainingView{out: out, messages: messages}
 	if terminalStylesAllowed(out) {
 		style := lipgloss.NewRenderer(out).NewStyle()
 		view.title = style.Bold(true).Foreground(lipgloss.Color("6"))
@@ -56,10 +58,10 @@ func (v textTrainingView) question(item chapter.Item, number, total int) {
 
 func (v textTrainingView) feedback(item chapter.Item, correct bool) {
 	if correct {
-		_, _ = fmt.Fprintf(v.out, "\n%s\n", v.success.Render("Correct."))
+		_, _ = fmt.Fprintf(v.out, "\n%s\n", v.success.Render(v.messages.CorrectAnswer()))
 	} else {
-		_, _ = fmt.Fprintf(v.out, "\n%s\n%s %s\n", v.failure.Render("Réponse incorrecte."),
-			v.label.Render("Réponse attendue :"), item.Answer.Primary)
+		_, _ = fmt.Fprintf(v.out, "\n%s\n%s %s\n", v.failure.Render(v.messages.IncorrectAnswer()),
+			v.label.Render(v.messages.ExpectedAnswerLabel()), item.Answer.Primary)
 	}
 	if item.Explanation != "" {
 		_, _ = fmt.Fprintf(v.out, "\n%s\n%s\n", v.secondary.Render("Explication"), item.Explanation)

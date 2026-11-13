@@ -86,7 +86,7 @@ func TestNarrowQCMFollowsSelectionAndShowsQuestionInFeedback(t *testing.T) {
 	assertContains(t, m.View(), "> Quatrième choix")
 	m = press(t, m, tea.KeyEnter)
 	assertContains(t, m.View(), "Consigne de choix.")
-	assertContains(t, m.View(), incorrectAnswer)
+	assertContains(t, m.View(), "Incorrect answer.")
 	view := allTestPages(t, m, 40, 12)
 	assertContains(t, view, "Premier choix")
 	assertContains(t, view, "Fin du feedback.")

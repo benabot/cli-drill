@@ -129,7 +129,7 @@ func TestTUIEmptySelectionAndHistoricalAcquired(t *testing.T) {
 	m = press(t, m, tea.KeyEnter)
 	assertScreen(t, m, screenChapters)
 	assertContains(t, m.View(), "No eligible text exercises")
-	assertContains(t, m.View(), "Exercices éligibles : 0/2")
+	assertContains(t, m.View(), "Eligible exercises: 0/2")
 	m = press(t, m, tea.KeyEnter)
 	assertContains(t, m.View(), "Aucun exercice éligible")
 	assertContains(t, m.View(), "Score historique : 5/9 (bonnes réponses / tentatives)")
@@ -199,7 +199,7 @@ func TestKeyboardShortcutsOnlyDelegatesEligibleKeys(t *testing.T) {
 		t.Fatalf("preparing capture wrote progress: %#v (%v)", state, err)
 	}
 
-	opts.CaptureUnavailable = "Keyboard capture requires a terminal."
+	opts.CaptureUnavailable = true
 	m = newModel(opts)
 	m.home.Select(homeActionIndex(homeActionShortcuts))
 	updated, cmd = m.Update(tea.KeyMsg{Type: tea.KeyEnter})
@@ -207,7 +207,7 @@ func TestKeyboardShortcutsOnlyDelegatesEligibleKeys(t *testing.T) {
 	if cmd != nil || m.result.CaptureChapter.ID != "" {
 		t.Fatal("started capture without terminal support")
 	}
-	assertContains(t, m.View(), opts.CaptureUnavailable)
+	assertContains(t, m.View(), "Keyboard capture requires a terminal")
 }
 
 func tuiSessionIDs(items []chapter.Item) []string {

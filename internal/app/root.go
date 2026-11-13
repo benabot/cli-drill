@@ -13,6 +13,7 @@ import (
 
 	"github.com/benabot/cli-drill/internal/chapter"
 	"github.com/benabot/cli-drill/internal/exercise"
+	"github.com/benabot/cli-drill/internal/i18n"
 	"github.com/benabot/cli-drill/internal/progress"
 	"github.com/benabot/cli-drill/internal/tui"
 	"github.com/benabot/cli-drill/internal/xdg"
@@ -26,6 +27,7 @@ type Options struct {
 	Out          io.Writer
 	DefaultFS    fs.FS
 	AllExercises bool
+	Messages     i18n.Catalog
 }
 
 var (
@@ -62,12 +64,17 @@ func NewRootCommand(defaultFS fs.FS) *cobra.Command {
 			if err != nil {
 				return err
 			}
+			preferencesPath := xdg.PreferencesFile()
+			prefs, err := loadPreferences(preferencesPath)
+			if err != nil {
+				warnPreferences(cmd, err)
+			}
+			runOpts.Messages = i18n.New(prefs.effectiveLanguage())
 			for {
-				ui := tuiOptions(chapters, progressPath(runOpts), xdg.PreferencesFile())
+				ui := tuiOptions(chapters, progressPath(runOpts), preferencesPath)
 				ui.In, ui.Out = runOpts.In, runOpts.Out
-				if !canCaptureKeys(runOpts) {
-					ui.CaptureUnavailable = errCaptureUnavailable.Error()
-				}
+				ui.Messages = runOpts.Messages
+				ui.CaptureUnavailable = !canCaptureKeys(runOpts)
 				result, err := runTUIWithOptions(ui)
 				if err != nil {
 					cmd.SilenceUsage, cmd.SilenceErrors = true, true
@@ -137,7 +144,9 @@ func newTrainCommand(opts *Options) *cobra.Command {
 			if cmd.Flags().Changed("mode") && sessionMode != chapter.ModeLearn && sessionMode != chapter.ModeReview {
 				return fmt.Errorf("invalid mode %q; choose learn or review", mode)
 			}
-			filter := cliSessionFilter(cmd, chapters)
+			prefs := cliPreferences(cmd)
+			runOpts.Messages = i18n.New(prefs.effectiveLanguage())
+			filter := cliSessionFilter(chapters, prefs)
 			if difficulty != "" {
 				filter.Difficulty = difficulty
 			}
@@ -186,11 +195,19 @@ func newTrainCommand(opts *Options) *cobra.Command {
 	return cmd
 }
 
-func cliSessionFilter(cmd *cobra.Command, chapters []chapter.Chapter) chapter.SessionFilter {
+func cliPreferences(cmd *cobra.Command) preferences {
 	prefs, err := loadPreferences(xdg.PreferencesFile())
 	if err != nil {
-		_, _ = fmt.Fprintf(cmd.ErrOrStderr(), "Preferences unavailable. Using defaults. %v\n", err)
+		warnPreferences(cmd, err)
 	}
+	return prefs
+}
+
+func warnPreferences(cmd *cobra.Command, err error) {
+	_, _ = fmt.Fprintf(cmd.ErrOrStderr(), "Preferences unavailable. Using defaults. %v\n", err)
+}
+
+func cliSessionFilter(chapters []chapter.Chapter, prefs preferences) chapter.SessionFilter {
 	return chapter.SessionFilter{
 		AvailableTools: chapter.AvailableTools(chapters),
 		EnabledTools:   prefs.EnabledTools,
@@ -224,7 +241,7 @@ func newStatsCommand(opts *Options) *cobra.Command {
 			if err != nil {
 				return err
 			}
-			filter := cliSessionFilter(cmd, chapters)
+			filter := cliSessionFilter(chapters, cliPreferences(cmd))
 			acquired, total := filter.ActiveCounts(chapters, state.CompletedExercises)
 			_, _ = fmt.Fprintf(runOpts.Out, "Active acquired (%s, enabled CLI modules): %d/%d\n", filter.Difficulty, acquired, total)
 			_, _ = fmt.Fprintln(runOpts.Out, "Historical totals (all sessions)")

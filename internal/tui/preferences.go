@@ -29,7 +29,7 @@ type preferencesScreen struct {
 func newPreferencesScreen(opts Options, delegate list.DefaultDelegate) preferencesScreen {
 	delegate.ShowDescription = false
 	menu := list.New(nil, delegate, 76, 16)
-	menu.Title = "Preferences"
+	menu.Title = opts.Messages.Home().Preferences.Title
 	menu.Styles.Title = newTUIStyles().ScreenTitle
 	menu.SetShowStatusBar(false)
 	menu.SetFilteringEnabled(false)

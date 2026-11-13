@@ -77,8 +77,8 @@ func TestTUICorrectionWithHistoricalExercises(t *testing.T) {
 				correct = 1
 				acquired = append(acquired, tc.chapter+"/"+tc.item)
 			}
-			if strings.HasPrefix(m.feedback, "Correct.") != tc.correct || m.summary.Total != 1 || m.summary.Correct != correct {
-				t.Fatalf("wrong correction or summary: %s / %#v", m.feedback, m.summary)
+			if (m.answerState == answerCorrect) != tc.correct || m.summary.Total != 1 || m.summary.Correct != correct {
+				t.Fatalf("wrong correction or summary: %v / %#v", m.answerState, m.summary)
 			}
 			for range 2 {
 				state, err := progress.Load(path)
@@ -127,7 +127,7 @@ func TestTUIRejectsMultilinePasteBeforeSanitizing(t *testing.T) {
 				t.Fatalf("paste changed input or warning is absent: %q / %v", m.input.Value(), m.input.Err)
 			}
 			m = press(t, m, tea.KeyEnter)
-			if m.summary.Total != 0 || m.feedback != "" {
+			if m.summary.Total != 0 || m.answerState != answerPending {
 				t.Fatal("rejected paste produced a submission")
 			}
 			if got, err := os.ReadFile(path); err != nil || string(got) != recordingHistory {

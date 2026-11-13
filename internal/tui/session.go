@@ -75,7 +75,7 @@ func (m model) launchSession() (model, tea.Cmd) {
 		return m, nil
 	}
 	if prepared.HasKeyExercises() {
-		if m.captureUnavailable != "" {
+		if m.captureUnavailable {
 			return m, nil
 		}
 		m.result.CaptureChapter = prepared
@@ -112,7 +112,7 @@ func (m *model) resetTextTraining() {
 	m.screen = screenTraining
 	m.itemIndex = 0
 	m.choiceIndex = 0
-	m.feedback = ""
+	m.answerState = answerPending
 	m.summary = chapter.BatchResult{}
 	m.showHelp = false
 	m.scrollOffset = 0
@@ -127,7 +127,7 @@ func (m *model) clearSession() {
 	m.detailAll = false
 	m.visit = chapter.Visit{}
 	m.session = chapter.Chapter{}
-	m.feedback = ""
+	m.answerState = answerPending
 	m.input.SetValue("")
 }
 

@@ -62,10 +62,11 @@ func TestWave3ChapterBrowserAndShortcutScopes(t *testing.T) {
 	}
 	const id = "01-raccourcis-terminal"
 	for _, tc := range []struct {
-		name, action string
-		level        chapter.Difficulty
-		wantKeys     int
-		wantText     int
+		name     string
+		action   homeAction
+		level    chapter.Difficulty
+		wantKeys int
+		wantText int
 	}{
 		{"mixed through chapter browser", homeActionBrowse, chapter.DifficultyIntermediate, 6, 5},
 		{"capture only through shortcuts", homeActionShortcuts, chapter.DifficultyIntermediate, 6, 0},

@@ -118,7 +118,7 @@ func TestTextTrainingPlainOutputSeparatesQuestionAndFeedback(t *testing.T) {
 	}
 	for _, tc := range []struct{ answer, feedback, score string }{
 		{solution, "Correct.\n\nExplication", "Bonnes réponses : 1/1"},
-		{"ls docs absent 2>&1 > bilan.log", "Réponse incorrecte.\nRéponse attendue : " + solution + "\n\nExplication", "Bonnes réponses : 0/1"},
+		{"ls docs absent 2>&1 > bilan.log", "Incorrect answer.\nExpected answer: " + solution + "\n\nExplication", "Bonnes réponses : 0/1"},
 	} {
 		// EOF after the answer stops the run before the next question.
 		output, err := runSessionCLI(path, tc.answer, args...)
