@@ -10,7 +10,7 @@ import (
 )
 
 func newPreferencesCommand(opts *Options) *cobra.Command {
-	var enable, disable, level string
+	var enable, disable, level, language string
 	cmd := &cobra.Command{
 		Use:           "prefs",
 		Short:         "Show or change learning preferences",
@@ -27,7 +27,8 @@ func newPreferencesCommand(opts *Options) *cobra.Command {
 			path := xdg.PreferencesFile()
 			initial, loadErr := loadPreferences(path)
 			out := cmd.OutOrStdout()
-			changing := cmd.Flags().Changed("enable") || cmd.Flags().Changed("disable") || cmd.Flags().Changed("difficulty")
+			changing := cmd.Flags().Changed("enable") || cmd.Flags().Changed("disable") ||
+				cmd.Flags().Changed("difficulty") || cmd.Flags().Changed("language")
 			if loadErr != nil {
 				if changing {
 					return loadErr
@@ -38,6 +39,7 @@ func newPreferencesCommand(opts *Options) *cobra.Command {
 				_, _ = fmt.Fprintf(cmd.ErrOrStderr(), "Module %q is no longer in the corpus; saved choice kept.\n", tool)
 			}
 			if !changing {
+				_, _ = fmt.Fprintf(out, "Language: %s\n", initial.effectiveLanguage())
 				_, _ = fmt.Fprintf(out, "Default difficulty: %s\n", initial.DefaultDifficulty)
 				_, _ = fmt.Fprintln(out, "CLI modules (no installation required):")
 				for _, tool := range available {
@@ -69,6 +71,11 @@ func newPreferencesCommand(opts *Options) *cobra.Command {
 				if !validDefaultDifficulty(updated.DefaultDifficulty) {
 					return fmt.Errorf("invalid difficulty %q; choose beginner, intermediate or advanced", level)
 				}
+			case cmd.Flags().Changed("language"):
+				if !validLanguage(language) {
+					return errInvalidLanguage
+				}
+				updated.Language = language
 			}
 			if samePreferences(initial, updated) {
 				_, _ = fmt.Fprintln(out, "Preferences unchanged.")
@@ -84,6 +91,7 @@ func newPreferencesCommand(opts *Options) *cobra.Command {
 	cmd.Flags().StringVar(&enable, "enable", "", "enable a CLI module")
 	cmd.Flags().StringVar(&disable, "disable", "", "disable a CLI module")
 	cmd.Flags().StringVar(&level, "difficulty", "", "set the default difficulty (beginner, intermediate, advanced)")
-	cmd.MarkFlagsMutuallyExclusive("enable", "disable", "difficulty")
+	cmd.Flags().StringVar(&language, "language", "", "save the preferred language (en or fr) for future localization")
+	cmd.MarkFlagsMutuallyExclusive("enable", "disable", "difficulty", "language")
 	return cmd
 }

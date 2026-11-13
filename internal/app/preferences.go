@@ -16,10 +16,24 @@ type preferences struct {
 	Version           int                `json:"version"`
 	EnabledTools      []string           `json:"enabled_tools"`
 	DefaultDifficulty chapter.Difficulty `json:"default_difficulty"`
+	Language          string             `json:"language,omitempty"` // Empty means no saved choice.
 }
+
+var errInvalidLanguage = errors.New("language must be en or fr")
 
 func defaultPreferences() preferences {
 	return preferences{Version: 1, EnabledTools: []string{}, DefaultDifficulty: chapter.DifficultyBeginner}
+}
+
+func validLanguage(language string) bool {
+	return language == "en" || language == "fr"
+}
+
+func (p preferences) effectiveLanguage() string {
+	if p.Language == "" {
+		return "en"
+	}
+	return p.Language
 }
 
 func validDefaultDifficulty(level chapter.Difficulty) bool {
@@ -76,7 +90,7 @@ func readPreferences(path string) (preferences, error) {
 	}
 	for name := range fields {
 		switch name {
-		case "version", "enabled_tools", "default_difficulty":
+		case "version", "enabled_tools", "default_difficulty", "language":
 		default:
 			return state, fmt.Errorf("unknown field %q for version 1", name)
 		}
@@ -99,6 +113,12 @@ func readPreferences(path string) (preferences, error) {
 			return state, errors.New("default_difficulty must be beginner, intermediate or advanced")
 		}
 	}
+	if raw, present := fields["language"]; present {
+		// A present field must contain a choice, including when JSON null decodes to an empty string.
+		if err := json.Unmarshal(raw, &state.Language); err != nil || !validLanguage(state.Language) {
+			return state, errInvalidLanguage
+		}
+	}
 	return state, state.validate()
 }
 
@@ -109,6 +129,9 @@ func (p preferences) validate() error {
 	if !validDefaultDifficulty(p.DefaultDifficulty) {
 		return errors.New("default_difficulty must be beginner, intermediate or advanced")
 	}
+	if p.Language != "" && !validLanguage(p.Language) {
+		return errInvalidLanguage
+	}
 	for i, tool := range p.EnabledTools {
 		if strings.TrimSpace(tool) == "" || slices.Contains(p.EnabledTools[:i], tool) {
 			return errors.New("enabled_tools must contain non-empty, unique identifiers")
@@ -118,7 +141,10 @@ func (p preferences) validate() error {
 }
 
 func samePreferences(a, b preferences) bool {
-	return a.Version == b.Version && a.DefaultDifficulty == b.DefaultDifficulty && slices.Equal(a.EnabledTools, b.EnabledTools)
+	return a.Version == b.Version &&
+		a.DefaultDifficulty == b.DefaultDifficulty &&
+		a.Language == b.Language &&
+		slices.Equal(a.EnabledTools, b.EnabledTools)
 }
 
 // savePreferences rechecks the destination before replacing it. As with

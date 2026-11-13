@@ -18,7 +18,7 @@ func TestPreferencesLoadAndExplicitSave(t *testing.T) {
 	path := filepath.Join(t.TempDir(), "cli-drill", "preferences.json")
 	initial, err := loadPreferences(path)
 	if err != nil || initial.Version != 1 || !slices.Equal(initial.EnabledTools, []string{"git"}) ||
-		initial.DefaultDifficulty != chapter.DifficultyBeginner {
+		initial.DefaultDifficulty != chapter.DifficultyBeginner || initial.Language != "" || initial.effectiveLanguage() != "en" {
 		t.Fatalf("defaults = %+v (%v)", initial, err)
 	}
 	if _, err := os.Stat(filepath.Dir(path)); !errors.Is(err, os.ErrNotExist) {
@@ -57,7 +57,8 @@ func TestPreferencesOptionalFieldsAndInvalidFiles(t *testing.T) {
 	}
 	write(`{"version":1}`)
 	state, err := loadPreferences(path)
-	if err != nil || state.EnabledTools == nil || len(state.EnabledTools) != 0 || state.DefaultDifficulty != chapter.DifficultyBeginner {
+	if err != nil || state.EnabledTools == nil || len(state.EnabledTools) != 0 ||
+		state.DefaultDifficulty != chapter.DifficultyBeginner || state.Language != "" || state.effectiveLanguage() != "en" {
 		t.Fatalf("omitted fields = %+v (%v)", state, err)
 	}
 	for _, contents := range []string{
@@ -66,6 +67,8 @@ func TestPreferencesOptionalFieldsAndInvalidFiles(t *testing.T) {
 		`{"version":1,"enabled_tools":[1]}`, `{"version":1,"enabled_tools":[null]}`,
 		`{"version":1,"enabled_tools":[" "]}`, `{"version":1,"default_difficulty":null}`,
 		`{"version":1,"default_difficulty":2}`, `{"version":1,"default_difficulty":"expert"}`,
+		`{"version":1,"language":"de"}`, `{"version":1,"language":""}`, `{"version":1,"language":null}`,
+		`{"version":1,"language":1}`, `{"version":1,"language":"EN"}`,
 	} {
 		t.Run(contents, func(t *testing.T) {
 			write(contents)
@@ -134,6 +137,9 @@ func TestPreferencesCLIAndProgressIsolation(t *testing.T) {
 	if err != nil {
 		t.Fatal(err)
 	}
+	if bytes.Contains(saved, []byte(`"language"`)) {
+		t.Fatalf("unrelated updates saved an implicit language: %s", saved)
+	}
 	for _, args := range [][]string{
 		{"prefs", "--enable", "retired-cli"},
 		{"prefs", "--disable", "retired-cli"},
@@ -160,6 +166,185 @@ func TestPreferencesCLIAndProgressIsolation(t *testing.T) {
 	assertPreferencesBytes(t, path, saved)
 	for filename, original := range legacy {
 		assertPreferencesBytes(t, filename, []byte(original))
+	}
+}
+
+func TestPreferencesLanguageCLI(t *testing.T) {
+	isolateChapterHome(t)
+	t.Setenv("LANG", "fr_FR.UTF-8")
+	t.Setenv("LC_ALL", "fr_FR.UTF-8")
+	t.Setenv("LC_MESSAGES", "fr_FR.UTF-8")
+	path, progress := xdg.PreferencesFile(), xdg.ProgressFile()
+
+	if out, err := runPreferencesCLI(t, "prefs", "--language", "fr", "--help"); err != nil || !strings.Contains(out, "--language") {
+		t.Fatalf("help: %q (%v)", out, err)
+	}
+	if out, err := runPreferencesCLI(t, "prefs"); err != nil || !strings.Contains(out, "Language: en\n") {
+		t.Fatalf("consultation without file: %q (%v)", out, err)
+	}
+	for _, file := range []string{path, progress} {
+		if _, err := os.Stat(file); !errors.Is(err, os.ErrNotExist) {
+			t.Fatalf("help or consultation created %s (%v)", file, err)
+		}
+	}
+	if out, err := runPreferencesCLI(t, "prefs", "--language", "en"); err != nil || !strings.Contains(out, "Preferences saved.") {
+		t.Fatalf("explicit en without file: %q (%v)", out, err)
+	}
+	first, err := loadPreferences(path)
+	if err != nil || first.Language != "en" || first.Version != 1 || !slices.Equal(first.EnabledTools, []string{"git"}) ||
+		first.DefaultDifficulty != chapter.DifficultyBeginner {
+		t.Fatalf("saved initial preferences: %+v (%v)", first, err)
+	}
+	if _, err := os.Stat(progress); !errors.Is(err, os.ErrNotExist) {
+		t.Fatalf("saving language created progress: %v", err)
+	}
+
+	original := `{"version":1,"enabled_tools":["retired-cli","fd"],"default_difficulty":"advanced"}`
+	history := `{"version":1,"completed_exercises":["old/item"],"chapter_scores":{"old":{"attempts":2,"correct":1}},"last_session":null,"streak":0}`
+	writeAppTestFile(t, filepath.Dir(path), filepath.Base(path), original)
+	writeAppTestFile(t, filepath.Dir(progress), filepath.Base(progress), history)
+	override := filepath.Join(t.TempDir(), "override.json")
+	writeAppTestFile(t, filepath.Dir(override), filepath.Base(override), history)
+	run := func(args ...string) (string, error) {
+		t.Helper()
+		return runPreferencesCLI(t, append([]string{"--progress", override, "prefs"}, args...)...)
+	}
+	if out, err := run(); err != nil || !strings.Contains(out, "Language: en\n") {
+		t.Fatalf("consultation of old v1: %q (%v)", out, err)
+	}
+	if out, err := run("--language", "fr", "--help"); err != nil || !strings.Contains(out, "--language") {
+		t.Fatalf("help with old v1: %q (%v)", out, err)
+	}
+	assertPreferencesBytes(t, path, []byte(original))
+
+	for _, language := range []string{"en", "fr", "en"} {
+		if language == "fr" {
+			t.Setenv("LANG", "C")
+			t.Setenv("LC_ALL", "C")
+			t.Setenv("LC_MESSAGES", "C")
+		}
+		if out, err := run("--language", language); err != nil || !strings.Contains(out, "Preferences saved.") {
+			t.Fatalf("save %s: %q (%v)", language, out, err)
+		}
+		saved, err := os.ReadFile(path)
+		if err != nil {
+			t.Fatal(err)
+		}
+		reloaded, err := loadPreferences(path)
+		if err != nil || reloaded.Version != 1 || reloaded.Language != language ||
+			!slices.Equal(reloaded.EnabledTools, []string{"retired-cli", "fd"}) || reloaded.DefaultDifficulty != chapter.DifficultyAdvanced {
+			t.Fatalf("reloaded %s: %+v (%v)", language, reloaded, err)
+		}
+		if out, err := run(); err != nil || !strings.Contains(out, "Language: "+language+"\n") ||
+			!strings.Contains(out, "fd: enabled") || !strings.Contains(out, "Default difficulty: advanced") ||
+			!strings.Contains(out, "retired-cli") {
+			t.Fatalf("consultation after saving %s: %q (%v)", language, out, err)
+		}
+		assertPreferencesBytes(t, path, saved)
+		assertPreferencesBytes(t, progress, []byte(history))
+		assertPreferencesBytes(t, override, []byte(history))
+	}
+	if out, err := run("--difficulty", "intermediate"); err != nil || !strings.Contains(out, "Preferences saved.") {
+		t.Fatalf("update difficulty after saving language: %q (%v)", out, err)
+	}
+	reloaded, err := loadPreferences(path)
+	if err != nil || reloaded.Language != "en" || reloaded.DefaultDifficulty != chapter.DifficultyIntermediate {
+		t.Fatalf("independent update lost the saved choice: %+v (%v)", reloaded, err)
+	}
+	assertPreferencesBytes(t, progress, []byte(history))
+	assertPreferencesBytes(t, override, []byte(history))
+}
+
+func TestPreferencesLanguageCLIRejectsInvalidChanges(t *testing.T) {
+	isolateChapterHome(t)
+	path := xdg.PreferencesFile()
+	original := []byte(`{"version":1,"language":"fr"}`)
+	writeAppTestFile(t, filepath.Dir(path), filepath.Base(path), string(original))
+	for _, tc := range []struct {
+		args       []string
+		diagnostic string
+	}{
+		{[]string{"--language", ""}, "language must be en or fr"},
+		{[]string{"--language", "de"}, "language must be en or fr"},
+		{[]string{"--language", "en", "--enable", "fd"}, "none of the others"},
+		{[]string{"--language", "en", "--disable", "fd"}, "none of the others"},
+		{[]string{"--language", "en", "--difficulty", "advanced"}, "none of the others"},
+	} {
+		out, err := runPreferencesCLI(t, append([]string{"prefs"}, tc.args...)...)
+		if err == nil || !strings.Contains(err.Error(), tc.diagnostic) || strings.Contains(out, "Preferences saved.") {
+			t.Fatalf("%v: %q (%v)", tc.args, out, err)
+		}
+		assertPreferencesBytes(t, path, original)
+	}
+	for _, contents := range []string{`{`, `{"version":2}`, `{"version":1,"language":null}`} {
+		writeAppTestFile(t, filepath.Dir(path), filepath.Base(path), contents)
+		out, err := runPreferencesCLI(t, "prefs")
+		if err != nil || !strings.Contains(out, "Preferences unavailable") || !strings.Contains(out, "Language: en\n") {
+			t.Fatalf("invalid stored preferences: %q (%v)", out, err)
+		}
+		out, err = runPreferencesCLI(t, "prefs", "--language", "fr")
+		if err == nil || strings.Contains(out, "Preferences saved.") {
+			t.Fatalf("overwriting invalid preferences: %q (%v)", out, err)
+		}
+		assertPreferencesBytes(t, path, []byte(contents))
+	}
+}
+
+func TestPreferencesLanguageConflict(t *testing.T) {
+	path := filepath.Join(t.TempDir(), "preferences.json")
+	writeAppTestFile(t, filepath.Dir(path), filepath.Base(path), `{"version":1}`)
+	initial, err := loadPreferences(path)
+	if err != nil {
+		t.Fatal(err)
+	}
+	explicit := []byte(`{"version":1,"language":"en"}`)
+	writeAppTestFile(t, filepath.Dir(path), filepath.Base(path), string(explicit))
+	updated := initial
+	updated.Language = "fr"
+	if err := savePreferences(path, initial, updated); err == nil || !strings.Contains(err.Error(), "changed on disk") {
+		t.Fatalf("stale edit over an explicit en choice: %v", err)
+	}
+	assertPreferencesBytes(t, path, explicit)
+}
+
+func TestPreferencesLanguageCLIPermissions(t *testing.T) {
+	for _, tc := range []struct {
+		name string
+		mode os.FileMode
+	}{
+		{"unreadable", 0o000},
+		{"read only", 0o400},
+	} {
+		t.Run(tc.name, func(t *testing.T) {
+			isolateChapterHome(t)
+			path := xdg.PreferencesFile()
+			original := []byte(`{"version":1,"language":"en"}`)
+			writeAppTestFile(t, filepath.Dir(path), filepath.Base(path), string(original))
+			if err := os.Chmod(path, tc.mode); err != nil {
+				t.Fatal(err)
+			}
+			t.Cleanup(func() {
+				if err := os.Chmod(path, 0o600); err != nil {
+					t.Error(err)
+				}
+			})
+			file, err := os.OpenFile(path, os.O_WRONLY, 0)
+			if err == nil {
+				_ = file.Close()
+				t.Skip("test process can write despite file mode")
+			}
+			if !errors.Is(err, os.ErrPermission) {
+				t.Fatal(err)
+			}
+			out, err := runPreferencesCLI(t, "prefs", "--language", "fr")
+			if !errors.Is(err, os.ErrPermission) || strings.Contains(out, "Preferences saved.") {
+				t.Fatalf("save over %s file: %q (%v)", tc.name, out, err)
+			}
+			if err := os.Chmod(path, 0o600); err != nil {
+				t.Fatal(err)
+			}
+			assertPreferencesBytes(t, path, original)
+		})
 	}
 }
 
