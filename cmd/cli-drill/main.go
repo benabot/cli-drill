@@ -7,10 +7,11 @@ import (
 
 	"github.com/benabot/cli-drill/data"
 	"github.com/benabot/cli-drill/internal/app"
+	"github.com/benabot/cli-drill/internal/xdg"
 )
 
 func main() {
-	root := app.NewRootCommand(data.Chapters())
+	root := app.NewRootCommandWithPreferences(app.Options{DefaultFS: data.Chapters(), PreferencesPath: xdg.PreferencesFile()})
 	if err := root.Execute(); err != nil {
 		_, _ = fmt.Fprintln(os.Stderr, err)
 		var exitStatus interface{ ExitCode() int }

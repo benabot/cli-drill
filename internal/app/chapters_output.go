@@ -8,12 +8,18 @@ import (
 	"text/tabwriter"
 
 	"github.com/benabot/cli-drill/internal/chapter"
+	"github.com/benabot/cli-drill/internal/i18n"
 	"github.com/charmbracelet/x/ansi"
 )
 
-func writeChapters(out io.Writer, chapters []chapter.Chapter) error {
+func writeChapters(out io.Writer, chapters []chapter.Chapter, catalogs ...i18n.Catalog) error {
+	messages := i18n.Catalog{}
+	if len(catalogs) > 0 {
+		messages = catalogs[0]
+	}
+	id, title, total, _ := messages.ChapterColumns()
 	if !writerIsTerminal(out) {
-		return writeChapterRows(out, chapters, "exercise")
+		return writeChapterRowsLocalized(out, chapters, messages)
 	}
 	fd, _ := writerFD(out)
 	width, _, err := terminalSize(fd)
@@ -21,33 +27,25 @@ func writeChapters(out io.Writer, chapters []chapter.Chapter) error {
 		width = 80
 	}
 	if width <= 80 {
-		return writeCompactChapters(out, chapters, width)
+		return writeCompactChapters(out, chapters, width, messages)
 	}
 	table := tabwriter.NewWriter(out, 0, 0, 2, ' ', 0)
-	if _, err := fmt.Fprintln(table, "Identifiant\tChapitre\tTotal"); err != nil {
+	if _, err := fmt.Fprintf(table, "%s\t%s\t%s\n", id, title, total); err != nil {
 		return err
 	}
-	if err := writeChapterRows(table, chapters, "exercice"); err != nil {
+	if err := writeChapterRowsLocalized(table, chapters, messages); err != nil {
 		return err
 	}
 	return table.Flush()
 }
 
-func writeChapterRows(out io.Writer, chapters []chapter.Chapter, unit string) error {
-	for _, ch := range chapters {
-		label := unit
-		if len(ch.Items) != 1 {
-			label += "s"
-		}
-		if _, err := fmt.Fprintf(out, "%s\t%s\t%d %s\n", ch.ID, ch.Title, len(ch.Items), label); err != nil {
-			return err
-		}
+func writeCompactChapters(out io.Writer, chapters []chapter.Chapter, width int, catalogs ...i18n.Catalog) error {
+	messages := i18n.Catalog{}
+	if len(catalogs) > 0 {
+		messages = catalogs[0]
 	}
-	return nil
-}
-
-func writeCompactChapters(out io.Writer, chapters []chapter.Chapter, width int) error {
-	rows := [][3]string{{"Identifiant", "Chapitre", "Total"}}
+	id, title, total, compact := messages.ChapterColumns()
+	rows := [][3]string{{id, title, total}}
 	var columns [3]int
 	for _, ch := range chapters {
 		rows = append(rows, [3]string{ch.ID, ch.Title, strconv.Itoa(len(ch.Items))})
@@ -65,7 +63,7 @@ func writeCompactChapters(out io.Writer, chapters []chapter.Chapter, width int) 
 		}
 		return nil
 	}
-	if _, err := fmt.Fprintln(out, ansi.Wrap("Identifiant (total) et chapitre", width, "")); err != nil {
+	if _, err := fmt.Fprintln(out, ansi.Wrap(compact, width, "")); err != nil {
 		return err
 	}
 	for _, row := range rows[1:] {
@@ -79,4 +77,14 @@ func writeCompactChapters(out io.Writer, chapters []chapter.Chapter, width int) 
 
 func padChapterColumn(value string, width int) string {
 	return value + strings.Repeat(" ", width-ansi.StringWidth(value))
+}
+
+// writeChapterRowsLocalized retains the tab-separated redirected format.
+func writeChapterRowsLocalized(out io.Writer, chapters []chapter.Chapter, messages i18n.Catalog) error {
+	for _, ch := range chapters {
+		if _, err := fmt.Fprintf(out, "%s\t%s\t%s\n", ch.ID, ch.Title, messages.ExerciseCount(len(ch.Items))); err != nil {
+			return err
+		}
+	}
+	return nil
 }

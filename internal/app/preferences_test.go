@@ -217,13 +217,18 @@ func TestPreferencesLanguageCLI(t *testing.T) {
 	}
 	assertPreferencesBytes(t, path, []byte(original))
 
+	previousLanguage := "en"
 	for _, language := range []string{"en", "fr", "en"} {
 		if language == "fr" {
 			t.Setenv("LANG", "C")
 			t.Setenv("LC_ALL", "C")
 			t.Setenv("LC_MESSAGES", "C")
 		}
-		if out, err := run("--language", language); err != nil || !strings.Contains(out, "Preferences saved.") {
+		confirmation := "Preferences saved."
+		if previousLanguage == "fr" {
+			confirmation = "Préférences enregistrées."
+		}
+		if out, err := run("--language", language); err != nil || !strings.Contains(out, confirmation) {
 			t.Fatalf("save %s: %q (%v)", language, out, err)
 		}
 		saved, err := os.ReadFile(path)
@@ -235,8 +240,13 @@ func TestPreferencesLanguageCLI(t *testing.T) {
 			!slices.Equal(reloaded.EnabledTools, []string{"retired-cli", "fd"}) || reloaded.DefaultDifficulty != chapter.DifficultyAdvanced {
 			t.Fatalf("reloaded %s: %+v (%v)", language, reloaded, err)
 		}
-		if out, err := run(); err != nil || !strings.Contains(out, "Language: "+language+"\n") ||
-			!strings.Contains(out, "fd: enabled") || !strings.Contains(out, "Default difficulty: advanced") ||
+		label, enabled, difficulty := "Language", "enabled", "Default difficulty"
+		if language == "fr" {
+			label, enabled, difficulty = "Langue", "activé", "Difficulté par défaut"
+		}
+		previousLanguage = language
+		if out, err := run(); err != nil || !strings.Contains(out, label+": "+language+"\n") ||
+			!strings.Contains(out, "fd: "+enabled) || !strings.Contains(out, difficulty+": advanced") ||
 			!strings.Contains(out, "retired-cli") {
 			t.Fatalf("consultation after saving %s: %q (%v)", language, out, err)
 		}
@@ -264,11 +274,11 @@ func TestPreferencesLanguageCLIRejectsInvalidChanges(t *testing.T) {
 		args       []string
 		diagnostic string
 	}{
-		{[]string{"--language", ""}, "language must be en or fr"},
-		{[]string{"--language", "de"}, "language must be en or fr"},
-		{[]string{"--language", "en", "--enable", "fd"}, "none of the others"},
-		{[]string{"--language", "en", "--disable", "fd"}, "none of the others"},
-		{[]string{"--language", "en", "--difficulty", "advanced"}, "none of the others"},
+		{[]string{"--language", ""}, "language doit valoir en ou fr"},
+		{[]string{"--language", "de"}, "language doit valoir en ou fr"},
+		{[]string{"--language", "en", "--enable", "fd"}, "incompatibles"},
+		{[]string{"--language", "en", "--disable", "fd"}, "incompatibles"},
+		{[]string{"--language", "en", "--difficulty", "advanced"}, "incompatibles"},
 	} {
 		out, err := runPreferencesCLI(t, append([]string{"prefs"}, tc.args...)...)
 		if err == nil || !strings.Contains(err.Error(), tc.diagnostic) || strings.Contains(out, "Preferences saved.") {
@@ -418,7 +428,7 @@ func TestPreferencesCLIReportsUnusableStorage(t *testing.T) {
 func runPreferencesCLI(t *testing.T, args ...string) (string, error) {
 	t.Helper()
 	var out bytes.Buffer
-	cmd := NewRootCommand(data.Chapters())
+	cmd := NewRootCommandWithPreferences(Options{DefaultFS: data.Chapters(), PreferencesPath: xdg.PreferencesFile()})
 	cmd.SetIn(strings.NewReader(""))
 	cmd.SetOut(&out)
 	cmd.SetErr(&out)

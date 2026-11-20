@@ -152,7 +152,7 @@ func TestAllAcquiredOffersReviewWithoutChangingProgress(t *testing.T) {
 		t.Fatal(err)
 	}
 	for _, tc := range []struct{ mode, want string }{
-		{"learn", "tous les exercices de ce filtre sont acquis. Choisis Réviser avec --mode review"},
+		{"learn", "all exercises in this filter are acquired. Choose review with --mode review"},
 		{"review", "Exercice 1/6"},
 	} {
 		out, err := runSessionCLI(path, "", "train", ch.ID, "--mode", tc.mode)

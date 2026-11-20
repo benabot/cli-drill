@@ -51,7 +51,7 @@ func TestChaptersAlignTerminalColumnsAndPreserveRedirectedFields(t *testing.T) {
 		}
 	}
 	terminalRows := strings.Split(strings.TrimSuffix(terminal.String(), "\n"), "\n")
-	if len(terminalRows) != len(redirectedRows)+1 || !strings.HasPrefix(terminalRows[0], "Identifiant  ") ||
+	if len(terminalRows) != len(redirectedRows)+1 || !strings.HasPrefix(terminalRows[0], "ID  ") ||
 		!strings.HasSuffix(terminalRows[0], "Total") {
 		t.Fatalf("missing terminal column headings:\n%s", terminal.String())
 	}
@@ -74,7 +74,7 @@ func TestChaptersAlignTerminalColumnsAndPreserveRedirectedFields(t *testing.T) {
 			t.Fatalf("misaligned columns: %q", row)
 		}
 	}
-	if !strings.Contains(terminal.String(), "30 exercices\n") || !strings.Contains(terminal.String(), "32 exercices\n") {
+	if !strings.Contains(terminal.String(), "30 exercises\n") || !strings.Contains(terminal.String(), "32 exercises\n") {
 		t.Fatalf("wrong terminal plurals:\n%s", terminal.String())
 	}
 
@@ -82,7 +82,7 @@ func TestChaptersAlignTerminalColumnsAndPreserveRedirectedFields(t *testing.T) {
 	cmd := NewRootCommand(fstest.MapFS{"single.yaml": {Data: []byte(embeddedTestChapter("One", "pwd"))}})
 	cmd.SetOut(single)
 	cmd.SetArgs([]string{"chapters"})
-	if err := cmd.Execute(); err != nil || !strings.Contains(single.String(), "1 exercice\n") {
+	if err := cmd.Execute(); err != nil || !strings.Contains(single.String(), "1 exercise\n") {
 		t.Fatalf("terminal singular: %v\n%s", err, single.String())
 	}
 }

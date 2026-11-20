@@ -22,12 +22,15 @@ import (
 )
 
 type Options struct {
-	ProgressPath string
-	In           io.Reader
-	Out          io.Writer
-	DefaultFS    fs.FS
-	AllExercises bool
-	Messages     i18n.Catalog
+	ProgressPath       string
+	In                 io.Reader
+	Out                io.Writer
+	DefaultFS          fs.FS
+	AllExercises       bool
+	Messages           i18n.Catalog
+	PreferencesPath    string
+	initialPreferences *preferences
+	preferencesError   error
 }
 
 var (
@@ -40,17 +43,15 @@ var (
 	errCaptureUnavailable  = errors.New("Keyboard capture requires a terminal for input and output. Choose a text chapter to continue.")
 )
 
+// NewRootCommand does not read preferences while constructing the command tree.
+// The executable uses NewRootCommandWithPreferences for localized early diagnostics.
 func NewRootCommand(defaultFS fs.FS) *cobra.Command {
-	opts := Options{
-		In:        os.Stdin,
-		Out:       os.Stdout,
-		DefaultFS: defaultFS,
-	}
+	return newRootCommand(Options{DefaultFS: defaultFS})
+}
 
+func newRootCommand(opts Options) *cobra.Command {
 	root := &cobra.Command{
-		Use:   "cli-drill",
-		Short: "Learn the terminal by doing",
-		Long:  "Learn the terminal by doing. Practise commands and keyboard shortcuts with built-in chapters, locally and offline.",
+		Use: "cli-drill",
 		RunE: func(cmd *cobra.Command, args []string) error {
 			runOpts := commandOptions(cmd, opts)
 			if err := checkTUITerminal(runOpts); err != nil {
@@ -64,12 +65,7 @@ func NewRootCommand(defaultFS fs.FS) *cobra.Command {
 			if err != nil {
 				return err
 			}
-			preferencesPath := xdg.PreferencesFile()
-			prefs, err := loadPreferences(preferencesPath)
-			if err != nil {
-				warnPreferences(cmd, err)
-			}
-			runOpts.Messages = i18n.New(prefs.effectiveLanguage())
+			preferencesPath := preferencePath(runOpts)
 			for {
 				ui := tuiOptions(chapters, progressPath(runOpts), preferencesPath)
 				ui.In, ui.Out = runOpts.In, runOpts.Out
@@ -78,7 +74,7 @@ func NewRootCommand(defaultFS fs.FS) *cobra.Command {
 				result, err := runTUIWithOptions(ui)
 				if err != nil {
 					cmd.SilenceUsage, cmd.SilenceErrors = true, true
-					return fmt.Errorf("could not start the interactive interface. Run cli-drill train for text training: %w", err)
+					return runOpts.diagnostic(i18n.StartTUI, "", "", err)
 				}
 				if result.CaptureChapter.ID == "" {
 					return nil
@@ -90,7 +86,9 @@ func NewRootCommand(defaultFS fs.FS) *cobra.Command {
 			}
 		},
 	}
-	root.PersistentFlags().StringVar(&opts.ProgressPath, "progress", "", "path to progress JSON")
+	root.SetIn(opts.In)
+	root.SetOut(opts.Out)
+	root.PersistentFlags().StringVar(&opts.ProgressPath, "progress", "", "")
 
 	root.AddCommand(newChaptersCommand(&opts))
 	root.AddCommand(newTrainCommand(&opts))
@@ -98,20 +96,20 @@ func NewRootCommand(defaultFS fs.FS) *cobra.Command {
 	root.AddCommand(newResetCommand(&opts))
 	root.AddCommand(newPreferencesCommand(&opts))
 
+	configureCLI(root, &opts)
 	return root
 }
 
 func newChaptersCommand(opts *Options) *cobra.Command {
 	return &cobra.Command{
-		Use:   "chapters",
-		Short: "List available chapters",
+		Use: "chapters",
 		RunE: func(cmd *cobra.Command, args []string) error {
 			runOpts := commandOptions(cmd, *opts)
 			chapters, err := loadChapters(runOpts)
 			if err != nil {
 				return err
 			}
-			return writeChapters(runOpts.Out, chapters)
+			return writeChapters(runOpts.Out, chapters, runOpts.Messages)
 		},
 	}
 }
@@ -120,12 +118,7 @@ func newTrainCommand(opts *Options) *cobra.Command {
 	var level, mode string
 	var all bool
 	cmd := &cobra.Command{
-		Use:   "train [chapter-id]",
-		Short: "Train from a chapter in the terminal",
-		Long: "Train in batches of up to six. Learn focuses on exercises you have not acquired. " +
-			"Review mixes all eligible exercises. Use --all for the full filtered chapter in one batch. " +
-			"Without an ID, start the first eligible text chapter. " +
-			"At the summary, use c to continue, r to review mistakes or q to finish.",
+		Use:  "train [chapter-id]",
 		Args: cobra.MaximumNArgs(1),
 		RunE: func(cmd *cobra.Command, args []string) error {
 			runOpts := commandOptions(cmd, *opts)
@@ -138,13 +131,13 @@ func newTrainCommand(opts *Options) *cobra.Command {
 			}
 			difficulty := chapter.Difficulty(level)
 			if cmd.Flags().Changed("difficulty") && !validDefaultDifficulty(difficulty) {
-				return fmt.Errorf("invalid difficulty %q; choose beginner, intermediate or advanced", level)
+				return runOpts.diagnostic(i18n.InvalidDifficulty, level, "", nil)
 			}
 			sessionMode := chapter.SessionMode(mode)
 			if cmd.Flags().Changed("mode") && sessionMode != chapter.ModeLearn && sessionMode != chapter.ModeReview {
-				return fmt.Errorf("invalid mode %q; choose learn or review", mode)
+				return runOpts.diagnostic(i18n.InvalidMode, mode, "", nil)
 			}
-			prefs := cliPreferences(cmd)
+			prefs := preferencesFor(cmd, runOpts)
 			runOpts.Messages = i18n.New(prefs.effectiveLanguage())
 			filter := cliSessionFilter(chapters, prefs)
 			if difficulty != "" {
@@ -157,24 +150,24 @@ func newTrainCommand(opts *Options) *cobra.Command {
 				var ok bool
 				selected, ok = findChapter(chapters, args[0])
 				if !ok {
-					return fmt.Errorf("chapter not found: %s", args[0])
+					return runOpts.diagnostic(i18n.ChapterNotFound, args[0], "", nil)
 				}
 			} else {
 				index := filter.FirstTextChapter(chapters)
 				if index < 0 {
-					return fmt.Errorf("No eligible text exercises at %s difficulty with the enabled CLI modules. Try --difficulty or check cli-drill prefs.", filter.Difficulty)
+					return runOpts.diagnostic(i18n.EmptySelection, string(filter.Difficulty), "train", nil)
 				}
 				selected = chapters[index]
 				scope = chapter.TextExercises
 			}
 			if len(filter.EligibleItems(selected, scope)) == 0 {
 				cmd.SilenceUsage, cmd.SilenceErrors = true, true
+				reason := runOpts.diagnostic(i18n.EmptySelection, string(filter.Difficulty), selected.ID, nil)
 				if groups := filter.MissingModuleGroups(selected, scope); len(groups) > 0 {
 					example, _, _ := strings.Cut(groups[0], " + ")
-					return fmt.Errorf("%s: %s Missing modules (activate one group): %s. Enable each module separately, for example: cli-drill prefs --enable %s.",
-						selected.ID, filter.EmptyReason(selected, scope), strings.Join(groups, " or "), example)
+					return fmt.Errorf("%w %s", reason, runOpts.Messages.MissingModules(groups, example))
 				}
-				return fmt.Errorf("%s: %s Try --difficulty or check cli-drill prefs.", selected.ID, filter.EmptyReason(selected, scope))
+				return reason
 			}
 			state, err := progress.Load(progressPath(runOpts))
 			if err != nil {
@@ -182,29 +175,39 @@ func newTrainCommand(opts *Options) *cobra.Command {
 			}
 			prepared := filter.PrepareVisit(selected, scope, sessionMode, all, state.CompletedExercises)
 			if len(prepared.Items) == 0 {
-				_, _ = fmt.Fprintf(runOpts.Out, "%s : tous les exercices de ce filtre sont acquis. Choisis Réviser avec --mode review, ou utilise --all.\n", selected.Title)
+				_, _ = fmt.Fprintln(runOpts.Out, runOpts.Messages.AllAcquired(selected.Title))
 				return nil
 			}
 			runOpts.AllExercises = all
 			return runTrainingFrom(runOpts, prepared, state)
 		},
 	}
-	cmd.Flags().StringVar(&level, "difficulty", "", "session difficulty (beginner, intermediate, advanced), defaults to preferences")
-	cmd.Flags().StringVar(&mode, "mode", "", "learn (default) or review")
-	cmd.Flags().BoolVar(&all, "all", false, "train on all eligible exercises in one batch")
+	cmd.Flags().StringVar(&level, "difficulty", "", "")
+	cmd.Flags().StringVar(&mode, "mode", "", "")
+	cmd.Flags().BoolVar(&all, "all", false, "")
 	return cmd
 }
 
-func cliPreferences(cmd *cobra.Command) preferences {
-	prefs, err := loadPreferences(xdg.PreferencesFile())
+func preferencePath(opts Options) string {
+	if opts.PreferencesPath != "" {
+		return opts.PreferencesPath
+	}
+	return xdg.PreferencesFile()
+}
+
+func preferencesFor(cmd *cobra.Command, opts Options) preferences {
+	if opts.initialPreferences != nil {
+		return *opts.initialPreferences
+	}
+	state, err := loadPreferences(preferencePath(opts))
 	if err != nil {
 		warnPreferences(cmd, err)
 	}
-	return prefs
+	return state
 }
 
 func warnPreferences(cmd *cobra.Command, err error) {
-	_, _ = fmt.Fprintf(cmd.ErrOrStderr(), "Preferences unavailable. Using defaults. %v\n", err)
+	_, _ = fmt.Fprintf(cmd.ErrOrStderr(), "%s %v\n", (i18n.Catalog{}).Diagnostic(i18n.PreferencesUnavailable, "", ""), err)
 }
 
 func cliSessionFilter(chapters []chapter.Chapter, prefs preferences) chapter.SessionFilter {
@@ -226,8 +229,7 @@ func findChapter(chapters []chapter.Chapter, id string) (chapter.Chapter, bool) 
 
 func newStatsCommand(opts *Options) *cobra.Command {
 	return &cobra.Command{
-		Use:   "stats",
-		Short: "Show local progress",
+		Use: "stats",
 		RunE: func(cmd *cobra.Command, args []string) error {
 			runOpts := commandOptions(cmd, *opts)
 			if err := checkProgressOverride(runOpts); err != nil {
@@ -241,13 +243,9 @@ func newStatsCommand(opts *Options) *cobra.Command {
 			if err != nil {
 				return err
 			}
-			filter := cliSessionFilter(chapters, cliPreferences(cmd))
+			filter := cliSessionFilter(chapters, preferencesFor(cmd, runOpts))
 			acquired, total := filter.ActiveCounts(chapters, state.CompletedExercises)
-			_, _ = fmt.Fprintf(runOpts.Out, "Active acquired (%s, enabled CLI modules): %d/%d\n", filter.Difficulty, acquired, total)
-			_, _ = fmt.Fprintln(runOpts.Out, "Historical totals (all sessions)")
-			_, _ = fmt.Fprintf(runOpts.Out, "Completed exercises: %d\n", len(state.CompletedExercises))
-			_, _ = fmt.Fprintf(runOpts.Out, "Chapters with attempts: %d\n", state.ChaptersWithAttempts())
-			_, _ = fmt.Fprintf(runOpts.Out, "Streak: %d\n", state.Streak)
+			_, _ = fmt.Fprint(runOpts.Out, runOpts.Messages.Statistics(string(filter.Difficulty), acquired, total, len(state.CompletedExercises), state.ChaptersWithAttempts(), state.Streak))
 			return nil
 		},
 	}
@@ -256,12 +254,11 @@ func newStatsCommand(opts *Options) *cobra.Command {
 func newResetCommand(opts *Options) *cobra.Command {
 	var yes bool
 	cmd := &cobra.Command{
-		Use:   "reset",
-		Short: "Reset local progress",
+		Use: "reset",
 		RunE: func(cmd *cobra.Command, args []string) error {
 			runOpts := commandOptions(cmd, *opts)
 			if !yes {
-				return errors.New("reset requires --yes")
+				return runOpts.diagnostic(i18n.ResetConfirmation, "", "", nil)
 			}
 			if err := checkProgressOverride(runOpts); err != nil {
 				return err
@@ -269,11 +266,11 @@ func newResetCommand(opts *Options) *cobra.Command {
 			if err := progress.Reset(progressPath(runOpts)); err != nil {
 				return err
 			}
-			_, _ = fmt.Fprintln(runOpts.Out, "Progress reset.")
+			_, _ = fmt.Fprintln(runOpts.Out, runOpts.Messages.CLI().ProgressReset)
 			return nil
 		},
 	}
-	cmd.Flags().BoolVar(&yes, "yes", false, "confirm progress reset")
+	cmd.Flags().BoolVar(&yes, "yes", false, "")
 	return cmd
 }
 
@@ -545,10 +542,10 @@ func writerIsTerminal(w io.Writer) bool {
 func tuiTerminalError(opts Options) error {
 	input, ok := opts.In.(fdProvider)
 	if !ok || !isTerminalFD(input.Fd()) || !writerIsTerminal(opts.Out) {
-		return errors.New("the interactive interface requires a terminal for input and output. Run cli-drill train for text training")
+		return opts.diagnostic(i18n.NoTTY, "", "", nil)
 	}
 	if os.Getenv("TERM") == "dumb" {
-		return errors.New("the interactive interface is unavailable with TERM=dumb. Run cli-drill train for text training")
+		return opts.diagnostic(i18n.DumbTerminal, "", "", nil)
 	}
 	return nil
 }
@@ -573,6 +570,14 @@ func loadChapters(opts Options) ([]chapter.Chapter, error) {
 func commandOptions(cmd *cobra.Command, opts Options) Options {
 	opts.In = cmd.InOrStdin()
 	opts.Out = cmd.OutOrStdout()
+	if opts.initialPreferences == nil {
+		state, err := loadPreferences(preferencePath(opts))
+		opts.initialPreferences, opts.preferencesError = &state, err
+		opts.Messages = i18n.New(state.effectiveLanguage())
+	}
+	if opts.preferencesError != nil {
+		warnPreferences(cmd, opts.preferencesError)
+	}
 	return opts
 }
 
@@ -590,7 +595,7 @@ func checkProgressOverride(opts Options) error {
 		return nil
 	}
 	override := opts.ProgressPath
-	prefs := xdg.PreferencesFile()
+	prefs := preferencePath(opts)
 	a, aErr := filepath.Abs(override)
 	b, bErr := filepath.Abs(prefs)
 	conflict := aErr == nil && bErr == nil && a == b
@@ -607,7 +612,7 @@ func checkProgressOverride(opts Options) error {
 		conflict = overrideErr == nil && prefsErr == nil && os.SameFile(overrideDir, prefsDir)
 	}
 	if conflict {
-		return errors.New("--progress cannot point to the preferences file")
+		return opts.diagnostic(i18n.ProgressCollision, "", "", nil)
 	}
 	return nil
 }

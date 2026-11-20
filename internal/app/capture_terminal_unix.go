@@ -11,6 +11,7 @@ import (
 	"syscall"
 	"time"
 
+	"github.com/benabot/cli-drill/internal/i18n"
 	"github.com/charmbracelet/x/term"
 	"golang.org/x/sys/unix"
 )
@@ -33,11 +34,11 @@ func readRawKey(file *os.File) (_ string, result error) {
 	fd := file.Fd()
 	state, err := term.MakeRaw(fd)
 	if err != nil {
-		return "", fmt.Errorf("activate raw keyboard capture: %w", err)
+		return "", terminalOperationError{kind: i18n.RawCaptureFailed, cause: err}
 	}
 	defer func() {
 		if err := term.Restore(fd, state); err != nil {
-			result = errors.Join(result, fmt.Errorf("restore terminal after keyboard capture: %w", err))
+			result = errors.Join(result, terminalOperationError{kind: i18n.RestoreTerminalFailed, cause: err})
 		}
 	}()
 
@@ -93,3 +94,5 @@ func (e captureSignalError) ExitCode() int {
 	// Unix shells expose a signal termination as 128 plus its number.
 	return 128 + int(e.signal.(syscall.Signal))
 }
+
+func (e captureSignalError) SignalName() string { return e.signal.String() }

@@ -73,9 +73,14 @@ class Capture:
 
 
 @contextlib.contextmanager
-def session(binary, difficulty="beginner", all_exercises=False, chapter_id="01-raccourcis-terminal"):
+def session(binary, difficulty="beginner", all_exercises=False, chapter_id="01-raccourcis-terminal", language=None):
     with tempfile.TemporaryDirectory(prefix="cli-drill-capture-") as temp:
         progress = Path(temp) / "progress.json"
+        preferences = Path(temp) / "cli-drill" / "preferences.json"
+        if language is not None:
+            preferences.parent.mkdir()
+            preferences.write_text(json.dumps({"version": 1, "language": language}))
+        saved_preferences = preferences.read_bytes() if preferences.exists() else None
         master, slave = pty.openpty()
         fcntl.ioctl(slave, termios.TIOCSWINSZ, struct.pack("HHHH", 24, 80, 0, 0))
         before = termios.tcgetattr(slave)
@@ -92,6 +97,7 @@ def session(binary, difficulty="beginner", all_exercises=False, chapter_id="01-r
         capture = Capture(process, master, slave, progress, chapter_id)
         try:
             yield capture
+            assert (preferences.read_bytes() if preferences.exists() else None) == saved_preferences
             after = termios.tcgetattr(slave)
             # Darwin may mark pending input for retyping after a mode change.
             # PENDIN is a transient state flag, not a terminal setting.
@@ -108,17 +114,18 @@ def session(binary, difficulty="beginner", all_exercises=False, chapter_id="01-r
 
 
 def check_signals(binary):
-    for sig in (signal.SIGINT, signal.SIGTERM, signal.SIGHUP, signal.SIGQUIT, signal.SIGTSTP):
-        with session(binary) as capture:
-            capture.expect("Waiting for key")
-            capture.send(b"\x02")
-            capture.expect("Correct.")
-            capture.wait(capture.is_raw)
-            capture.process.send_signal(sig)
-            capture.expect("capture clavier interrompue")
-            assert capture.finish() == 128 + sig
-            capture.assert_score(1, 1)
-        print(f"OK {sig.name}: terminal restored and saved answer preserved")
+    for language in ("en", "fr"):
+        for sig in (signal.SIGINT, signal.SIGTERM, signal.SIGHUP, signal.SIGQUIT, signal.SIGTSTP):
+            with session(binary, language=language) as capture:
+                capture.expect("Waiting for key")
+                capture.send(b"\x02")
+                capture.expect("Correct.")
+                capture.wait(capture.is_raw)
+                capture.process.send_signal(sig)
+                capture.expect("capture clavier interrompue" if language == "fr" else "keyboard capture interrupted")
+                assert capture.finish() == 128 + sig
+                capture.assert_score(1, 1)
+            print(f"OK {language} {sig.name}: localized diagnostic, terminal restored, saved answer preserved")
 
 
 def check_escape_and_labels(binary):
@@ -296,8 +303,49 @@ def check_text_escape(binary):
     print("OK text CLI: arrow sequences ignored, standalone Escape exits with saved answers")
 
 
+def check_cli_localization(binary):
+    for language in ("en", "fr"):
+        with tempfile.TemporaryDirectory(prefix="cli-drill-cli-") as temp:
+            preferences = Path(temp) / "cli-drill" / "preferences.json"
+            preferences.parent.mkdir()
+            preferences.write_text(json.dumps({"version": 1, "language": language}))
+            original = preferences.read_bytes()
+            env = {"XDG_DATA_HOME": temp, "TERM": "dumb", "LANG": "fr_FR.UTF-8" if language == "en" else "en_US.UTF-8"}
+            for args, text, code in (
+                (["train", "--help"], "Utilisation:" if language == "fr" else "Usage:", 0),
+                (["train", "--unknown"], "option inconnue" if language == "fr" else "unknown flag", 1),
+                ([], "terminal en entrée et en sortie" if language == "fr" else "terminal for input and output", 1),
+            ):
+                result = subprocess.run([binary, *args], env=env, input=b"", capture_output=True, timeout=10)
+                assert result.returncode == code, result
+                assert text.encode() in result.stdout + result.stderr, result
+                assert b"\x1b" not in result.stdout + result.stderr, result
+                if code:
+                    assert not result.stdout, result
+                else:
+                    assert not result.stderr, result
+            master, slave = pty.openpty()
+            before = termios.tcgetattr(slave)
+            try:
+                process = subprocess.Popen([binary], stdin=slave, stdout=slave, stderr=slave, env=env)
+                capture = Capture(process, master, slave, Path(temp) / "unused-progress.json", "")
+                capture.expect("TERM=dumb")
+                assert capture.finish() == 1
+                assert termios.tcgetattr(slave) == before
+            finally:
+                if process.poll() is None:
+                    process.kill()
+                    process.wait()
+                os.close(master)
+                os.close(slave)
+            assert preferences.read_bytes() == original
+            assert not (preferences.parent / "progress.json").exists()
+        print(f"OK {language} CLI: help, early error, redirected output and dumb PTY, no writes")
+
+
 if __name__ == "__main__":
     binary = str(Path(sys.argv[1]).resolve())
+    check_cli_localization(binary)
     check_text_escape(binary)
     check_signals(binary)
     check_escape_and_labels(binary)
