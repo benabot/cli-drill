@@ -19,18 +19,21 @@ type Chapter struct {
 	Family        Family        `json:"family,omitempty" yaml:"family,omitempty"`
 	LearningOrder LearningOrder `json:"learning_order,omitempty" yaml:"learning_order,omitempty"`
 	Items         []Item        `json:"items" yaml:"items"`
+	localized     *twoLanguages[Chapter]
 }
 
 type Item struct {
-	ID           string          `json:"id" yaml:"id"`
-	Type         string          `json:"type" yaml:"type"`
-	ExerciseType exercise.Type   `json:"exercise_type" yaml:"exercise_type"`
-	Difficulty   Difficulty      `json:"difficulty,omitempty" yaml:"difficulty,omitempty"`
-	Tools        []string        `json:"tools,omitempty" yaml:"tools,omitempty"`
-	Prompt       string          `json:"prompt" yaml:"prompt"`
-	Choices      []string        `json:"choices,omitempty" yaml:"choices,omitempty"`
-	Answer       exercise.Answer `json:"answer" yaml:"answer"`
-	Explanation  string          `json:"explanation,omitempty" yaml:"explanation,omitempty"`
+	ID              string          `json:"id" yaml:"id"`
+	Type            string          `json:"type" yaml:"type"`
+	ExerciseType    exercise.Type   `json:"exercise_type" yaml:"exercise_type"`
+	Difficulty      Difficulty      `json:"difficulty,omitempty" yaml:"difficulty,omitempty"`
+	Tools           []string        `json:"tools,omitempty" yaml:"tools,omitempty"`
+	Prompt          string          `json:"prompt" yaml:"prompt"`
+	Choices         []string        `json:"choices,omitempty" yaml:"choices,omitempty"`
+	Answer          exercise.Answer `json:"answer" yaml:"answer"`
+	Explanation     string          `json:"explanation,omitempty" yaml:"explanation,omitempty"`
+	choiceIDs       []string
+	correctChoiceID string
 }
 
 // MatchAnswer selects the correction rule from the existing pedagogical metadata.
@@ -51,8 +54,31 @@ func (item Item) MatchAnswer(input string) bool {
 }
 
 func Load(r io.Reader) (Chapter, error) {
+	data, err := io.ReadAll(r)
+	if err != nil {
+		return Chapter{}, err
+	}
+	return load(data, false)
+}
+
+func load(data []byte, requireBilingual bool) (Chapter, error) {
+	if requireBilingual {
+		return loadBilingual(data)
+	}
+	var document yaml.Node
+	if err := yaml.NewDecoder(bytes.NewReader(data)).Decode(&document); err != nil {
+		return Chapter{}, err
+	}
+	if len(document.Content) > 0 && document.Content[0].Kind == yaml.MappingNode {
+		fields := document.Content[0].Content
+		for i := 0; i < len(fields); i += 2 {
+			if fields[i].Value == "text" {
+				return loadBilingual(data)
+			}
+		}
+	}
 	var chapter Chapter
-	if err := yaml.NewDecoder(r).Decode(&chapter); err != nil {
+	if err := document.Decode(&chapter); err != nil {
 		return Chapter{}, err
 	}
 	if err := chapter.Validate(); err != nil {
@@ -62,9 +88,20 @@ func Load(r io.Reader) (Chapter, error) {
 }
 
 func LoadFS(fsys fs.FS, pattern string) ([]Chapter, error) {
+	return loadFS(fsys, pattern, false)
+}
+
+func LoadBilingualFS(fsys fs.FS, pattern string) ([]Chapter, error) {
+	return loadFS(fsys, pattern, true)
+}
+
+func loadFS(fsys fs.FS, pattern string, requireBilingual bool) ([]Chapter, error) {
 	paths, err := fs.Glob(fsys, pattern)
 	if err != nil {
 		return nil, err
+	}
+	if requireBilingual && len(paths) == 0 {
+		return nil, errors.New("bilingual corpus contains no chapters")
 	}
 	var chapters []Chapter
 	ids := make(map[string]bool)
@@ -73,7 +110,7 @@ func LoadFS(fsys fs.FS, pattern string) ([]Chapter, error) {
 		if err != nil {
 			return nil, err
 		}
-		chapter, err := Load(bytes.NewReader(data))
+		chapter, err := load(data, requireBilingual)
 		if err != nil {
 			return nil, fmt.Errorf("%s: %w", path, err)
 		}

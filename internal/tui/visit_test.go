@@ -23,17 +23,17 @@ func TestVisitSummaryRetriesOnlyMissesAndContinues(t *testing.T) {
 		m = submitVisitTest(t, m, answer)
 	}
 	assertScreen(t, m, screenTrainingSummary)
-	assertContains(t, m.View(), "Bonnes réponses : 5/6")
-	assertContains(t, m.View(), "c Continuer")
-	assertContains(t, m.View(), "r Revoir mes erreurs")
+	assertContains(t, m.View(), "Correct answers: 5/6")
+	assertContains(t, m.View(), "c Continue")
+	assertContains(t, m.View(), "r Review mistakes")
 	m = press(t, m, tea.KeyRunes, 'r')
 	if len(m.session.Items) != 1 || m.currentItem().ID != "item-2" {
 		t.Fatalf("review restarted the batch: %v", tuiSessionIDs(m.session.Items))
 	}
 	m = submitVisitTest(t, m, m.currentItem().Answer.Primary)
-	assertContains(t, m.View(), "Bilan de la reprise")
-	assertContains(t, m.View(), "Lot initial : 5/6 bonnes réponses")
-	assertNotContains(t, m.View(), "r Revoir mes erreurs")
+	assertContains(t, m.View(), "Review summary")
+	assertContains(t, m.View(), "Initial batch: 5/6 correct answers")
+	assertNotContains(t, m.View(), "r Review mistakes")
 	m = press(t, m, tea.KeyRunes, 'c')
 	if !slices.Equal(tuiSessionIDs(m.session.Items), []string{"item-7", "item-8"}) {
 		t.Fatalf("next batch repeated exercises: %v", tuiSessionIDs(m.session.Items))
@@ -42,13 +42,13 @@ func TestVisitSummaryRetriesOnlyMissesAndContinues(t *testing.T) {
 		m = submitVisitTest(t, m, m.currentItem().Answer.Primary)
 	}
 	assertScreen(t, m, screenTrainingSummary)
-	assertNotContains(t, m.View(), "c Continuer")
+	assertNotContains(t, m.View(), "c Continue")
 	state, err := progress.Load(path)
 	if err != nil || len(state.CompletedExercises) != 8 || state.ChapterScores[ch.ID] != (progress.ChapterScore{Attempts: 9, Correct: 8}) {
 		t.Fatalf("progress: %#v (%v)", state, err)
 	}
 	m = press(t, m, tea.KeyEsc)
-	assertContains(t, m.View(), "Tous les exercices de ce filtre sont acquis")
+	assertContains(t, m.View(), "All exercises in this filter are acquired")
 	m = press(t, m, tea.KeyEnter)
 	assertScreen(t, m, screenChapterDetail)
 	m = press(t, m, tea.KeyRunes, 'm')

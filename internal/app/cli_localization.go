@@ -243,6 +243,9 @@ func localizeFlagError(opts Options, err error) error {
 
 // terminal diagnostics retain wrapped causes and signal exit codes.
 func localizeTerminalError(messages i18n.Catalog, operation string, err error) error {
+	if errors.Is(err, errCaptureUnavailable) {
+		return commandError{kind: i18n.CaptureNotAvailable, cause: err, hideCause: true, messages: messages}
+	}
 	if joined, ok := err.(interface{ Unwrap() []error }); ok {
 		var translated []error
 		for _, cause := range joined.Unwrap() {

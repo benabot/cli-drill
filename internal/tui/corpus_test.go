@@ -27,7 +27,7 @@ func TestStartTrainingUsesV2FoundationsAndKeepsDirectCapture(t *testing.T) {
 	filter := chapter.SessionFilter{Difficulty: chapter.DifficultyBeginner}
 	for _, item := range filter.EligibleItems(chapters[0], chapter.TextExercises) {
 		if m.screen == screenTrainingSummary {
-			assertContains(t, m.View(), "c Continuer")
+			assertContains(t, m.View(), "c Continue")
 			m = press(t, m, tea.KeyRunes, 'c')
 		}
 		for _, line := range strings.Split(item.Prompt, "\n") {
@@ -39,8 +39,8 @@ func TestStartTrainingUsesV2FoundationsAndKeepsDirectCapture(t *testing.T) {
 		m = press(t, m, tea.KeyEnter)
 	}
 	assertScreen(t, m, screenTrainingSummary)
-	assertContains(t, m.View(), "Bonnes réponses : 6/6")
-	assertNotContains(t, m.View(), "c Continuer")
+	assertContains(t, m.View(), "Correct answers: 6/6")
+	assertNotContains(t, m.View(), "c Continue")
 	state, err := progress.Load(path)
 	if err != nil || state.ChapterScores["00-premiers-pas"] != (progress.ChapterScore{Attempts: 12, Correct: 12}) {
 		t.Fatalf("TUI progress: %#v (%v)", state, err)
@@ -75,7 +75,7 @@ func TestWave3ChapterBrowserAndShortcutScopes(t *testing.T) {
 		t.Run(tc.name, func(t *testing.T) {
 			path := filepath.Join(t.TempDir(), "progress.json")
 			m := newModel(Options{Chapters: chapters, ProgressPath: path,
-				LoadPreferences: func() ([]string, chapter.Difficulty, error) { return nil, tc.level, nil }})
+				LoadPreferences: func() ([]string, chapter.Difficulty, string, error) { return nil, tc.level, "", nil }})
 			m.home.Select(homeActionIndex(tc.action))
 			if tc.action == homeActionBrowse {
 				m = press(t, m, tea.KeyEnter)

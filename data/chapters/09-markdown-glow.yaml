@@ -1,456 +1,739 @@
 id: "09-markdown-glow"
-title: "Markdown pratique dans le terminal"
-description: "Lis et corrige la source des README, puis prévisualise le rendu local avec le module Glow."
 family: "unix-shell"
 learning_order: "guided"
+text:
+  en:
+    title: "Practical Markdown in the Terminal"
+    description: "Read and edit README source, then preview the rendered Markdown locally with the Glow module."
+  fr:
+    title: "Markdown pratique dans le terminal"
+    description: "Lis et corrige la source des README, puis prévisualise le rendu local avec le module Glow."
 items:
   - id: "markdown-read-readme-source"
     type: "workflow"
     exercise_type: "simple-shell-sim"
     difficulty: "beginner"
     tools: []
-    prompt: |-
-      Ouvre README.md dans less pour lire les délimiteurs Markdown tels
-      qu’ils sont écrits dans le fichier.
     answer:
+      scope: "shared"
       primary: "less README.md"
-    explanation: |-
-      less lit le texte source. Les marqueurs de structure
-      restent visibles.
+    text:
+      en:
+        prompt: "Open README.md in less to read the Markdown delimiters as they are written in the file."
+        explanation: "less displays the source text. The structural markers remain visible."
+      fr:
+        prompt: |-
+          Ouvre README.md dans less pour lire les délimiteurs Markdown tels
+          qu’ils sont écrits dans le fichier.
+        explanation: |-
+          less lit le texte source. Les marqueurs de structure
+          restent visibles.
   - id: "markdown-add-section-heading"
     type: "concept"
     exercise_type: "free-answer"
     difficulty: "beginner"
     tools: []
-    prompt: |-
-      Ajoute en Markdown un titre de niveau 2 nommé Installation. Écris la
-      ligne source au format ATX.
     answer:
+      scope: "shared"
       primary: "## Installation"
-    explanation: |-
-      Deux dièses suivis d’un espace marquent le deuxième niveau
-      de titre.
+    text:
+      en:
+        prompt: "Add a level-two Markdown heading named Installation. Write the source line in ATX format."
+        explanation: "Two hash signs followed by a space mark a level-two heading."
+      fr:
+        prompt: |-
+          Ajoute en Markdown un titre de niveau 2 nommé Installation. Écris la
+          ligne source au format ATX.
+        explanation: |-
+          Deux dièses suivis d’un espace marquent le deuxième niveau
+          de titre.
   - id: "markdown-add-unordered-entry"
     type: "concept"
     exercise_type: "free-answer"
     difficulty: "beginner"
     tools: []
-    prompt: |-
-      Tu écris une liste Markdown à puces. Écris une entrée Installation
-      sur une seule ligne, sans indentation.
     answer:
+      scope: "shared"
       primary: "- Installation"
-      accepted: ["* Installation","+ Installation"]
-    explanation: |-
-      Un tiret, un plus ou un astérisque suivi d’un espace peut
-      introduire une puce.
+      accepted: ["* Installation", "+ Installation"]
+    text:
+      en:
+        prompt: >-
+          You are writing a bulleted list in Markdown. Write the item Installation on a single line with
+          no indentation.
+        explanation: "A hyphen, plus sign, or asterisk followed by a space can mark a list item."
+      fr:
+        prompt: |-
+          Tu écris une liste Markdown à puces. Écris une entrée Installation
+          sur une seule ligne, sans indentation.
+        explanation: |-
+          Un tiret, un plus ou un astérisque suivi d’un espace peut
+          introduire une puce.
   - id: "markdown-link-label-target"
     type: "concept"
     exercise_type: "free-answer"
     difficulty: "beginner"
     tools: []
-    prompt: |-
-      Écris un lien Markdown en ligne qui affiche Guide et ouvre
-      docs/guide.md.
     answer:
+      scope: "shared"
       primary: "[Guide](docs/guide.md)"
-    explanation: |-
-      Le texte visible est entre crochets. La destination vient
-      ensuite entre parenthèses.
+    text:
+      en:
+        prompt: "Write an inline Markdown link that displays Guide and opens docs/guide.md."
+        explanation: "The visible text goes in square brackets. The destination follows in parentheses."
+      fr:
+        prompt: |-
+          Écris un lien Markdown en ligne qui affiche Guide et ouvre
+          docs/guide.md.
+        explanation: |-
+          Le texte visible est entre crochets. La destination vient
+          ensuite entre parenthèses.
   - id: "markdown-quote-one-line"
     type: "concept"
     exercise_type: "free-answer"
     difficulty: "beginner"
     tools: []
-    prompt: |-
-      Dans un README, ajoute une citation d’une ligne contenant Relancer
-      le service. Écris sa source Markdown.
     answer:
+      scope: "shared"
       primary: "> Relancer le service"
       accepted: [">Relancer le service"]
-    explanation: |-
-      Le chevron ouvrant signale un bloc de citation.
+    text:
+      en:
+        prompt: "Add a one-line block quote containing Relancer le service to a README. Write the Markdown source."
+        explanation: "The greater-than sign marks a block quote."
+      fr:
+        prompt: |-
+          Dans un README, ajoute une citation d’une ligne contenant Relancer
+          le service. Écris sa source Markdown.
+        explanation: "Le chevron ouvrant signale un bloc de citation."
   - id: "markdown-inline-command-code"
     type: "concept"
     exercise_type: "free-answer"
     difficulty: "beginner"
     tools: []
-    prompt: |-
-      Écris uniquement le fragment Markdown qui affiche git status en code
-      en ligne au milieu d’une phrase.
     answer:
+      scope: "shared"
       primary: "`git status`"
-    explanation: |-
-      Les accents graves délimitent le code en ligne. Les
-      astérisques servent ici à l’emphase forte.
+    text:
+      en:
+        prompt: "Write only the Markdown fragment that displays git status as inline code in the middle of a sentence."
+        explanation: "Backticks delimit inline code. A pair of asterisks on either side would mark strong emphasis."
+      fr:
+        prompt: |-
+          Écris uniquement le fragment Markdown qui affiche git status en code
+          en ligne au milieu d’une phrase.
+        explanation: |-
+          Les accents graves délimitent le code en ligne. Les
+          astérisques servent ici à l’emphase forte.
   - id: "markdown-fenced-example-reading"
     type: "concept"
     exercise_type: "multiple-choice"
     difficulty: "beginner"
     tools: []
-    prompt: |-
-      Dans le README, un extrait est entouré de lignes comportant chacune
-      trois accents graves. Quel est son rôle au rendu Markdown ?
-    choices:
-      - "Transformer les lignes en liens."
-      - "Afficher l’extrait dans un bloc de code."
-      - "Exécuter les commandes de l’extrait."
+    choices: ["choice-1", "choice-2", "choice-3"]
     answer:
-      primary: "Afficher l’extrait dans un bloc de code."
-    explanation: |-
-      La clôture délimite du code affiché. Le texte du bloc reste
-      littéral.
+      choice_id: "choice-2"
+    text:
+      en:
+        prompt: >-
+          In a README, a snippet is surrounded by lines that each contain three backticks. What does that
+          do when the Markdown is rendered?
+        explanation: "The fence marks a code block. The contents of the block are displayed literally."
+        choices:
+          choice-1: "Turn the lines into links."
+          choice-2: "Display the snippet in a code block."
+          choice-3: "Run the commands in the snippet."
+      fr:
+        prompt: |-
+          Dans le README, un extrait est entouré de lignes comportant chacune
+          trois accents graves. Quel est son rôle au rendu Markdown ?
+        explanation: |-
+          La clôture délimite du code affiché. Le texte du bloc reste
+          littéral.
+        choices:
+          choice-1: "Transformer les lignes en liens."
+          choice-2: "Afficher l’extrait dans un bloc de code."
+          choice-3: "Exécuter les commandes de l’extrait."
   - id: "markdown-source-vs-rendered"
     type: "concept"
     exercise_type: "multiple-choice"
     difficulty: "beginner"
     tools: []
-    prompt: |-
-      Le lecteur A montre « ## Installation ». Le lecteur B affiche «
-      Installation » comme titre. Lequel te donne le texte à corriger dans
-      le fichier ?
-    choices:
-      - "Le lecteur A, qui montre la source."
-      - "Le lecteur B, qui montre le titre rendu."
-      - "Les deux montrent les mêmes caractères."
+    choices: ["choice-1", "choice-2", "choice-3"]
     answer:
-      primary: "Le lecteur A, qui montre la source."
-    explanation: |-
-      Le rendu interprète les délimiteurs. La source montre les
-      caractères réellement enregistrés.
+      choice_id: "choice-1"
+    text:
+      en:
+        prompt: >-
+          Reader A shows “## Installation”. Reader B displays “Installation” as a heading. Which one gives
+          you the text to edit in the file?
+        explanation: "Rendering interprets the delimiters. The source shows the characters stored in the file."
+        choices:
+          choice-1: "Reader A, which shows the source."
+          choice-2: "Reader B, which shows the rendered heading."
+          choice-3: "Both show the same characters."
+      fr:
+        prompt: |-
+          Le lecteur A montre « ## Installation ». Le lecteur B affiche «
+          Installation » comme titre. Lequel te donne le texte à corriger dans
+          le fichier ?
+        explanation: |-
+          Le rendu interprète les délimiteurs. La source montre les
+          caractères réellement enregistrés.
+        choices:
+          choice-1: "Le lecteur A, qui montre la source."
+          choice-2: "Le lecteur B, qui montre le titre rendu."
+          choice-3: "Les deux montrent les mêmes caractères."
   - id: "markdown-separate-paragraphs"
     type: "concept"
     exercise_type: "multiple-choice"
     difficulty: "intermediate"
     tools: []
-    prompt: |-
-      Dans CommonMark, deux lignes de prose consécutives s’affichent dans
-      un seul paragraphe. Quel changement crée deux paragraphes distincts
-      ?
-    choices:
-      - "Mettre un seul espace en début de seconde ligne."
-      - "Insérer une ligne vide entre les deux lignes."
-      - "Ajouter une virgule à la fin de la première."
+    choices: ["choice-1", "choice-2", "choice-3"]
     answer:
-      primary: "Insérer une ligne vide entre les deux lignes."
-    explanation: |-
-      Une ligne vide sépare les blocs de paragraphe. Un saut de
-      ligne seul laisse les deux lignes dans le même bloc.
+      choice_id: "choice-2"
+    text:
+      en:
+        prompt: >-
+          In CommonMark, two consecutive lines of prose render as one paragraph. What change creates two
+          separate paragraphs?
+        explanation: "A blank line separates paragraph blocks. A single line break keeps both lines in the same block."
+        choices:
+          choice-1: "Put one space at the start of the second line."
+          choice-2: "Insert a blank line between the two lines."
+          choice-3: "Add a comma at the end of the first line."
+      fr:
+        prompt: |-
+          Dans CommonMark, deux lignes de prose consécutives s’affichent dans
+          un seul paragraphe. Quel changement crée deux paragraphes distincts
+          ?
+        explanation: |-
+          Une ligne vide sépare les blocs de paragraphe. Un saut de
+          ligne seul laisse les deux lignes dans le même bloc.
+        choices:
+          choice-1: "Mettre un seul espace en début de seconde ligne."
+          choice-2: "Insérer une ligne vide entre les deux lignes."
+          choice-3: "Ajouter une virgule à la fin de la première."
   - id: "markdown-unintended-indented-code"
     type: "concept"
     exercise_type: "multiple-choice"
     difficulty: "intermediate"
     tools: []
-    prompt: |-
-      Après une ligne vide, une phrase ordinaire commence par quatre
-      espaces, hors de toute liste. Le rendu CommonMark en fait du code.
-      Comment retrouver un paragraphe ?
-    choices:
-      - "Retirer l’indentation de la phrase."
-      - "Ajouter quatre espaces supplémentaires."
-      - "Ajouter une ligne vide après la phrase seulement."
+    choices: ["choice-1", "choice-2", "choice-3"]
     answer:
-      primary: "Retirer l’indentation de la phrase."
-    explanation: |-
-      À cet emplacement, quatre espaces introduisent un bloc de
-      code indenté. Sans indentation, la phrase redevient du
-      texte courant.
+      choice_id: "choice-1"
+    text:
+      en:
+        prompt: >-
+          After a blank line, an ordinary sentence begins with four spaces outside any list. CommonMark
+          renders it as code. How can you make it a paragraph again?
+        explanation: >-
+          In this position, four spaces create an indented code block. Removing the indentation makes the
+          sentence ordinary text again.
+        choices:
+          choice-1: "Remove the indentation from the sentence."
+          choice-2: "Add four more spaces."
+          choice-3: "Add a blank line only after the sentence."
+      fr:
+        prompt: |-
+          Après une ligne vide, une phrase ordinaire commence par quatre
+          espaces, hors de toute liste. Le rendu CommonMark en fait du code.
+          Comment retrouver un paragraphe ?
+        explanation: |-
+          À cet emplacement, quatre espaces introduisent un bloc de
+          code indenté. Sans indentation, la phrase redevient du
+          texte courant.
+        choices:
+          choice-1: "Retirer l’indentation de la phrase."
+          choice-2: "Ajouter quatre espaces supplémentaires."
+          choice-3: "Ajouter une ligne vide après la phrase seulement."
   - id: "markdown-relative-link-from-guide"
     type: "concept"
     exercise_type: "free-answer"
     difficulty: "intermediate"
     tools: []
-    prompt: |-
-      docs/guide.md doit lier README.md à la racine du dépôt. Donne la
-      destination relative à guide.md, sans le libellé ni les parenthèses
-      du lien.
     answer:
+      scope: "shared"
       primary: "../README.md"
-    explanation: |-
-      Un niveau de remontée depuis docs rejoint le dossier qui
-      contient README.md.
+    text:
+      en:
+        prompt: >-
+          docs/guide.md needs to link to README.md at the repository root. Give the destination relative
+          to guide.md, without the link label or parentheses.
+        explanation: "Going up one level from docs takes you to the directory containing README.md."
+      fr:
+        prompt: |-
+          docs/guide.md doit lier README.md à la racine du dépôt. Donne la
+          destination relative à guide.md, sans le libellé ni les parenthèses
+          du lien.
+        explanation: |-
+          Un niveau de remontée depuis docs rejoint le dossier qui
+          contient README.md.
   - id: "markdown-nested-bullet-layout"
     type: "concept"
     exercise_type: "multiple-choice"
     difficulty: "intermediate"
     tools: []
-    prompt: |-
-      Dans CommonMark, une ligne « - Préparer » est suivie d’une puce « -
-      Vérifier » qui doit lui être subordonnée. Où aligner le tiret de la
-      seconde puce ?
-    choices:
-      - "Sous le premier tiret, à gauche."
-      - "Un espace avant le premier tiret."
-      - "Sous le P de Préparer."
+    choices: ["choice-1", "choice-2", "choice-3"]
     answer:
-      primary: "Sous le P de Préparer."
-    explanation: |-
-      Le contenu de la première puce débute après le tiret et
-      l’espace. Le marqueur de la sous-liste s’aligne avec ce
-      contenu.
+      choice_id: "choice-3"
+    text:
+      en:
+        prompt: >-
+          In CommonMark, a line reading “- Préparer” is followed by “- Vérifier”, which should be nested
+          under it. Where should the second bullet's hyphen line up?
+        explanation: >-
+          The first item's content starts after the hyphen and space. Align the nested list marker with
+          that content.
+        choices:
+          choice-1: "Directly under the first hyphen."
+          choice-2: "One space to the left of the first hyphen."
+          choice-3: "Under the P in Préparer."
+      fr:
+        prompt: |-
+          Dans CommonMark, une ligne « - Préparer » est suivie d’une puce « -
+          Vérifier » qui doit lui être subordonnée. Où aligner le tiret de la
+          seconde puce ?
+        explanation: |-
+          Le contenu de la première puce débute après le tiret et
+          l’espace. Le marqueur de la sous-liste s’aligne avec ce
+          contenu.
+        choices:
+          choice-1: "Sous le premier tiret, à gauche."
+          choice-2: "Un espace avant le premier tiret."
+          choice-3: "Sous le P de Préparer."
   - id: "markdown-gfm-table-delimiter"
     type: "concept"
     exercise_type: "free-answer"
     difficulty: "intermediate"
     tools: []
-    prompt: |-
-      Dans un document GFM, l’en-tête d’un tableau de deux colonnes est «
-      | Nom | État | ». Donne la ligne de séparation juste en dessous,
-      avec trois tirets par colonne et les barres extérieures.
     answer:
+      scope: "shared"
       primary: "| --- | --- |"
       accepted: ["|---|---|"]
-    explanation: |-
-      La ligne de délimitation est requise et doit avoir autant
-      de cellules que l’en-tête.
+    text:
+      en:
+        prompt: >-
+          In a GFM document, a two-column table has the header “| Nom | État |”. Give the delimiter row
+          immediately beneath it, with three hyphens per column and outer pipes.
+        explanation: "The delimiter row is required and must have the same number of cells as the header."
+      fr:
+        prompt: |-
+          Dans un document GFM, l’en-tête d’un tableau de deux colonnes est «
+          | Nom | État | ». Donne la ligne de séparation juste en dessous,
+          avec trois tirets par colonne et les barres extérieures.
+        explanation: |-
+          La ligne de délimitation est requise et doit avoir autant
+          de cellules que l’en-tête.
   - id: "markdown-gfm-table-column-mismatch"
     type: "concept"
     exercise_type: "multiple-choice"
     difficulty: "intermediate"
     tools: []
-    prompt: |-
-      Une table GFM a deux cellules d’en-tête, mais sa ligne de séparation
-      en a trois. Elle s’affiche comme du texte. Quelle correction garde
-      l’en-tête à deux colonnes ?
-    choices:
-      - "Ajouter une troisième cellule aux lignes de données."
-      - "Ramener la ligne de séparation à deux cellules."
-      - "Retirer entièrement la ligne de séparation."
+    choices: ["choice-1", "choice-2", "choice-3"]
     answer:
-      primary: "Ramener la ligne de séparation à deux cellules."
-    explanation: |-
-      L’en-tête et le séparateur doivent avoir le même nombre de
-      cellules pour ouvrir un tableau GFM.
+      choice_id: "choice-2"
+    text:
+      en:
+        prompt: >-
+          A GFM table has two header cells but three cells in its delimiter row. It displays as text.
+          Which fix keeps the two-column header?
+        explanation: "The header and delimiter row must have the same number of cells to start a GFM table."
+        choices:
+          choice-1: "Add a third cell to the data rows."
+          choice-2: "Reduce the delimiter row to two cells."
+          choice-3: "Remove the delimiter row entirely."
+      fr:
+        prompt: |-
+          Une table GFM a deux cellules d’en-tête, mais sa ligne de séparation
+          en a trois. Elle s’affiche comme du texte. Quelle correction garde
+          l’en-tête à deux colonnes ?
+        explanation: |-
+          L’en-tête et le séparateur doivent avoir le même nombre de
+          cellules pour ouvrir un tableau GFM.
+        choices:
+          choice-1: "Ajouter une troisième cellule aux lignes de données."
+          choice-2: "Ramener la ligne de séparation à deux cellules."
+          choice-3: "Retirer entièrement la ligne de séparation."
   - id: "markdown-escape-formatting-with-code-span"
     type: "concept"
     exercise_type: "free-answer"
     difficulty: "intermediate"
     tools: []
-    prompt: |-
-      Dans un guide Markdown, montre les caractères **urgent** comme un
-      exemple de code en ligne. Écris uniquement le fragment à insérer.
     answer:
+      scope: "shared"
       primary: "`**urgent**`"
-    explanation: |-
-      Dans un fragment de code en ligne, les astérisques sont
-      affichés comme du texte.
+    text:
+      en:
+        prompt: >-
+          In a Markdown guide, show the characters **urgent** as an example of inline code. Write only the
+          fragment to insert.
+        explanation: "In inline code, the asterisks are displayed as text."
+      fr:
+        prompt: |-
+          Dans un guide Markdown, montre les caractères **urgent** comme un
+          exemple de code en ligne. Écris uniquement le fragment à insérer.
+        explanation: |-
+          Dans un fragment de code en ligne, les astérisques sont
+          affichés comme du texte.
   - id: "markdown-missing-fence-swallows-heading"
     type: "concept"
     exercise_type: "multiple-choice"
     difficulty: "advanced"
     tools: []
-    prompt: |-
-      Un README CommonMark ouvre un bloc avec trois accents graves. La
-      section suivante apparaît dans ce bloc et aucun délimiteur de
-      fermeture n’est présent. Où faut-il intervenir ?
-    choices:
-      - "Fermer le bloc avant le titre de la section."
-      - "Ajouter un dièse au titre de la section."
-      - "Mettre une ligne vide au-dessus du titre."
+    choices: ["choice-1", "choice-2", "choice-3"]
     answer:
-      primary: "Fermer le bloc avant le titre de la section."
-    explanation: |-
-      Sans clôture, le bloc consomme la suite du document.
-      Ferme-le avant le titre pour que celui-ci soit de nouveau
-      interprété.
+      choice_id: "choice-1"
+    text:
+      en:
+        prompt: >-
+          A CommonMark README opens a code block with three backticks. The next section appears inside the
+          block and there is no closing delimiter. Where should you make the fix?
+        explanation: >-
+          An unclosed block consumes the rest of the document. Close the block before the heading so it is
+          interpreted as a heading again.
+        choices:
+          choice-1: "Close the block before the section heading."
+          choice-2: "Add a hash sign to the section heading."
+          choice-3: "Put a blank line above the heading."
+      fr:
+        prompt: |-
+          Un README CommonMark ouvre un bloc avec trois accents graves. La
+          section suivante apparaît dans ce bloc et aucun délimiteur de
+          fermeture n’est présent. Où faut-il intervenir ?
+        explanation: |-
+          Sans clôture, le bloc consomme la suite du document.
+          Ferme-le avant le titre pour que celui-ci soit de nouveau
+          interprété.
+        choices:
+          choice-1: "Fermer le bloc avant le titre de la section."
+          choice-2: "Ajouter un dièse au titre de la section."
+          choice-3: "Mettre une ligne vide au-dessus du titre."
   - id: "markdown-fence-contains-triple-backticks"
     type: "concept"
     exercise_type: "multiple-choice"
     difficulty: "advanced"
     tools: []
-    prompt: |-
-      Un tutoriel CommonMark doit montrer une ligne composée de trois
-      accents graves. Le bloc extérieur doit lui aussi utiliser des
-      accents graves. Quelle clôture choisir autour de l’extrait ?
-    choices:
-      - "Trois accents graves autour de l’extrait."
-      - "Quatre accents graves à l’ouverture et à la fermeture."
-      - "Deux accents graves autour de l’extrait."
+    choices: ["choice-1", "choice-2", "choice-3"]
     answer:
-      primary: "Quatre accents graves à l’ouverture et à la fermeture."
-    explanation: |-
-      Une fermeture doit être au moins aussi longue que
-      l’ouverture. La ligne interne de trois accents reste du
-      contenu.
+      choice_id: "choice-2"
+    text:
+      en:
+        prompt: >-
+          A CommonMark tutorial needs to show a line consisting of three backticks. The outer block must
+          also use backticks. Which fence should you put around the snippet?
+        explanation: >-
+          A closing fence must be at least as long as its opening fence. The inner line of three backticks
+          remains part of the content.
+        choices:
+          choice-1: "Three backticks on either side of the snippet."
+          choice-2: "Four backticks in both the opening and closing fences."
+          choice-3: "Two backticks on either side of the snippet."
+      fr:
+        prompt: |-
+          Un tutoriel CommonMark doit montrer une ligne composée de trois
+          accents graves. Le bloc extérieur doit lui aussi utiliser des
+          accents graves. Quelle clôture choisir autour de l’extrait ?
+        explanation: |-
+          Une fermeture doit être au moins aussi longue que
+          l’ouverture. La ligne interne de trois accents reste du
+          contenu.
+        choices:
+          choice-1: "Trois accents graves autour de l’extrait."
+          choice-2: "Quatre accents graves à l’ouverture et à la fermeture."
+          choice-3: "Deux accents graves autour de l’extrait."
   - id: "markdown-gfm-cell-literal-pipe"
     type: "concept"
     exercise_type: "free-answer"
     difficulty: "advanced"
     tools: []
-    prompt: |-
-      Dans une cellule de tableau GFM, affiche rouge|bleu comme du texte
-      ordinaire sans créer une nouvelle cellule. Donne le contenu source
-      de cette cellule, sans les barres extérieures.
     answer:
+      scope: "shared"
       primary: "rouge\\|bleu"
-    explanation: |-
-      Un antislash protège la barre intérieure. Sans lui, la
-      barre sépare les cellules.
+    text:
+      en:
+        prompt: >-
+          In a GFM table cell, display rouge|bleu as ordinary text without creating a new cell. Give the
+          source for that cell, without the outer pipes.
+        explanation: "A backslash escapes the pipe inside the cell. Without it, the pipe separates the cells."
+      fr:
+        prompt: |-
+          Dans une cellule de tableau GFM, affiche rouge|bleu comme du texte
+          ordinaire sans créer une nouvelle cellule. Donne le contenu source
+          de cette cellule, sans les barres extérieures.
+        explanation: |-
+          Un antislash protège la barre intérieure. Sans lui, la
+          barre sépare les cellules.
   - id: "markdown-keep-code-under-list-item"
     type: "concept"
     exercise_type: "multiple-choice"
     difficulty: "advanced"
     tools: []
-    prompt: |-
-      Dans CommonMark, une entrée commence par « - Déploiement ». Après
-      une ligne vide, tu ajoutes un bloc clôturé qui doit rester dans
-      cette entrée. Comment indenter ses délimiteurs ?
-    choices:
-      - "Les aligner avec le tiret de la puce."
-      - "Les aligner sous le D de Déploiement."
-      - "Les aligner un espace avant le tiret de la puce."
+    choices: ["choice-1", "choice-2", "choice-3"]
     answer:
-      primary: "Les aligner sous le D de Déploiement."
-    explanation: |-
-      Le contenu de la puce commence après le marqueur et son
-      espace. Indente le bloc à ce niveau pour rester dans
-      l’entrée.
+      choice_id: "choice-2"
+    text:
+      en:
+        prompt: >-
+          In CommonMark, a list item starts with “- Déploiement”. After a blank line, you add a fenced
+          code block that should stay inside that item. How should you indent the fences?
+        explanation: >-
+          The list item's content starts after its marker and the following space. Indent the block to
+          that level to keep it inside the item.
+        choices:
+          choice-1: "Align them with the item's hyphen."
+          choice-2: "Align them under the D in Déploiement."
+          choice-3: "Align them one space to the left of the item's hyphen."
+      fr:
+        prompt: |-
+          Dans CommonMark, une entrée commence par « - Déploiement ». Après
+          une ligne vide, tu ajoutes un bloc clôturé qui doit rester dans
+          cette entrée. Comment indenter ses délimiteurs ?
+        explanation: |-
+          Le contenu de la puce commence après le marqueur et son
+          espace. Indente le bloc à ce niveau pour rester dans
+          l’entrée.
+        choices:
+          choice-1: "Les aligner avec le tiret de la puce."
+          choice-2: "Les aligner sous le D de Déploiement."
+          choice-3: "Les aligner un espace avant le tiret de la puce."
   - id: "markdown-hard-break-vs-wrap"
     type: "concept"
     exercise_type: "multiple-choice"
     difficulty: "advanced"
     tools: []
-    prompt: |-
-      Une phrase change de rangée quand le terminal se rétrécit. Quel
-      changement impose une coupure dans le même paragraphe CommonMark,
-      sans dépendre de la largeur ni d’espaces finaux ?
-    choices:
-      - "Un antislash avant la fin de la ligne source."
-      - "Une largeur de terminal fixée à 80 colonnes."
-      - "Un saut de ligne ordinaire dans la source."
+    choices: ["choice-1", "choice-2", "choice-3"]
     answer:
-      primary: "Un antislash avant la fin de la ligne source."
-    explanation: |-
-      Un antislash juste avant la fin de ligne force un saut dans
-      le paragraphe. Le repli du terminal dépend de sa largeur.
+      choice_id: "choice-1"
+    text:
+      en:
+        prompt: >-
+          A sentence wraps when the terminal gets narrower. What change forces a break in the same
+          CommonMark paragraph without relying on the terminal width or trailing spaces?
+        explanation: >-
+          A backslash immediately before the end of the line forces a break within the paragraph. Terminal
+          wrapping depends on the terminal width.
+        choices:
+          choice-1: "A backslash before the end of the source line."
+          choice-2: "A fixed terminal width of 80 columns."
+          choice-3: "An ordinary line break in the source."
+      fr:
+        prompt: |-
+          Une phrase change de rangée quand le terminal se rétrécit. Quel
+          changement impose une coupure dans le même paragraphe CommonMark,
+          sans dépendre de la largeur ni d’espaces finaux ?
+        explanation: |-
+          Un antislash juste avant la fin de ligne force un saut dans
+          le paragraphe. Le repli du terminal dépend de sa largeur.
+        choices:
+          choice-1: "Un antislash avant la fin de la ligne source."
+          choice-2: "Une largeur de terminal fixée à 80 colonnes."
+          choice-3: "Un saut de ligne ordinaire dans la source."
   - id: "glow-readme"
     type: "workflow"
     exercise_type: "simple-shell-sim"
     difficulty: "beginner"
     tools: ["glow"]
-    prompt: |-
-      Affiche README.md comme un document Markdown mis en forme dans
-      le terminal, avec l’outil de rendu dédié et sans option.
     answer:
+      scope: "shared"
       primary: "glow README.md"
-    explanation: |-
-      glow rend le Markdown dans le terminal à partir du fichier
-      indiqué. Le fichier n’est pas modifié ; aucune application
-      graphique n’est nécessaire.
+    text:
+      en:
+        prompt: >-
+          Display README.md as formatted Markdown in the terminal with the dedicated rendering tool, using
+          no options.
+        explanation: >-
+          glow renders Markdown in the terminal from the given file. This leaves the file unchanged and
+          requires no graphical app.
+      fr:
+        prompt: |-
+          Affiche README.md comme un document Markdown mis en forme dans
+          le terminal, avec l’outil de rendu dédié et sans option.
+        explanation: |-
+          glow rend le Markdown dans le terminal à partir du fichier
+          indiqué. Le fichier n’est pas modifié ; aucune application
+          graphique n’est nécessaire.
   - id: "markdown-select-preview"
     type: "workflow"
     exercise_type: "simple-shell-sim"
     difficulty: "advanced"
     tools: ["fd", "fzf", "glow"]
-    prompt: |-
-      Les seules entrées .md du projet sont des fichiers. Trouve-les,
-      choisis-en un interactivement et affiche son rendu Markdown en
-      une commande. Le choix est confirmé. Les chemins peuvent contenir
-      des espaces, sans tiret initial ni saut de ligne.
     answer:
+      scope: "shared"
       primary: "glow \"$(fd -e md | fzf)\""
-    explanation: |-
-      Le pipeline fournit un chemin choisi. $(...) le récupère
-      et les guillemets en font un seul argument de glow,
-      même avec des espaces. L’annulation n’est pas gérée.
+    text:
+      en:
+        prompt: >-
+          The only .md entries in the project are files. Find them, choose one interactively, and show its
+          rendered Markdown in a single command. Assume you confirm your selection. Paths can contain
+          spaces but have no leading hyphens or newlines.
+        explanation: >-
+          The pipeline provides the selected path. $(...) captures it, and the quotes keep it as a single
+          argument to glow even when it contains spaces. The command does not handle cancellation.
+      fr:
+        prompt: |-
+          Les seules entrées .md du projet sont des fichiers. Trouve-les,
+          choisis-en un interactivement et affiche son rendu Markdown en
+          une commande. Le choix est confirmé. Les chemins peuvent contenir
+          des espaces, sans tiret initial ni saut de ligne.
+        explanation: |-
+          Le pipeline fournit un chemin choisi. $(...) le récupère
+          et les guillemets en font un seul argument de glow,
+          même avec des espaces. L’annulation n’est pas gérée.
   - id: "glow-pager"
     type: "workflow"
     exercise_type: "simple-shell-sim"
     difficulty: "intermediate"
     tools: ["glow"]
-    prompt: |-
-      Affiche le rendu Markdown de README.md avec Glow en
-      utilisant un pager pour parcourir le document.
     answer:
+      scope: "shared"
       primary: "glow -p README.md"
       accepted: ["glow --pager README.md"]
-    explanation: |-
-      -p envoie le rendu vers le pager configuré. Son programme
-      et ses touches dépendent de l’environnement.
+    text:
+      en:
+        prompt: "Render README.md in Glow and use a pager to browse the document."
+        explanation: >-
+          -p sends the rendered output to the configured pager. The pager program and its key bindings
+          depend on the environment.
+      fr:
+        prompt: |-
+          Affiche le rendu Markdown de README.md avec Glow en
+          utilisant un pager pour parcourir le document.
+        explanation: |-
+          -p envoie le rendu vers le pager configuré. Son programme
+          et ses touches dépendent de l’environnement.
   - id: "glow-width"
     type: "workflow"
     exercise_type: "simple-shell-sim"
     difficulty: "intermediate"
     tools: ["glow"]
-    prompt: |-
-      Affiche le rendu Markdown de README.md avec une largeur
-      maximale de 60 colonnes dans Glow.
     answer:
+      scope: "shared"
       primary: "glow -w 60 README.md"
       accepted: ["glow --width 60 README.md"]
-    explanation: |-
-      -w fixe la largeur de retour à la ligne du rendu.
-      Ce réglage concerne cet appel uniquement.
+    text:
+      en:
+        prompt: "Render README.md in Glow with a maximum width of 60 columns."
+        explanation: "-w sets the wrapping width of the rendered output for this invocation."
+      fr:
+        prompt: |-
+          Affiche le rendu Markdown de README.md avec une largeur
+          maximale de 60 colonnes dans Glow.
+        explanation: |-
+          -w fixe la largeur de retour à la ligne du rendu.
+          Ce réglage concerne cet appel uniquement.
   - id: "glow-preview-stdin"
     type: "workflow"
     exercise_type: "simple-shell-sim"
     difficulty: "beginner"
     tools: ["glow"]
-    prompt: |-
-      Une source Markdown arrive par pipe. Avec Glow, rends stdin en
-      désignant explicitement cette entrée.
     answer:
+      scope: "shared"
       primary: "glow -"
-    explanation: |-
-      Le tiret indique que la source vient de stdin. Le point
-      désigne un dossier.
+    text:
+      en:
+        prompt: "Markdown source arrives through a pipe. Render it in Glow by explicitly selecting stdin as the input."
+        explanation: "The hyphen reads the source from stdin. A dot specifies a directory."
+      fr:
+        prompt: |-
+          Une source Markdown arrive par pipe. Avec Glow, rends stdin en
+          désignant explicitement cette entrée.
+        explanation: |-
+          Le tiret indique que la source vient de stdin. Le point
+          désigne un dossier.
   - id: "glow-choose-light-style"
     type: "workflow"
     exercise_type: "simple-shell-sim"
     difficulty: "beginner"
     tools: ["glow"]
-    prompt: |-
-      Le terminal a un fond clair. Avec Glow 3, prévisualise guide.md en
-      imposant le style intégré light.
     answer:
+      scope: "shared"
       primary: "glow -s light guide.md"
       accepted: ["glow --style light guide.md"]
-    explanation: |-
-      -s sélectionne un style de rendu. Le style light est fourni
-      avec Glow.
+    text:
+      en:
+        prompt: "The terminal has a light background. In Glow 3, preview guide.md using the built-in light style."
+        explanation: "-s selects a rendering style. Glow provides the light style."
+      fr:
+        prompt: |-
+          Le terminal a un fond clair. Avec Glow 3, prévisualise guide.md en
+          imposant le style intégré light.
+        explanation: |-
+          -s sélectionne un style de rendu. Le style light est fourni
+          avec Glow.
   - id: "glow-open-local-document-browser"
     type: "workflow"
     exercise_type: "simple-shell-sim"
     difficulty: "intermediate"
     tools: ["glow"]
-    prompt: |-
-      Avec Glow 3, ouvre la navigation interactive dans le dossier local
-      docs, qui contient plusieurs documents Markdown.
     answer:
+      scope: "shared"
       primary: "glow -t docs"
       accepted: ["glow --tui docs"]
-    explanation: |-
-      -t demande l’interface interactive de Glow. -p choisit le
-      pager pour un rendu.
+    text:
+      en:
+        prompt: >-
+          In Glow 3, open the interactive browser in the local docs directory, which contains several
+          Markdown documents.
+        explanation: "-t opens Glow's interactive interface. -p selects the pager for rendered output."
+      fr:
+        prompt: |-
+          Avec Glow 3, ouvre la navigation interactive dans le dossier local
+          docs, qui contient plusieurs documents Markdown.
+        explanation: |-
+          -t demande l’interface interactive de Glow. -p choisit le
+          pager pour un rendu.
   - id: "glow-review-after-reading-source"
     type: "workflow"
     exercise_type: "simple-shell-sim"
     difficulty: "intermediate"
     tools: ["glow"]
-    prompt: |-
-      Tu veux lire notes.md en source avec less, puis le rendre avec Glow
-      uniquement si less sort avec succès. Écris les deux appels dans cet
-      ordre sur une ligne.
     answer:
+      scope: "shared"
       primary: "less notes.md && glow notes.md"
-    explanation: |-
-      less montre la source. Une fois le lecteur fermé avec
-      succès, la condition déclenche la prévisualisation.
+    text:
+      en:
+        prompt: >-
+          Read the source of notes.md in less, then render it in Glow only if less exits successfully.
+          Write both invocations in that order on one line.
+        explanation: "less shows the source. Once the pager exits successfully, the condition triggers the preview."
+      fr:
+        prompt: |-
+          Tu veux lire notes.md en source avec less, puis le rendre avec Glow
+          uniquement si less sort avec succès. Écris les deux appels dans cet
+          ordre sur une ligne.
+        explanation: |-
+          less montre la source. Une fois le lecteur fermé avec
+          succès, la condition déclenche la prévisualisation.
   - id: "glow-preview-balanced-section"
     type: "concept"
     exercise_type: "multiple-choice"
     difficulty: "advanced"
     tools: ["glow"]
-    prompt: |-
-      Avec Glow, tu veux prévisualiser la section locale « Installation »
-      qui contient un bloc clôturé. Tu prépares un extrait sur stdin. Quel
-      découpage préserve son rendu ?
-    choices:
-      - "Terminer l’extrait au milieu du bloc."
-      - "Enlever les délimiteurs avant de transmettre le texte."
-      - "Garder le titre et tout le bloc avec ses délimiteurs."
+    choices: ["choice-1", "choice-2", "choice-3"]
     answer:
-      primary: "Garder le titre et tout le bloc avec ses délimiteurs."
-    explanation: |-
-      Glow interprète seulement la source reçue. Garder le bloc
-      entier préserve son contexte dans l’extrait autonome.
+      choice_id: "choice-3"
+    text:
+      en:
+        prompt: >-
+          You want to preview a local section titled “Installation” in Glow. It contains a fenced block.
+          You prepare an excerpt on stdin. Which excerpt preserves the rendering?
+        explanation: >-
+          Glow interprets only the source it receives. Keeping the entire block preserves its context in
+          the standalone excerpt.
+        choices:
+          choice-1: "End the excerpt halfway through the block."
+          choice-2: "Remove the delimiters before sending the text."
+          choice-3: "Keep the heading and the entire block with its delimiters."
+      fr:
+        prompt: |-
+          Avec Glow, tu veux prévisualiser la section locale « Installation »
+          qui contient un bloc clôturé. Tu prépares un extrait sur stdin. Quel
+          découpage préserve son rendu ?
+        explanation: |-
+          Glow interprète seulement la source reçue. Garder le bloc
+          entier préserve son contexte dans l’extrait autonome.
+        choices:
+          choice-1: "Terminer l’extrait au milieu du bloc."
+          choice-2: "Enlever les délimiteurs avant de transmettre le texte."
+          choice-3: "Garder le titre et tout le bloc avec ses délimiteurs."

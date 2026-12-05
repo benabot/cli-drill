@@ -34,8 +34,8 @@ func TestChaptersAlignTerminalColumnsAndPreserveRedirectedFields(t *testing.T) {
 		}
 	}
 	redirectedRows := strings.Split(strings.TrimSuffix(redirected.String(), "\n"), "\n")
-	if len(redirectedRows) != 13 || !strings.Contains(redirected.String(), "07-lecture-preview\tLire et inspecter des fichiers\t30 exercises\n") ||
-		!strings.Contains(redirected.String(), "14-recherche-texte-unix\tRecherche et traitement de texte Unix\t48 exercises\n") ||
+	if len(redirectedRows) != 13 || !strings.Contains(redirected.String(), "07-lecture-preview\tRead and Inspect Files\t30 exercises\n") ||
+		!strings.Contains(redirected.String(), "14-recherche-texte-unix\tUnix Search and Text Processing\t48 exercises\n") ||
 		strings.Contains(redirected.String(), "\x1b") {
 		t.Fatalf("redirected listing lost its plain TSV fields:\n%s", redirected.String())
 	}
@@ -145,7 +145,7 @@ func TestChapterCommandsIgnoreUserYAML(t *testing.T) {
 					t.Fatalf("unexpected chapter list: %s", output.String())
 				}
 				if strings.HasPrefix(action, "train") {
-					if !strings.Contains(output.String(), "Chapitre : Embedded lesson") ||
+					if !strings.Contains(output.String(), "Chapter: Embedded lesson") ||
 						!strings.Contains(output.String(), "Correct.") {
 						t.Fatalf("training did not use the embedded answer: %s", output.String())
 					}

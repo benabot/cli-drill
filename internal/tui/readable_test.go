@@ -26,7 +26,7 @@ func TestUnixPipelineFeedbackCanBeReadAtEverySize(t *testing.T) {
 	path := filepath.Join(t.TempDir(), "progress.json")
 	m := startTestTraining(t, newModel(Options{
 		Chapters: []chapter.Chapter{ch}, ProgressPath: path,
-		LoadPreferences: func() ([]string, chapter.Difficulty, error) { return nil, chapter.DifficultyAdvanced, nil },
+		LoadPreferences: func() ([]string, chapter.Difficulty, string, error) { return nil, chapter.DifficultyAdvanced, "", nil },
 	}))
 	m = resizeTest(t, m, 80, 24)
 	m.input.SetValue("faux")

@@ -385,10 +385,14 @@ seule. Une langue invalide produit un diagnostic sans réparation.
 
 ### P3.3 — Corpus pédagogique
 
-- [ ] Après P3.1 et le nettoyage préparatoire P4.1, produire des lots par
-  chapitre. Commencer par le lot représentatif, puis couvrir les 446
-  exercices des 13 chapitres. Suivre les traductions par clé et par champ,
-  avec une terminologie commune aux interfaces et au corpus.
+- [x] Corpus local du 5 décembre 2026. Les 13 chapitres et 446 exercices
+  actifs ont leurs titres, descriptions, consignes et explications en anglais
+  et en français. Le pilote `00-premiers-pas` précède les lots navigation
+  et outils CLI (01–06), lecture et édition (07–10), et Unix (11–14).
+  Les 99 QCM ont 303 libellés par langue, dont 57 libellés techniques communs.
+  Les trois réponses libres naturelles sont localisées. Les 344 autres
+  réponses libres, commandes et raccourcis gardent leurs formes communes.
+  Le [contrat YAML](docs/ARCHITECTURE.md#corpus-bilingue-p33) décrit le chargement.
 - [ ] Relire les titres, descriptions, consignes, choix, corrections et
   explications. Vérifier par lot le contexte, les distracteurs, les réponses
   admises et la difficulté dans les deux langues. Protéger la syntaxe des
@@ -398,6 +402,13 @@ La revue humaine valide les formulations de chaque lot. Chaque clé identifie
 le même apprentissage, avec la même bonne réponse conceptuelle et le même
 niveau. Les commandes gardent leur syntaxe et les séquences capturées leur
 signification.
+
+Les essais Ghostty communiqués le 5 décembre 2026 confirment un échantillon
+EN/FR de `00-premiers-pas`, ses feedbacks, la conservation de l'acquis entre
+langues et le défilement après redimensionnement. La campagne manuelle a été
+arrêtée à la demande du mainteneur avant les QCM et les trois réponses
+naturelles ; ces points et la relecture éditoriale complète restent ouverts.
+Voir le [bilan partiel](docs/P3_LOT4_RENDERING_FIX.md#recette-physique-partielle-du-corpus-p33).
 
 ### P3.4 — Validation bilingue
 

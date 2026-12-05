@@ -1,669 +1,1065 @@
 id: "13-processus-environnement"
-title: "Processus et environnement"
-description: "Processus par PID et portée des variables du shell."
 family: "unix-shell"
 learning_order: "independent"
+text:
+  en:
+    title: "Processes and Environment"
+    description: "Processes by PID and the scope of shell variables."
+  fr:
+    title: "Processus et environnement"
+    description: "Processus par PID et portée des variables du shell."
 items:
   - id: "show-environment-variable"
     type: "workflow"
     exercise_type: "simple-shell-sim"
     difficulty: "beginner"
     tools: []
-    prompt: |-
-      LANG est exportée. Affiche uniquement sa valeur avec l’outil
-      de consultation de l’environnement.
     answer:
+      scope: "shared"
       primary: "printenv LANG"
-    explanation: |-
-      Avec un nom, printenv affiche la valeur de cette variable
-      exportée. Sans nom, il affiche tout l’environnement.
-      Cet outil est commun à BSD et GNU, hors norme POSIX.
+    text:
+      en:
+        prompt: "LANG is exported. Use the environment inspection tool to display only its value."
+        explanation: >-
+          With a name, printenv displays the value of the named exported variable. With no name, it
+          displays the entire environment. This tool is available on BSD and GNU systems and is outside
+          the POSIX standard.
+      fr:
+        prompt: |-
+          LANG est exportée. Affiche uniquement sa valeur avec l’outil
+          de consultation de l’environnement.
+        explanation: |-
+          Avec un nom, printenv affiche la valeur de cette variable
+          exportée. Sans nom, il affiche tout l’environnement.
+          Cet outil est commun à BSD et GNU, hors norme POSIX.
   - id: "set-shell-variable"
     type: "workflow"
     exercise_type: "simple-shell-sim"
     difficulty: "beginner"
     tools: []
-    prompt: |-
-      ATELIER_MODE n’existe pas. Donne-lui la valeur test dans le shell
-      courant, sans la transmettre aux programmes qu’il lance.
     answer:
+      scope: "shared"
       primary: "ATELIER_MODE=test"
-      accepted: ["ATELIER_MODE='test'", 'ATELIER_MODE="test"']
-    explanation: |-
-      Une affectation seule crée cette variable dans le shell.
-      Il ne doit pas y avoir d’espace autour de =. Une variable
-      nouvellement créée est normalement non exportée.
+      accepted: ["ATELIER_MODE='test'", "ATELIER_MODE=\"test\""]
+    text:
+      en:
+        prompt: >-
+          ATELIER_MODE does not exist. Set it to test in the current shell without passing it to the
+          programs the shell launches.
+        explanation: >-
+          An assignment by itself creates the variable in the shell. There must be no spaces around =. New
+          variables are usually unexported.
+      fr:
+        prompt: |-
+          ATELIER_MODE n’existe pas. Donne-lui la valeur test dans le shell
+          courant, sans la transmettre aux programmes qu’il lance.
+        explanation: |-
+          Une affectation seule crée cette variable dans le shell.
+          Il ne doit pas y avoir d’espace autour de =. Une variable
+          nouvellement créée est normalement non exportée.
   - id: "inspect-pid"
     type: "workflow"
     exercise_type: "simple-shell-sim"
     difficulty: "intermediate"
     tools: []
-    prompt: |-
-      Affiche un instantané du seul processus dont le PID est 4242,
-      avec les colonnes par défaut.
     answer:
+      scope: "shared"
       primary: "ps -p 4242"
-    explanation: |-
-      -p sélectionne le processus par son identifiant numérique.
-      ps affiche un instantané. Un processus terminé disparaît
-      de la liste et son PID peut être réutilisé plus tard.
+    text:
+      en:
+        prompt: "Show a snapshot of just the process with PID 4242, using the default columns."
+        explanation: >-
+          -p selects a process by its numeric ID. ps shows a snapshot. A process that has exited
+          disappears from the listing, and its PID can be reused later.
+      fr:
+        prompt: |-
+          Affiche un instantané du seul processus dont le PID est 4242,
+          avec les colonnes par défaut.
+        explanation: |-
+          -p sélectionne le processus par son identifiant numérique.
+          ps affiche un instantané. Un processus terminé disparaît
+          de la liste et son PID peut être réutilisé plus tard.
   - id: "request-termination"
     type: "workflow"
     exercise_type: "simple-shell-sim"
     difficulty: "intermediate"
     tools: []
-    prompt: |-
-      Le PID 4242 désigne un processus à toi. Envoie-lui explicitement
-      le signal qui demande un arrêt propre, sans le forcer.
     answer:
+      scope: "shared"
       primary: "kill -s TERM 4242"
       accepted: ["kill -TERM 4242"]
-    explanation: |-
-      TERM demande l’arrêt et laisse le processus traiter le
-      signal s’il a prévu un nettoyage. Il peut l’ignorer.
-      Vérifie le PID avant de signaler un processus réel.
+    text:
+      en:
+        prompt: >-
+          PID 4242 belongs to a process you own. Explicitly send the signal requesting a graceful shutdown
+          without forcing it.
+        explanation: >-
+          TERM requests shutdown and lets the process handle the signal if it has cleanup code. The
+          process can ignore it. Verify the PID before signaling a real process.
+      fr:
+        prompt: |-
+          Le PID 4242 désigne un processus à toi. Envoie-lui explicitement
+          le signal qui demande un arrêt propre, sans le forcer.
+        explanation: |-
+          TERM demande l’arrêt et laisse le processus traiter le
+          signal s’il a prévu un nettoyage. Il peut l’ignorer.
+          Vérifie le PID avant de signaler un processus réel.
   - id: "export-variable"
     type: "workflow"
     exercise_type: "simple-shell-sim"
     difficulty: "intermediate"
     tools: []
-    prompt: |-
-      Donne la valeur test à ATELIER_MODE et rends-la accessible
-      à tous les futurs programmes lancés depuis ce shell.
     answer:
+      scope: "shared"
       primary: "export ATELIER_MODE=test"
-      accepted: ["export ATELIER_MODE='test'", 'export ATELIER_MODE="test"']
-    explanation: |-
-      export affecte la valeur et marque la variable pour qu’elle
-      soit transmise aux nouveaux processus enfants. Ceux qui
-      tournent déjà gardent leur propre environnement.
+      accepted: ["export ATELIER_MODE='test'", "export ATELIER_MODE=\"test\""]
+    text:
+      en:
+        prompt: "Set ATELIER_MODE to test and make it available to all future programs launched from this shell."
+        explanation: >-
+          export assigns the value and marks the variable for transmission to new child processes.
+          Processes already running keep their own environment.
+      fr:
+        prompt: |-
+          Donne la valeur test à ATELIER_MODE et rends-la accessible
+          à tous les futurs programmes lancés depuis ce shell.
+        explanation: |-
+          export affecte la valeur et marque la variable pour qu’elle
+          soit transmise aux nouveaux processus enfants. Ceux qui
+          tournent déjà gardent leur propre environnement.
   - id: "one-command-environment"
     type: "workflow"
     exercise_type: "simple-shell-sim"
     difficulty: "intermediate"
     tools: []
-    prompt: |-
-      Trie les lignes de noms.txt avec LC_ALL à C pour ce seul appel.
-      Laisse la locale du shell et des appels suivants intacte.
     answer:
+      scope: "shared"
       primary: "LC_ALL=C sort noms.txt"
       accepted: ["env LC_ALL=C sort noms.txt"]
-    explanation: |-
-      Devant une commande externe, l’affectation s’applique à
-      cette exécution. env peut aussi définir la variable pour
-      ce seul lancement. LC_ALL=C impose l’ordre de la locale C.
+    text:
+      en:
+        prompt: >-
+          Sort the lines in noms.txt with LC_ALL set to C for this invocation only. Keep the locale of the
+          shell and later commands unchanged.
+        explanation: >-
+          An assignment before an external command applies to that invocation. env can also set the
+          variable for that launch only. LC_ALL=C selects the C locale's sort order.
+      fr:
+        prompt: |-
+          Trie les lignes de noms.txt avec LC_ALL à C pour ce seul appel.
+          Laisse la locale du shell et des appels suivants intacte.
+        explanation: |-
+          Devant une commande externe, l’affectation s’applique à
+          cette exécution. env peut aussi définir la variable pour
+          ce seul lancement. LC_ALL=C impose l’ordre de la locale C.
   - id: "ps-terminal-processes"
     type: "workflow"
     exercise_type: "simple-shell-sim"
     difficulty: "beginner"
     tools: []
-    prompt: |-
-      Sur macOS, l’entrée standard est le terminal de ta session.
-      Affiche la liste des processus attachés à ce terminal, avec
-      les colonnes habituelles.
     answer:
+      scope: "shared"
       primary: "ps -T"
-    explanation: |-
-      Sur macOS, -T sélectionne les processus associés au terminal
-      de l’entrée standard. -A élargirait à toute la machine.
+    text:
+      en:
+        prompt: >-
+          On macOS, standard input is your session's terminal. List the processes attached to that
+          terminal with the usual columns.
+        explanation: >-
+          On macOS, -T selects processes associated with the terminal on standard input. -A would list
+          processes across the entire machine.
+      fr:
+        prompt: |-
+          Sur macOS, l’entrée standard est le terminal de ta session.
+          Affiche la liste des processus attachés à ce terminal, avec
+          les colonnes habituelles.
+        explanation: |-
+          Sur macOS, -T sélectionne les processus associés au terminal
+          de l’entrée standard. -A élargirait à toute la machine.
   - id: "read-process-id"
     type: "concept"
     exercise_type: "free-answer"
     difficulty: "beginner"
     tools: []
-    prompt: |-
-      Quel est le PID du processus rendu dans ce relevé ?
-
-      PID   PPID  COMMAND
-      3082  3079  rendu
     answer:
+      scope: "shared"
       primary: "3082"
-    explanation: |-
-      PID identifie le processus affiché. PPID est l’identifiant
-      de son parent, ici 3079.
+    text:
+      en:
+        prompt: |-
+          What is the PID of the process named rendu in this listing?
+
+          PID   PPID  COMMAND
+          3082  3079  rendu
+        explanation: "PID identifies the displayed process. PPID identifies its parent, 3079 in this case."
+      fr:
+        prompt: |-
+          Quel est le PID du processus rendu dans ce relevé ?
+
+          PID   PPID  COMMAND
+          3082  3079  rendu
+        explanation: |-
+          PID identifie le processus affiché. PPID est l’identifiant
+          de son parent, ici 3079.
   - id: "list-exported-environment"
     type: "workflow"
     exercise_type: "simple-shell-sim"
     difficulty: "beginner"
     tools: []
-    prompt: |-
-      Affiche l’ensemble de l’environnement exporté sous la forme
-      NOM=valeur, sans changer les variables ni lancer de commande
-      avec cet environnement.
     answer:
+      scope: "shared"
       primary: "env"
-      accepted:
-        - "printenv"
-    explanation: |-
-      Sans autre opérande, env affiche l’environnement reçu.
-      Il n’inclut pas les variables internes non exportées.
+      accepted: ["printenv"]
+    text:
+      en:
+        prompt: >-
+          Display the full exported environment in NOM=valeur form, without changing any variables or
+          launching a command with that environment.
+        explanation: >-
+          With no other operand, env displays the environment it received. Unexported shell variables are
+          absent from that environment.
+      fr:
+        prompt: |-
+          Affiche l’ensemble de l’environnement exporté sous la forme
+          NOM=valeur, sans changer les variables ni lancer de commande
+          avec cet environnement.
+        explanation: |-
+          Sans autre opérande, env affiche l’environnement reçu.
+          Il n’inclut pas les variables internes non exportées.
   - id: "unset-shell-variable"
     type: "workflow"
     exercise_type: "simple-shell-sim"
     difficulty: "beginner"
     tools: []
-    prompt: |-
-      Dans Bash, ATELIER_CACHE est une variable modifiable.
-      Retire-la du shell courant : elle doit devenir absente,
-      pas seulement vide.
     answer:
+      scope: "shared"
       primary: "unset ATELIER_CACHE"
-      accepted:
-        - "unset -v ATELIER_CACHE"
-    explanation: |-
-      unset retire la variable. L’affecter à une chaîne vide
-      laisserait son nom défini.
+      accepted: ["unset -v ATELIER_CACHE"]
+    text:
+      en:
+        prompt: "In Bash, ATELIER_CACHE is a writable variable. Remove it from the current shell so that it becomes unset."
+        explanation: "unset removes the variable. Assigning an empty string would leave it defined."
+      fr:
+        prompt: |-
+          Dans Bash, ATELIER_CACHE est une variable modifiable.
+          Retire-la du shell courant : elle doit devenir absente,
+          pas seulement vide.
+        explanation: |-
+          unset retire la variable. L’affecter à une chaîne vide
+          laisserait son nom défini.
   - id: "list-shell-jobs"
     type: "workflow"
     exercise_type: "simple-shell-sim"
     difficulty: "beginner"
     tools: []
-    prompt: |-
-      Dans un Bash interactif, affiche les tâches que ce shell
-      gère, au format habituel, avec leurs états.
     answer:
+      scope: "shared"
       primary: "jobs"
-    explanation: |-
-      jobs montre les travaux gérés par ce shell, avec leurs
-      numéros et leurs états. Ce n’est pas un inventaire général
-      des processus.
+    text:
+      en:
+        prompt: >-
+          In an interactive Bash session, list the jobs managed by this shell using the usual format,
+          including their states.
+        explanation: >-
+          jobs displays the jobs managed by the current shell with their numbers and states. Its scope is
+          the shell's jobs.
+      fr:
+        prompt: |-
+          Dans un Bash interactif, affiche les tâches que ce shell
+          gère, au format habituel, avec leurs états.
+        explanation: |-
+          jobs montre les travaux gérés par ce shell, avec leurs
+          numéros et leurs états. Ce n’est pas un inventaire général
+          des processus.
   - id: "launch-background-job"
     type: "workflow"
     exercise_type: "simple-shell-sim"
     difficulty: "beginner"
     tools: []
-    prompt: |-
-      Dans un shell interactif, lance la commande fictive
-      « rendu apercu » en arrière-plan pour récupérer l’invite
-      sans attendre la fin de la commande.
     answer:
+      scope: "shared"
       primary: "rendu apercu &"
-      accepted:
-        - "rendu apercu&"
-    explanation: |-
-      L’opérateur & lance la commande de façon asynchrone.
-      Le shell rend l’invite sans attendre sa fin.
+      accepted: ["rendu apercu&"]
+    text:
+      en:
+        prompt: >-
+          In an interactive shell, launch the fictional command “rendu apercu” in the background so you
+          get the prompt back without waiting for it to finish.
+        explanation: >-
+          The & operator launches the command asynchronously. The shell returns the prompt without waiting
+          for the command to finish.
+      fr:
+        prompt: |-
+          Dans un shell interactif, lance la commande fictive
+          « rendu apercu » en arrière-plan pour récupérer l’invite
+          sans attendre la fin de la commande.
+        explanation: |-
+          L’opérateur & lance la commande de façon asynchrone.
+          Le shell rend l’invite sans attendre sa fin.
   - id: "foreground-known-job"
     type: "workflow"
     exercise_type: "simple-shell-sim"
     difficulty: "beginner"
     tools: []
-    prompt: |-
-      Dans Bash avec contrôle des jobs, le job numéro 2 tourne
-      en arrière-plan. Ramène précisément ce job au premier plan.
     answer:
+      scope: "shared"
       primary: "fg %2"
-    explanation: |-
-      fg place le job au premier plan. %2 est un numéro de job
-      connu du shell, pas un PID.
+    text:
+      en:
+        prompt: "In Bash with job control, job 2 is running in the background. Bring that specific job to the foreground."
+        explanation: "fg places the job in the foreground. %2 identifies job 2 in the shell's job table."
+      fr:
+        prompt: |-
+          Dans Bash avec contrôle des jobs, le job numéro 2 tourne
+          en arrière-plan. Ramène précisément ce job au premier plan.
+        explanation: |-
+          fg place le job au premier plan. %2 est un numéro de job
+          connu du shell, pas un PID.
   - id: "empty-exported-variable"
     type: "concept"
     exercise_type: "multiple-choice"
     difficulty: "beginner"
     tools: []
-    prompt: |-
-      Dans la liste de l’environnement exporté, une ligne vaut
-      « FILTRE= ». Quel est l’état de FILTRE ?
-    choices:
-      - "Absente de l’environnement."
-      - "Définie et non exportée."
-      - "Définie et vide."
+    choices: ["choice-1", "choice-2", "choice-3"]
     answer:
-      primary: "Définie et vide."
-    explanation: |-
-      Le signe = sépare le nom de sa valeur. Ici la variable est
-      présente et exportée, avec une valeur de longueur zéro.
+      choice_id: "choice-3"
+    text:
+      en:
+        prompt: "The exported environment listing contains the line “FILTRE=”. What is the state of FILTRE?"
+        explanation: >-
+          The = separates the name from its value. Here the variable is present and exported, with a value
+          of length zero.
+        choices:
+          choice-1: "Absent from the environment."
+          choice-2: "Set and unexported."
+          choice-3: "Set and empty."
+      fr:
+        prompt: |-
+          Dans la liste de l’environnement exporté, une ligne vaut
+          « FILTRE= ». Quel est l’état de FILTRE ?
+        explanation: |-
+          Le signe = sépare le nom de sa valeur. Ici la variable est
+          présente et exportée, avec une valeur de longueur zéro.
+        choices:
+          choice-1: "Absente de l’environnement."
+          choice-2: "Définie et non exportée."
+          choice-3: "Définie et vide."
   - id: "ps-pid-parent-columns"
     type: "workflow"
     exercise_type: "simple-shell-sim"
     difficulty: "intermediate"
     tools: []
-    prompt: |-
-      Affiche uniquement le PID et le PID parent, dans cet ordre
-      avec les en-têtes usuels, pour le processus 5810 seul.
     answer:
+      scope: "shared"
       primary: "ps -p 5810 -o pid,ppid"
-      accepted:
-        - "ps -o pid,ppid -p 5810"
-        - "ps -p 5810 -o pid -o ppid"
-        - "ps -o pid -o ppid -p 5810"
-        - "ps -p 5810 -o \"pid,ppid\""
-    explanation: |-
-      -p sélectionne le processus. Les champs demandés avec -o
-      fixent les colonnes et leur ordre : pid, puis ppid.
+      accepted: ["ps -o pid,ppid -p 5810", "ps -p 5810 -o pid -o ppid", "ps -o pid -o ppid -p 5810", "ps -p 5810 -o \"pid,ppid\""]
+    text:
+      en:
+        prompt: >-
+          For process 5810 only, display its PID and its parent PID, in that order, with the usual headers
+          and no other columns.
+        explanation: >-
+          -p selects the process. The fields requested with -o set the columns and their order, pid
+          followed by ppid.
+      fr:
+        prompt: |-
+          Affiche uniquement le PID et le PID parent, dans cet ordre
+          avec les en-têtes usuels, pour le processus 5810 seul.
+        explanation: |-
+          -p sélectionne le processus. Les champs demandés avec -o
+          fixent les colonnes et leur ordre : pid, puis ppid.
   - id: "last-background-pid"
     type: "workflow"
     exercise_type: "simple-shell-sim"
     difficulty: "intermediate"
     tools: []
-    prompt: |-
-      Dans Bash, une commande simple vient d’être lancée en
-      arrière-plan. Affiche seulement son PID à partir du
-      paramètre spécial, avant tout autre lancement en arrière-plan.
     answer:
+      scope: "shared"
       primary: "printf '%s\\n' \"$!\""
-      accepted:
-        - "printf \"%s\\n\" \"$!\""
-        - "echo \"$!\""
-        - "echo $!"
-    explanation: |-
-      $! désigne le PID du dernier lancement en arrière-plan.
-      $$ désigne le PID du shell appelant dans ce contexte.
+      accepted: ["printf \"%s\\n\" \"$!\"", "echo \"$!\"", "echo $!"]
+    text:
+      en:
+        prompt: >-
+          In Bash, a simple command has just been launched in the background. Before launching anything
+          else in the background, use the special parameter to display only its PID.
+        explanation: >-
+          $! gives the PID of the most recent background launch. In this context, $$ gives the PID of the
+          calling shell.
+      fr:
+        prompt: |-
+          Dans Bash, une commande simple vient d’être lancée en
+          arrière-plan. Affiche seulement son PID à partir du
+          paramètre spécial, avant tout autre lancement en arrière-plan.
+        explanation: |-
+          $! désigne le PID du dernier lancement en arrière-plan.
+          $$ désigne le PID du shell appelant dans ce contexte.
   - id: "wait-specific-child"
     type: "workflow"
     exercise_type: "simple-shell-sim"
     difficulty: "intermediate"
     tools: []
-    prompt: |-
-      Deux commandes sont en arrière-plan dans ce shell. Leurs
-      PID sont 5814 et 5816. Attends seulement la fin de 5814.
     answer:
+      scope: "shared"
       primary: "wait 5814"
-    explanation: |-
-      Avec le PID, wait attend cet enfant du shell. Sans
-      argument, il attend l’ensemble des travaux en arrière-plan.
+    text:
+      en:
+        prompt: >-
+          Two commands are running in the background in this shell. Their PIDs are 5814 and 5816. Wait
+          only for PID 5814 to finish.
+        explanation: >-
+          Given the PID, wait waits for that child of the shell. With no arguments, it waits for all
+          background jobs.
+      fr:
+        prompt: |-
+          Deux commandes sont en arrière-plan dans ce shell. Leurs
+          PID sont 5814 et 5816. Attends seulement la fin de 5814.
+        explanation: |-
+          Avec le PID, wait attend cet enfant du shell. Sans
+          argument, il attend l’ensemble des travaux en arrière-plan.
   - id: "resume-suspended-in-background"
     type: "workflow"
     exercise_type: "simple-shell-sim"
     difficulty: "intermediate"
     tools: []
-    prompt: |-
-      Dans Bash avec contrôle des jobs, le job 4 est suspendu.
-      Reprends son exécution sans le ramener au premier plan.
     answer:
+      scope: "shared"
       primary: "bg %4"
-    explanation: |-
-      bg reprend le job indiqué en arrière-plan. Avec fg, il
-      repartirait au premier plan.
+    text:
+      en:
+        prompt: "In Bash with job control, job 4 is suspended. Resume it in the background."
+        explanation: "bg resumes the specified job in the background. fg would resume it in the foreground."
+      fr:
+        prompt: |-
+          Dans Bash avec contrôle des jobs, le job 4 est suspendu.
+          Reprends son exécution sans le ramener au premier plan.
+        explanation: |-
+          bg reprend le job indiqué en arrière-plan. Avec fg, il
+          repartirait au premier plan.
   - id: "wait-child-exit-status"
     type: "concept"
     exercise_type: "multiple-choice"
     difficulty: "intermediate"
     tools: []
-    prompt: |-
-      Le shell attend un seul de ses enfants identifié par PID.
-      Cet enfant se termine de lui-même, sans signal. La commande
-      d’attente renvoie 7. Que représente ce 7 ?
-    choices:
-      - "Le numéro du signal reçu par l’enfant."
-      - "Le code de sortie de l’enfant."
-      - "Le rang de l’enfant parmi les jobs."
+    choices: ["choice-1", "choice-2", "choice-3"]
     answer:
-      primary: "Le code de sortie de l’enfant."
-    explanation: |-
-      Pour cet enfant terminé normalement, wait renvoie son code
-      de sortie. Il ne donne ni son PID ni un numéro de signal.
+      choice_id: "choice-2"
+    text:
+      en:
+        prompt: >-
+          The shell waits for one child identified by its PID. The child exits on its own without a
+          signal. The wait command returns 7. What does 7 represent?
+        explanation: "When this child exits normally, wait returns the child's exit code."
+        choices:
+          choice-1: "It is the number of the signal the child received."
+          choice-2: "It is the child's exit code."
+          choice-3: "It is the child's position in the job list."
+      fr:
+        prompt: |-
+          Le shell attend un seul de ses enfants identifié par PID.
+          Cet enfant se termine de lui-même, sans signal. La commande
+          d’attente renvoie 7. Que représente ce 7 ?
+        explanation: |-
+          Pour cet enfant terminé normalement, wait renvoie son code
+          de sortie. Il ne donne ni son PID ni un numéro de signal.
+        choices:
+          choice-1: "Le numéro du signal reçu par l’enfant."
+          choice-2: "Le code de sortie de l’enfant."
+          choice-3: "Le rang de l’enfant parmi les jobs."
   - id: "launch-with-clean-environment"
     type: "workflow"
     exercise_type: "simple-shell-sim"
     difficulty: "intermediate"
     tools: []
-    prompt: |-
-      Lance /atelier/bin/analyse avec un environnement de départ
-      qui ne contient que LC_ALL=C et MODE=essai. Ne modifie pas
-      l’environnement du shell courant.
     answer:
+      scope: "shared"
       primary: "env -i LC_ALL=C MODE=essai /atelier/bin/analyse"
-      accepted:
-        - "env -i MODE=essai LC_ALL=C /atelier/bin/analyse"
-    explanation: |-
-      -i part d’un environnement vide, puis env ajoute les deux
-      valeurs fournies. Le chemin absolu évite toute recherche
-      dans PATH pour lancer le programme.
+      accepted: ["env -i MODE=essai LC_ALL=C /atelier/bin/analyse"]
+    text:
+      en:
+        prompt: >-
+          Launch /atelier/bin/analyse with an initial environment that contains only LC_ALL=C and
+          MODE=essai. Leave the current shell's environment unchanged.
+        explanation: >-
+          -i starts with an empty environment, then env adds the two specified values. The absolute path
+          lets the program launch without a PATH lookup.
+      fr:
+        prompt: |-
+          Lance /atelier/bin/analyse avec un environnement de départ
+          qui ne contient que LC_ALL=C et MODE=essai. Ne modifie pas
+          l’environnement du shell courant.
+        explanation: |-
+          -i part d’un environnement vide, puis env ajoute les deux
+          valeurs fournies. Le chemin absolu évite toute recherche
+          dans PATH pour lancer le programme.
   - id: "identify-job-process-group"
     type: "concept"
     exercise_type: "multiple-choice"
     difficulty: "advanced"
     tools: []
-    prompt: |-
-      Dans Bash, le job 3 est un pipeline. Relevé PID / PGID :
-      4101 / 4101 ; 4102 / 4101.
-      Sans utiliser la table des jobs, quelle cible permet de
-      signaler les deux maillons ensemble ?
-    choices:
-      - "Le PID 4102."
-      - "Le PID 4101."
-      - "Le groupe de processus 4101."
+    choices: ["choice-1", "choice-2", "choice-3"]
     answer:
-      primary: "Le groupe de processus 4101."
-    explanation: |-
-      Les deux maillons partagent le groupe 4101. Viser un PID
-      seul ne signale qu’un processus ; 3 est un numéro propre
-      à la table des jobs du shell.
+      choice_id: "choice-3"
+    text:
+      en:
+        prompt: |-
+          In Bash, job 3 is a pipeline. The PID and PGID pairs are
+          4101 / 4101 ; 4102 / 4101.
+          Without using the job table, which target lets you signal both stages together?
+        explanation: >-
+          Both stages share group 4101. Targeting a single PID signals only one process. Job 3 is an
+          identifier in the shell's job table.
+        choices:
+          choice-1: "PID 4102."
+          choice-2: "PID 4101."
+          choice-3: "Process group 4101."
+      fr:
+        prompt: |-
+          Dans Bash, le job 3 est un pipeline. Relevé PID / PGID :
+          4101 / 4101 ; 4102 / 4101.
+          Sans utiliser la table des jobs, quelle cible permet de
+          signaler les deux maillons ensemble ?
+        explanation: |-
+          Les deux maillons partagent le groupe 4101. Viser un PID
+          seul ne signale qu’un processus ; 3 est un numéro propre
+          à la table des jobs du shell.
+        choices:
+          choice-1: "Le PID 4102."
+          choice-2: "Le PID 4101."
+          choice-3: "Le groupe de processus 4101."
   - id: "signal-service-cleanup"
     type: "workflow"
     exercise_type: "simple-shell-sim"
     difficulty: "advanced"
     tools: []
-    prompt: |-
-      Le service au PID 5174 ignore le signal d’arrêt
-      ordinaire. Sa documentation réserve le premier signal
-      utilisateur au vidage de la file, au retrait du verrou puis
-      à l’arrêt. Envoie ce signal.
     answer:
+      scope: "shared"
       primary: "kill -s USR1 5174"
-      accepted:
-        - "kill -USR1 5174"
-    explanation: |-
-      Ce service intercepte USR1 pour sa procédure de nettoyage.
-      C’est son propre contrat. KILL ne peut pas être intercepté
-      et ne permet pas au service de terminer ce travail.
+      accepted: ["kill -USR1 5174"]
+    text:
+      en:
+        prompt: >-
+          The service at PID 5174 ignores the usual termination signal. Its documentation reserves the
+          first user-defined signal for draining the queue, removing the lock, and shutting down. Send
+          that signal.
+        explanation: >-
+          This service catches USR1 for its cleanup routine. That behavior is specific to the service. It
+          cannot catch KILL or finish its cleanup after receiving KILL.
+      fr:
+        prompt: |-
+          Le service au PID 5174 ignore le signal d’arrêt
+          ordinaire. Sa documentation réserve le premier signal
+          utilisateur au vidage de la file, au retrait du verrou puis
+          à l’arrêt. Envoie ce signal.
+        explanation: |-
+          Ce service intercepte USR1 pour sa procédure de nettoyage.
+          C’est son propre contrat. KILL ne peut pas être intercepté
+          et ne permet pas au service de terminer ce travail.
   - id: "background-terminal-read-stop"
     type: "concept"
     exercise_type: "free-answer"
     difficulty: "advanced"
     tools: []
-    prompt: |-
-      Dans Bash interactif avec contrôle des jobs, un job non
-      orphelin tente de lire son terminal en arrière-plan. Les
-      signaux gardent leur action par défaut et ne sont pas
-      bloqués. Quel signal suspend ce job ?
     answer:
+      scope: "shared"
       primary: "SIGTTIN"
-      accepted:
-        - "TTIN"
-    explanation: |-
-      Le pilote du terminal envoie SIGTTIN au groupe en
-      arrière-plan qui tente de lire. Le job est suspendu ;
-      il n’est pas terminé.
+      accepted: ["TTIN"]
+    text:
+      en:
+        prompt: >-
+          In interactive Bash with job control, a non-orphaned background job tries to read from its
+          terminal. Signals have their default dispositions and are unblocked. Which signal suspends the
+          job?
+        explanation: >-
+          The terminal driver sends SIGTTIN to the background process group that tries to read. The job is
+          suspended and remains present.
+      fr:
+        prompt: |-
+          Dans Bash interactif avec contrôle des jobs, un job non
+          orphelin tente de lire son terminal en arrière-plan. Les
+          signaux gardent leur action par défaut et ne sont pas
+          bloqués. Quel signal suspend ce job ?
+        explanation: |-
+          Le pilote du terminal envoie SIGTTIN au groupe en
+          arrière-plan qui tente de lire. Le job est suspendu ;
+          il n’est pas terminé.
   - id: "path-change-clears-cache"
     type: "concept"
     exercise_type: "multiple-choice"
     difficulty: "advanced"
     tools: []
-    prompt: |-
-      Dans Bash, lire lançait /atelier/bin/lire, dont le chemin
-      était en cache. Aucun alias ni fonction ne porte ce nom,
-      et ce fichier est le seul exécutable lire. Après avoir
-      remplacé PATH par /usr/bin:/bin, pourquoi lire échoue-t-il ?
-    choices:
-      - "Bash réutilise toujours le chemin mémorisé."
-      - "Bash a vidé son cache et le dossier a quitté PATH."
-      - "Changer PATH retire le droit d’exécution au fichier."
+    choices: ["choice-1", "choice-2", "choice-3"]
     answer:
-      primary: "Bash a vidé son cache et le dossier a quitté PATH."
-    explanation: |-
-      Affecter PATH vide la table des chemins mémorisés. La
-      nouvelle recherche ne passe plus par /atelier/bin, même
-      si le fichier y est toujours présent et exécutable.
+      choice_id: "choice-2"
+    text:
+      en:
+        prompt: >-
+          In Bash, lire ran /atelier/bin/lire, whose path was cached. No alias or function uses that name,
+          and this file is the only lire executable. After replacing PATH with /usr/bin:/bin, why does
+          lire fail?
+        explanation: >-
+          Assigning PATH clears the table of remembered paths. The new lookup no longer searches
+          /atelier/bin, even though the file still exists there and is executable.
+        choices:
+          choice-1: "Bash always reuses the cached path."
+          choice-2: "Bash cleared its cache and the directory is no longer in PATH."
+          choice-3: "Changing PATH removes execute permission from the file."
+      fr:
+        prompt: |-
+          Dans Bash, lire lançait /atelier/bin/lire, dont le chemin
+          était en cache. Aucun alias ni fonction ne porte ce nom,
+          et ce fichier est le seul exécutable lire. Après avoir
+          remplacé PATH par /usr/bin:/bin, pourquoi lire échoue-t-il ?
+        explanation: |-
+          Affecter PATH vide la table des chemins mémorisés. La
+          nouvelle recherche ne passe plus par /atelier/bin, même
+          si le fichier y est toujours présent et exécutable.
+        choices:
+          choice-1: "Bash réutilise toujours le chemin mémorisé."
+          choice-2: "Bash a vidé son cache et le dossier a quitté PATH."
+          choice-3: "Changer PATH retire le droit d’exécution au fichier."
   - id: "export-after-child-launch"
     type: "concept"
     exercise_type: "free-answer"
     difficulty: "advanced"
     tools: []
-    prompt: |-
-      Le shell exporte MODE=avant et lance A. Il exporte ensuite
-      MODE=apres et lance B. Les deux enfants consultent MODE
-      après le lancement de B, sans modifier leur environnement.
-      Quelles valeurs lisent-ils, A puis B, séparées par un espace ?
     answer:
+      scope: "shared"
       primary: "avant apres"
-    explanation: |-
-      Chaque enfant reçoit les valeurs exportées au lancement.
-      L’export ultérieur change l’environnement transmis à B,
-      pas celui qu’A a déjà reçu.
+    text:
+      en:
+        prompt: >-
+          The shell exports MODE=avant and launches A. It then exports MODE=apres and launches B. Both
+          children check MODE after B starts, without changing their environment. What values do they
+          read? Give A's value followed by B's, separated by a space.
+        explanation: >-
+          Each child receives the values exported when it launches. The later export changes the
+          environment passed to B. A keeps the value it already received.
+      fr:
+        prompt: |-
+          Le shell exporte MODE=avant et lance A. Il exporte ensuite
+          MODE=apres et lance B. Les deux enfants consultent MODE
+          après le lancement de B, sans modifier leur environnement.
+          Quelles valeurs lisent-ils, A puis B, séparées par un espace ?
+        explanation: |-
+          Chaque enfant reçoit les valeurs exportées au lancement.
+          L’export ultérieur change l’environnement transmis à B,
+          pas celui qu’A a déjà reçu.
   - id: "subshell-variable-isolation"
     type: "concept"
     exercise_type: "multiple-choice"
     difficulty: "advanced"
     tools: []
-    prompt: |-
-      Dans Bash, COULEUR vaut bleu. Le shell lance un groupe entre
-      parenthèses qui la change en vert et l’exporte. Pourquoi
-      COULEUR vaut-elle encore bleu dans le shell appelant ?
-    choices:
-      - "Le groupe modifie une copie de la variable."
-      - "L’export propage la valeur du groupe au parent."
-      - "Le changement échoue parce que la variable existait."
+    choices: ["choice-1", "choice-2", "choice-3"]
     answer:
-      primary: "Le groupe modifie une copie de la variable."
-    explanation: |-
-      Les parenthèses exécutent le groupe dans un sous-shell.
-      L’export y concerne ses propres futurs enfants ; il ne
-      remonte pas vers le shell appelant.
+      choice_id: "choice-1"
+    text:
+      en:
+        prompt: >-
+          In Bash, COULEUR is set to bleu. The shell runs a parenthesized group that changes it to vert
+          and exports it. Why is COULEUR still bleu in the calling shell?
+        explanation: >-
+          The parentheses run the group in a subshell. Exporting there affects its own future child
+          processes. The calling shell keeps its own value.
+        choices:
+          choice-1: "The group changes a copy of the variable."
+          choice-2: "Exporting passes the group's value to the parent."
+          choice-3: "The change fails because the variable already existed."
+      fr:
+        prompt: |-
+          Dans Bash, COULEUR vaut bleu. Le shell lance un groupe entre
+          parenthèses qui la change en vert et l’exporte. Pourquoi
+          COULEUR vaut-elle encore bleu dans le shell appelant ?
+        explanation: |-
+          Les parenthèses exécutent le groupe dans un sous-shell.
+          L’export y concerne ses propres futurs enfants ; il ne
+          remonte pas vers le shell appelant.
+        choices:
+          choice-1: "Le groupe modifie une copie de la variable."
+          choice-2: "L’export propage la valeur du groupe au parent."
+          choice-3: "Le changement échoue parce que la variable existait."
   - id: "load-script-current-shell"
     type: "workflow"
     exercise_type: "simple-shell-sim"
     difficulty: "advanced"
     tools: []
-    prompt: |-
-      Dans Bash, le script lisible et exécutable profil.sh se trouve
-      dans le répertoire courant. Charge-le pour garder dans ton
-      shell la variable que le script définit.
     answer:
+      scope: "shared"
       primary: ". ./profil.sh"
-      accepted:
-        - "source ./profil.sh"
-    explanation: |-
-      Le point et source exécutent le fichier dans le shell
-      courant. Un lancement séparé ne peut pas y laisser les
-      variables que le script définit.
+      accepted: ["source ./profil.sh"]
+    text:
+      en:
+        prompt: >-
+          In Bash, the readable and executable script profil.sh is in the current directory. Load it so
+          that the variable it defines remains in your shell.
+        explanation: >-
+          The dot command and source execute the file in the current shell. Running the file in a separate
+          process cannot leave its variables in the current shell.
+      fr:
+        prompt: |-
+          Dans Bash, le script lisible et exécutable profil.sh se trouve
+          dans le répertoire courant. Charge-le pour garder dans ton
+          shell la variable que le script définit.
+        explanation: |-
+          Le point et source exécutent le fichier dans le shell
+          courant. Un lancement séparé ne peut pas y laisser les
+          variables que le script définit.
   - id: "cwd-with-empty-environment"
     type: "concept"
     exercise_type: "free-answer"
     difficulty: "advanced"
     tools: []
-    prompt: |-
-      Le shell se trouve dans /atelier, puis entre dans sorties.
-      Sans lien symbolique, il lance /bin/pwd en mode physique avec
-      un environnement totalement vide, sans PWD. Quel chemin la
-      commande affiche-t-elle ?
     answer:
+      scope: "shared"
       primary: "/atelier/sorties"
-    explanation: |-
-      Le processus conserve le répertoire courant comme attribut
-      système, indépendamment des variables. Le mode physique
-      de pwd peut donc afficher /atelier/sorties sans PWD.
+    text:
+      en:
+        prompt: >-
+          The shell is in /atelier, then changes to sorties. With no symbolic links involved, it runs
+          /bin/pwd in physical mode with a completely empty environment, including no PWD. What path does
+          the command display?
+        explanation: >-
+          The process retains its current directory as a system attribute, independent of its environment
+          variables. Physical mode lets pwd display /atelier/sorties without PWD.
+      fr:
+        prompt: |-
+          Le shell se trouve dans /atelier, puis entre dans sorties.
+          Sans lien symbolique, il lance /bin/pwd en mode physique avec
+          un environnement totalement vide, sans PWD. Quel chemin la
+          commande affiche-t-elle ?
+        explanation: |-
+          Le processus conserve le répertoire courant comme attribut
+          système, indépendamment des variables. Le mode physique
+          de pwd peut donc afficher /atelier/sorties sans PWD.
   - id: "read-zombie-process-state"
     type: "concept"
     exercise_type: "multiple-choice"
     difficulty: "advanced"
     tools: []
-    prompt: |-
-      Sur macOS, un relevé indique l’état Z pour un enfant dont
-      le PID est toujours présent. Que peut encore faire son
-      processus parent au sujet de cet enfant ?
-    choices:
-      - "Le reprendre au premier plan."
-      - "Récupérer son statut de fin."
-      - "Le réveiller avec un signal de continuation."
+    choices: ["choice-1", "choice-2", "choice-3"]
     answer:
-      primary: "Récupérer son statut de fin."
-    explanation: |-
-      Un zombie a terminé : il ne peut plus s’exécuter. Le
-      parent peut encore récupérer son statut de fin ; jusque-là,
-      le système conserve son entrée.
+      choice_id: "choice-2"
+    text:
+      en:
+        prompt: >-
+          On macOS, a listing shows state Z for a child whose PID is still present. What can its parent
+          process still do regarding that child?
+        explanation: >-
+          A zombie has exited and can no longer run. The parent can still collect its exit status. Until
+          then, the system retains its process entry.
+        choices:
+          choice-1: "Bring it to the foreground."
+          choice-2: "Collect its exit status."
+          choice-3: "Resume it with a continue signal."
+      fr:
+        prompt: |-
+          Sur macOS, un relevé indique l’état Z pour un enfant dont
+          le PID est toujours présent. Que peut encore faire son
+          processus parent au sujet de cet enfant ?
+        explanation: |-
+          Un zombie a terminé : il ne peut plus s’exécuter. Le
+          parent peut encore récupérer son statut de fin ; jusque-là,
+          le système conserve son entrée.
+        choices:
+          choice-1: "Le reprendre au premier plan."
+          choice-2: "Récupérer son statut de fin."
+          choice-3: "Le réveiller avec un signal de continuation."
   - id: "trap-scope-subshell"
     type: "concept"
     exercise_type: "multiple-choice"
     difficulty: "advanced"
     tools: []
-    prompt: |-
-      Dans Bash, le shell parent installe un gestionnaire pour
-      USR1, puis lance un groupe entre parenthèses. Le groupe
-      n’installe aucun gestionnaire ; USR1 n’était ni ignoré ni
-      bloqué. Seul le sous-shell reçoit USR1. Quel est l’effet ?
-    choices:
-      - "Le sous-shell exécute le gestionnaire du parent."
-      - "Le sous-shell s’arrête sans lancer le gestionnaire."
-      - "Le sous-shell ignore le signal."
+    choices: ["choice-1", "choice-2", "choice-3"]
     answer:
-      primary: "Le sous-shell s’arrête sans lancer le gestionnaire."
-    explanation: |-
-      Dans le sous-shell, le signal piégé par le parent retrouve
-      son action héritée au démarrage de Bash. Ici l’action par
-      défaut de USR1 est l’arrêt, sans exécuter le gestionnaire.
+      choice_id: "choice-2"
+    text:
+      en:
+        prompt: >-
+          In Bash, the parent shell installs a handler for USR1 and then runs a parenthesized group. The
+          group installs no handler. USR1 was neither ignored nor blocked. Only the subshell receives
+          USR1. What happens?
+        explanation: >-
+          In the subshell, a signal trapped by the parent reverts to the disposition Bash inherited at
+          startup. Here, the default action for USR1 terminates the subshell without running the handler.
+        choices:
+          choice-1: "The subshell runs the parent's handler."
+          choice-2: "The subshell terminates without running the handler."
+          choice-3: "The subshell ignores the signal."
+      fr:
+        prompt: |-
+          Dans Bash, le shell parent installe un gestionnaire pour
+          USR1, puis lance un groupe entre parenthèses. Le groupe
+          n’installe aucun gestionnaire ; USR1 n’était ni ignoré ni
+          bloqué. Seul le sous-shell reçoit USR1. Quel est l’effet ?
+        explanation: |-
+          Dans le sous-shell, le signal piégé par le parent retrouve
+          son action héritée au démarrage de Bash. Ici l’action par
+          défaut de USR1 est l’arrêt, sans exécuter le gestionnaire.
+        choices:
+          choice-1: "Le sous-shell exécute le gestionnaire du parent."
+          choice-2: "Le sous-shell s’arrête sans lancer le gestionnaire."
+          choice-3: "Le sous-shell ignore le signal."
   - id: "run-executable-relative-path"
     type: "workflow"
     exercise_type: "simple-shell-sim"
     difficulty: "beginner"
     tools: []
-    prompt: |-
-      Le programme exécutable releve est dans le dossier courant,
-      que PATH ne contient pas. Lance ce fichier par un chemin
-      relatif, sans modifier PATH.
     answer:
+      scope: "shared"
       primary: "./releve"
-      accepted:
-        - "'./releve'"
-        - "\"./releve\""
-    explanation: |-
-      Avec ./, tu donnes un chemin depuis le dossier courant.
-      Un nom qui contient / évite la recherche dans PATH.
+      accepted: ["'./releve'", "\"./releve\""]
+    text:
+      en:
+        prompt: >-
+          The executable releve is in the current directory, which is not listed in PATH. Run the file
+          using a relative path, leaving PATH unchanged.
+        explanation: "./ specifies a path from the current directory. A name containing / skips the PATH search."
+      fr:
+        prompt: |-
+          Le programme exécutable releve est dans le dossier courant,
+          que PATH ne contient pas. Lance ce fichier par un chemin
+          relatif, sans modifier PATH.
+        explanation: |-
+          Avec ./, tu donnes un chemin depuis le dossier courant.
+          Un nom qui contient / évite la recherche dans PATH.
   - id: "path-prepend-for-one-call"
     type: "workflow"
     exercise_type: "simple-shell-sim"
     difficulty: "intermediate"
     tools: []
-    prompt: |-
-      analyse est un exécutable qui existe aussi dans
-      /opt/test/bin. Lance-le par son nom en donnant la
-      priorité à ce dossier pour ce seul appel. Garde les
-      autres entrées de PATH. Aucun alias ni fonction ne
-      s’appelle analyse et PATH est déjà renseigné.
     answer:
+      scope: "shared"
       primary: "PATH=\"/opt/test/bin:$PATH\" analyse"
-      accepted:
-        - "PATH=/opt/test/bin:\"$PATH\" analyse"
-        - "env PATH=\"/opt/test/bin:$PATH\" analyse"
-    explanation: |-
-      Le dossier ajouté en tête est cherché en premier.
-      L’affectation devant cette commande externe vaut pour
-      un seul appel. Les entrées déjà présentes restent
-      disponibles après le dossier de test.
+      accepted: ["PATH=/opt/test/bin:\"$PATH\" analyse", "env PATH=\"/opt/test/bin:$PATH\" analyse"]
+    text:
+      en:
+        prompt: >-
+          analyse is an executable that also exists in /opt/test/bin. Run it by name, giving that
+          directory priority for this invocation only. Keep the other PATH entries. No alias or function
+          is named analyse, and PATH already has a value.
+        explanation: >-
+          The prepended directory is searched first. The assignment before this external command applies
+          to one invocation. The existing entries are still searched after the test directory.
+      fr:
+        prompt: |-
+          analyse est un exécutable qui existe aussi dans
+          /opt/test/bin. Lance-le par son nom en donnant la
+          priorité à ce dossier pour ce seul appel. Garde les
+          autres entrées de PATH. Aucun alias ni fonction ne
+          s’appelle analyse et PATH est déjà renseigné.
+        explanation: |-
+          Le dossier ajouté en tête est cherché en premier.
+          L’affectation devant cette commande externe vaut pour
+          un seul appel. Les entrées déjà présentes restent
+          disponibles après le dossier de test.
   - id: "find-process-by-exact-name"
     type: "workflow"
     exercise_type: "simple-shell-sim"
     difficulty: "intermediate"
     tools: []
-    prompt: |-
-      Sur macOS, FreeBSD ou Linux avec procps, affiche les PID
-      des processus dont le nom court est exactement agentweb.
-      La machine exécute aussi agentweb-test. Ne leur envoie
-      aucun signal.
     answer:
+      scope: "shared"
       primary: "pgrep -x agentweb"
-      accepted:
-        - "pgrep -x 'agentweb'"
-        - "pgrep '^agentweb$'"
-    explanation: |-
-      pgrep affiche les PID trouvés. -x impose une
-      correspondance sur le nom entier, comme les ancres
-      ^ et $. agentweb-test ne correspond donc pas.
+      accepted: ["pgrep -x 'agentweb'", "pgrep '^agentweb$'"]
+    text:
+      en:
+        prompt: >-
+          On macOS, FreeBSD, or Linux with procps, display the PIDs of processes whose short name is
+          exactly agentweb. The machine is also running agentweb-test. Send no signals.
+        explanation: >-
+          pgrep displays the matching PIDs. -x requires a match on the entire name, like the anchors ^ and
+          $. This excludes agentweb-test.
+      fr:
+        prompt: |-
+          Sur macOS, FreeBSD ou Linux avec procps, affiche les PID
+          des processus dont le nom court est exactement agentweb.
+          La machine exécute aussi agentweb-test. Ne leur envoie
+          aucun signal.
+        explanation: |-
+          pgrep affiche les PID trouvés. -x impose une
+          correspondance sur le nom entier, comme les ancres
+          ^ et $. agentweb-test ne correspond donc pas.
   - id: "read-job-control-stop-state"
     type: "concept"
     exercise_type: "free-answer"
     difficulty: "intermediate"
     tools: []
-    prompt: |-
-      Voici deux lignes d’un relevé ps de procps sous Linux.
-      Quel PID a été arrêté par un signal de contrôle de tâches ?
-
-      PID   STAT  COMMAND
-      4812  T     agentweb
-      4813  S     agentweb-test
     answer:
+      scope: "shared"
       primary: "4812"
-    explanation: |-
-      Dans STAT, T indique un arrêt par un signal de contrôle
-      de tâches. S indique une attente interruptible.
+    text:
+      en:
+        prompt: |-
+          Here are two lines from a procps ps listing on Linux. Which PID was stopped by a job-control signal?
+
+          PID   STAT  COMMAND
+          4812  T     agentweb
+          4813  S     agentweb-test
+        explanation: "In STAT, T indicates a job-control stop. S indicates interruptible sleep."
+      fr:
+        prompt: |-
+          Voici deux lignes d’un relevé ps de procps sous Linux.
+          Quel PID a été arrêté par un signal de contrôle de tâches ?
+
+          PID   STAT  COMMAND
+          4812  T     agentweb
+          4813  S     agentweb-test
+        explanation: |-
+          Dans STAT, T indique un arrêt par un signal de contrôle
+          de tâches. S indique une attente interruptible.
   - id: "diagnose-command-launch-status"
     type: "concept"
     exercise_type: "free-answer"
     difficulty: "intermediate"
     tools: []
-    prompt: |-
-      Dans un shell POSIX, le premier appel échoue car le nom
-      demandé est introuvable. Le second trouve le fichier
-      voulu mais ne peut pas le lancer faute de droit
-      d’exécution. Donne les deux statuts dans l’ordre.
     answer:
+      scope: "shared"
       primary: "127 126"
-      accepted:
-        - "127, 126"
-        - "127,126"
-    explanation: |-
-      127 signifie que le shell n’a pas trouvé la commande.
-      126 signifie qu’il l’a trouvée mais ne peut pas
-      l’exécuter.
+      accepted: ["127, 126", "127,126"]
+    text:
+      en:
+        prompt: >-
+          In a POSIX shell, the first invocation fails because the requested name cannot be found. The
+          second finds the intended file but cannot run it because it lacks execute permission. Give the
+          two statuses in order.
+        explanation: >-
+          127 means that the shell did not find the command. 126 means that it found the command but could
+          not execute it.
+      fr:
+        prompt: |-
+          Dans un shell POSIX, le premier appel échoue car le nom
+          demandé est introuvable. Le second trouve le fichier
+          voulu mais ne peut pas le lancer faute de droit
+          d’exécution. Donne les deux statuts dans l’ordre.
+        explanation: |-
+          127 signifie que le shell n’a pas trouvé la commande.
+          126 signifie qu’il l’a trouvée mais ne peut pas
+          l’exécuter.
   - id: "force-stop-verified-pid"
     type: "workflow"
     exercise_type: "simple-shell-sim"
     difficulty: "advanced"
     tools: []
-    prompt: |-
-      Le délai d’arrêt après TERM est écoulé. Un relevé
-      récent confirme que 4821 est toujours le PID du
-      service de test visé. L’arrêt forcé est autorisé.
-      Envoie le signal à ce seul PID par son nom symbolique.
     answer:
+      scope: "shared"
       primary: "kill -s KILL 4821"
-      accepted:
-        - "kill -s 'KILL' 4821"
-        - "kill -KILL 4821"
-    explanation: |-
-      KILL ne peut être intercepté ni ignoré. Le processus
-      ne peut donc pas exécuter son nettoyage. Ici, TERM a
-      déjà été tenté et le PID a été vérifié avant l’arrêt
-      forcé.
+      accepted: ["kill -s 'KILL' 4821", "kill -KILL 4821"]
+    text:
+      en:
+        prompt: >-
+          The shutdown timeout after TERM has elapsed. A recent listing confirms that 4821 is still the
+          target test service's PID. A forced stop is authorized. Send the signal by its symbolic name to
+          this PID only.
+        explanation: >-
+          KILL cannot be caught or ignored, so the process cannot run cleanup. Here, TERM was already
+          attempted and the PID was verified before taking that step.
+      fr:
+        prompt: |-
+          Le délai d’arrêt après TERM est écoulé. Un relevé
+          récent confirme que 4821 est toujours le PID du
+          service de test visé. L’arrêt forcé est autorisé.
+          Envoie le signal à ce seul PID par son nom symbolique.
+        explanation: |-
+          KILL ne peut être intercepté ni ignoré. Le processus
+          ne peut donc pas exécuter son nettoyage. Ici, TERM a
+          déjà été tenté et le PID a été vérifié avant l’arrêt
+          forcé.
   - id: "jobs-with-process-ids"
     type: "workflow"
     exercise_type: "simple-shell-sim"
     difficulty: "intermediate"
     tools: []
-    prompt: |-
-      Dans le shell interactif qui a lancé plusieurs tâches, affiche leurs
-      numéros de job avec leurs PID.
     answer:
+      scope: "shared"
       primary: "jobs -l"
-    explanation: |-
-      L’option -l ajoute les PID à l’affichage des tâches connues
-      de ce shell.
+    text:
+      en:
+        prompt: "In the interactive shell that launched several jobs, display their job numbers along with their PIDs."
+        explanation: "-l adds PIDs to the job listing for that shell."
+      fr:
+        prompt: |-
+          Dans le shell interactif qui a lancé plusieurs tâches, affiche leurs
+          numéros de job avec leurs PID.
+        explanation: |-
+          L’option -l ajoute les PID à l’affichage des tâches connues
+          de ce shell.
   - id: "env-client-without-proxy"
     type: "workflow"
     exercise_type: "simple-shell-sim"
     difficulty: "intermediate"
     tools: []
-    prompt: |-
-      Avec env GNU ou natif sur macOS, lance le programme externe client
-      avec HTTP_PROXY absente pour cet appel. Garde les autres variables
-      et le réglage du shell courant.
     answer:
+      scope: "shared"
       primary: "env -u HTTP_PROXY client"
-    explanation: |-
-      env -u retire la variable de l’environnement de client. Une
-      affectation vide la laisse présente.
+    text:
+      en:
+        prompt: >-
+          With GNU env or native macOS env, run the external program client with HTTP_PROXY unset for this
+          invocation. Keep the other variables and the current shell's settings.
+        explanation: >-
+          env -u removes the variable from the environment of client. Assigning an empty value would keep
+          it present.
+      fr:
+        prompt: |-
+          Avec env GNU ou natif sur macOS, lance le programme externe client
+          avec HTTP_PROXY absente pour cet appel. Garde les autres variables
+          et le réglage du shell courant.
+        explanation: |-
+          env -u retire la variable de l’environnement de client. Une
+          affectation vide la laisse présente.
   - id: "kill-zero-observation"
     type: "concept"
     exercise_type: "multiple-choice"
     difficulty: "advanced"
     tools: []
-    prompt: |-
-      kill -s 0 4172 réussit. Que peux-tu conclure au moment précis de ce
-      contrôle ?
-    choices:
-      - "Le PID désignait une cible à laquelle tu avais accès."
-      - "Le service attendu fonctionnait normalement."
-      - "Le processus a reçu un signal d’arrêt."
+    choices: ["choice-1", "choice-2", "choice-3"]
     answer:
-      primary: "Le PID désignait une cible à laquelle tu avais accès."
-    explanation: |-
-      Le signal zéro teste l’existence et les permissions sans
-      délivrer de signal. Il ne prouve ni l’identité ni la santé
-      du service.
+      choice_id: "choice-1"
+    text:
+      en:
+        prompt: "kill -s 0 4172 succeeds. What can you conclude at the exact moment of the check?"
+        explanation: >-
+          Signal zero checks existence and permissions without delivering a signal. It reveals neither the
+          identity nor the health of the service.
+        choices:
+          choice-1: "The PID identified a target you had permission to signal."
+          choice-2: "The expected service was operating normally."
+          choice-3: "The process received a termination signal."
+      fr:
+        prompt: |-
+          kill -s 0 4172 réussit. Que peux-tu conclure au moment précis de ce
+          contrôle ?
+        explanation: |-
+          Le signal zéro teste l’existence et les permissions sans
+          délivrer de signal. Il ne prouve ni l’identité ni la santé
+          du service.
+        choices:
+          choice-1: "Le PID désignait une cible à laquelle tu avais accès."
+          choice-2: "Le service attendu fonctionnait normalement."
+          choice-3: "Le processus a reçu un signal d’arrêt."
   - id: "nohup-background-collect"
     type: "workflow"
     exercise_type: "simple-shell-sim"
     difficulty: "advanced"
     tools: []
-    prompt: |-
-      Lance la commande externe collecte en arrière-plan. Donne-lui une
-      entrée vide depuis /dev/null, écris les deux flux dans collecte.log
-      et fais ignorer SIGHUP. Le programme conserve ce réglage.
     answer:
+      scope: "shared"
       primary: "nohup collecte </dev/null >collecte.log 2>&1 &"
       accepted: ["nohup collecte > collecte.log 2>&1 < /dev/null &"]
-    explanation: |-
-      nohup fait ignorer SIGHUP. Les redirections détachent
-      l’entrée et réunissent les sorties. & lance le travail en
-      arrière-plan.
+    text:
+      en:
+        prompt: >-
+          Launch the external command collecte in the background. Give it empty input from /dev/null,
+          write both output streams to collecte.log, and make it ignore SIGHUP. The program keeps that
+          signal setting.
+        explanation: >-
+          nohup makes the program ignore SIGHUP. The redirections detach input and merge the output
+          streams. & starts the job in the background.
+      fr:
+        prompt: |-
+          Lance la commande externe collecte en arrière-plan. Donne-lui une
+          entrée vide depuis /dev/null, écris les deux flux dans collecte.log
+          et fais ignorer SIGHUP. Le programme conserve ce réglage.
+        explanation: |-
+          nohup fait ignorer SIGHUP. Les redirections détachent
+          l’entrée et réunissent les sorties. & lance le travail en
+          arrière-plan.

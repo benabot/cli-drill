@@ -114,6 +114,33 @@ Si la TUI ne peut fonctionner, guider vers un entraînement CLI textuel sans
 couleur ; si la capture n'est pas possible, expliquer la limite sans la valider
 artificiellement. Aucun support universel d'ANSI ou de raccourcis macOS n'est promis.
 
+## Corpus bilingue P3.3
+
+Chaque YAML de `data/chapters/` définit un seul chapitre et une seule liste
+d’exercices. Les blocs `text.en` et `text.fr` contiennent les titres et
+descriptions du chapitre ainsi que les consignes et explications de chaque
+exercice. Le chargeur du corpus embarqué valide les deux blocs avant de
+fournir une vue dans la langue enregistrée. Un champ inconnu, une traduction
+manquante ou un choix incohérent provoque une erreur de chargement.
+
+Les métadonnées et les réponses techniques de portée `shared` restent
+communes. Pour une réponse naturelle de portée `localized`, la forme
+principale et les variantes naturelles sont définies dans chaque bloc de
+langue. Les variantes techniques communes restent dans `answer.accepted`
+au niveau de l’exercice. La graphie historique française `execution` est
+admise comme forme sans accent de `exécution`.
+
+Pour les QCM, `choices` donne les IDs dans l’ordre d’affichage et
+`answer.choice_id` désigne le choix correct. Chaque bloc de langue fournit
+un libellé par ID. Les IDs initiaux ont été attribués une fois dans l’ordre
+historique (`choice-1`, `choice-2`, etc.). Garder ces IDs lorsque les libellés
+ou l’ordre changent. La TUI compare l’ID sélectionné et la CLI accepte le
+libellé correspondant dans la langue active, ainsi que les alias déclarés.
+
+Une sauvegarde de langue en TUI applique la vue aux séances suivantes. La
+capture dédiée reçoit les exercices déjà projetés. Les deux vues partagent
+les clés de progression `chapter-id/item-id`.
+
 ## Règles partagées et données
 
 Partager la correction et l'enregistrement des tentatives entre les interfaces :

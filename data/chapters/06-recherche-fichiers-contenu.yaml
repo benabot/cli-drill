@@ -1,454 +1,726 @@
 id: "06-recherche-fichiers-contenu"
-title: "Rechercher et sélectionner"
-description: "Outils tiers fd, ripgrep et fzf. Recherche limitée aux fichiers textuels ordinaires du projet simulé ; les exclusions par défaut sont précisées."
 family: "modern-cli-macos"
 learning_order: "independent"
+text:
+  en:
+    title: "Searching and selecting"
+    description: >-
+      Use the third-party tools fd, ripgrep, and fzf. Searches are limited to ordinary text files in
+      the simulated project. The exercises describe which files are skipped by default.
+  fr:
+    title: "Rechercher et sélectionner"
+    description: >-
+      Outils tiers fd, ripgrep et fzf. Recherche limitée aux fichiers textuels ordinaires du projet
+      simulé ; les exclusions par défaut sont précisées.
 items:
   - id: "rg-content"
     type: "tool"
     exercise_type: "multiple-choice"
     difficulty: "beginner"
     tools: ["rg"]
-    prompt: |-
-      Tu connais le texte TODO mais pas le fichier qui le contient. Quel
-      outil de cette liste recherche dans le contenu des fichiers ?
-    choices: ["fd", "rg", "eza", "bat"]
+    choices: ["choice-1", "choice-2", "choice-3", "choice-4"]
     answer:
-      primary: "rg"
+      choice_id: "choice-2"
       accepted: ["ripgrep"]
-    explanation: |-
-      rg (ripgrep) recherche un motif dans les fichiers. Sans
-      chemin explicite, il parcourt le dossier courant ; il ignore
-      par défaut les fichiers cachés, exclus et binaires.
+    text:
+      en:
+        prompt: >-
+          You know the text TODO but need to find the file that contains it. Which tool in this list
+          searches file contents?
+        explanation: >-
+          rg (ripgrep) searches files for a pattern. Without an explicit path, it searches the current
+          directory and skips hidden, ignored, and binary files by default.
+        choices:
+          choice-1: "fd"
+          choice-2: "rg"
+          choice-3: "eza"
+          choice-4: "bat"
+      fr:
+        prompt: |-
+          Tu connais le texte TODO mais pas le fichier qui le contient. Quel
+          outil de cette liste recherche dans le contenu des fichiers ?
+        explanation: |-
+          rg (ripgrep) recherche un motif dans les fichiers. Sans
+          chemin explicite, il parcourt le dossier courant ; il ignore
+          par défaut les fichiers cachés, exclus et binaires.
+        choices:
+          choice-1: "fd"
+          choice-2: "rg"
+          choice-3: "eza"
+          choice-4: "bat"
   - id: "fd-notes-command"
     type: "workflow"
     exercise_type: "simple-shell-sim"
     difficulty: "beginner"
     tools: ["fd"]
-    prompt: |-
-      Recherche dans le projet les chemins dont le nom contient notes
-      avec l’outil tiers de recherche par nom.
     answer:
+      scope: "shared"
       primary: "fd notes"
-    explanation: |-
-      fd applique par défaut son motif au nom de chaque chemin,
-      pas à son contenu. Le motif est une expression régulière ;
-      notes ne nécessite ici aucun caractère spécial.
+    text:
+      en:
+        prompt: "Use the third-party filename search tool to find paths in the project whose names contain notes."
+        explanation: >-
+          By default, fd applies its pattern to each path’s name. The pattern is a regular expression.
+          notes needs no special characters here.
+      fr:
+        prompt: |-
+          Recherche dans le projet les chemins dont le nom contient notes
+          avec l’outil tiers de recherche par nom.
+        explanation: |-
+          fd applique par défaut son motif au nom de chaque chemin,
+          pas à son contenu. Le motif est une expression régulière ;
+          notes ne nécessite ici aucun caractère spécial.
   - id: "fd-fzf-md"
     type: "workflow"
     exercise_type: "simple-shell-sim"
     difficulty: "intermediate"
     tools: ["fd", "fzf"]
-    prompt: |-
-      Les seules entrées .md du projet sont des fichiers, sans saut de
-      ligne dans leurs noms. Filtre les chemins par extension, puis
-      choisis-en un interactivement dans le même pipeline.
     answer:
+      scope: "shared"
       primary: "fd -e md | fzf"
-    explanation: |-
-      -e md filtre par extension, sans le point. Le pipe transmet
-      les chemins à fzf ; choisir un résultat ne le lit pas et ne
-      lance aucun éditeur.
+    text:
+      en:
+        prompt: >-
+          All .md entries in the project are files, and their names contain no newlines. Filter paths by
+          extension and pick one interactively in the same pipeline.
+        explanation: >-
+          -e md filters by extension without the dot. The pipe sends the paths to fzf. Choosing a result
+          only selects its path.
+      fr:
+        prompt: |-
+          Les seules entrées .md du projet sont des fichiers, sans saut de
+          ligne dans leurs noms. Filtre les chemins par extension, puis
+          choisis-en un interactivement dans le même pipeline.
+        explanation: |-
+          -e md filtre par extension, sans le point. Le pipe transmet
+          les chemins à fzf ; choisir un résultat ne le lit pas et ne
+          lance aucun éditeur.
   - id: "rg-fzf-todo"
     type: "workflow"
     exercise_type: "simple-shell-sim"
     difficulty: "intermediate"
     tools: ["rg", "fzf"]
-    prompt: |-
-      Trouve les lignes du projet contenant TODO en majuscules, puis
-      sélectionne une ligne interactivement dans le même pipeline.
     answer:
+      scope: "shared"
       primary: "rg TODO | fzf"
       accepted: ["rg \"TODO\" | fzf"]
-    explanation: |-
-      rg cherche le motif TODO en respectant ici la casse. fzf
-      filtre ses lignes de sortie ; celles-ci peuvent inclure
-      chemin et numéro de ligne. Ce pipeline n’ouvre aucun
-      fichier.
+    text:
+      en:
+        prompt: >-
+          Find the lines in the project that contain uppercase TODO, then select one line interactively in
+          the same pipeline.
+        explanation: >-
+          rg searches for the case-sensitive pattern TODO here. fzf filters the output lines, which can
+          include a path and line number. The pipeline only selects a result.
+      fr:
+        prompt: |-
+          Trouve les lignes du projet contenant TODO en majuscules, puis
+          sélectionne une ligne interactivement dans le même pipeline.
+        explanation: |-
+          rg cherche le motif TODO en respectant ici la casse. fzf
+          filtre ses lignes de sortie ; celles-ci peuvent inclure
+          chemin et numéro de ligne. Ce pipeline n’ouvre aucun
+          fichier.
   - id: "rg-fzf-docs"
     type: "workflow"
     exercise_type: "simple-shell-sim"
     difficulty: "intermediate"
     tools: ["rg", "fzf"]
-    prompt: |-
-      Cherche cli-drill dans les fichiers texte de docs et sélectionne
-      une ligne interactivement dans le même pipeline.
     answer:
+      scope: "shared"
       primary: "rg cli-drill docs | fzf"
       accepted: ["rg \"cli-drill\" docs | fzf"]
-    explanation: |-
-      docs borne la recherche de rg à ce dossier. fzf affiche la
-      ligne sélectionnée, avec le chemin fourni par la recherche.
+    text:
+      en:
+        prompt: "Find cli-drill in the text files under docs and select one line interactively in the same pipeline."
+        explanation: >-
+          Passing docs limits the rg search to that directory. fzf prints the selected line with the path
+          provided by the search.
+      fr:
+        prompt: |-
+          Cherche cli-drill dans les fichiers texte de docs et sélectionne
+          une ligne interactivement dans le même pipeline.
+        explanation: |-
+          docs borne la recherche de rg à ce dossier. fzf affiche la
+          ligne sélectionnée, avec le chemin fourni par la recherche.
   - id: "rg-numbered"
     type: "workflow"
     exercise_type: "simple-shell-sim"
     difficulty: "intermediate"
     tools: ["rg"]
-    prompt: |-
-      Avec ripgrep, cherche TODO dans docs et affiche le numéro
-      de chaque ligne correspondante, même en sortie redirigée.
     answer:
+      scope: "shared"
       primary: "rg -n TODO docs"
       accepted: ["rg --line-number TODO docs"]
-    explanation: |-
-      -n ajoute le numéro de ligne aux résultats. Les fichiers
-      cachés ou ignorés restent exclus par défaut.
+    text:
+      en:
+        prompt: >-
+          With ripgrep, search for TODO in docs and print each matching line’s number, even when output is
+          redirected.
+        explanation: "-n adds line numbers to the results. Hidden and ignored files are still skipped by default."
+      fr:
+        prompt: |-
+          Avec ripgrep, cherche TODO dans docs et affiche le numéro
+          de chaque ligne correspondante, même en sortie redirigée.
+        explanation: |-
+          -n ajoute le numéro de ligne aux résultats. Les fichiers
+          cachés ou ignorés restent exclus par défaut.
   - id: "rg-matching-files"
     type: "workflow"
     exercise_type: "simple-shell-sim"
     difficulty: "intermediate"
     tools: ["rg"]
-    prompt: |-
-      Avec ripgrep, affiche seulement les chemins des fichiers de
-      docs contenant TODO, sans afficher leurs lignes.
     answer:
+      scope: "shared"
       primary: "rg -l TODO docs"
       accepted: ["rg --files-with-matches TODO docs"]
-    explanation: |-
-      -l affiche une fois chaque chemin contenant une
-      correspondance, sans imprimer le contenu trouvé.
+    text:
+      en:
+        prompt: "With ripgrep, print only the paths of files in docs that contain TODO, omitting the matching lines."
+        explanation: "-l prints each matching path once and omits the matching content."
+      fr:
+        prompt: |-
+          Avec ripgrep, affiche seulement les chemins des fichiers de
+          docs contenant TODO, sans afficher leurs lignes.
+        explanation: |-
+          -l affiche une fois chaque chemin contenant une
+          correspondance, sans imprimer le contenu trouvé.
   - id: "rg-fixed-dot"
     type: "workflow"
     exercise_type: "simple-shell-sim"
     difficulty: "intermediate"
     tools: ["rg"]
-    prompt: |-
-      Avec ripgrep, cherche la chaîne littérale v1.2 dans
-      notes.txt, sans interpréter le point comme un motif.
     answer:
+      scope: "shared"
       primary: "rg -F 'v1.2' notes.txt"
-      accepted: ['rg -F "v1.2" notes.txt', "rg -F v1.2 notes.txt"]
-    explanation: |-
-      -F traite le motif comme du texte littéral. Sans cette
-      option, le point représente un caractère quelconque.
+      accepted: ["rg -F \"v1.2\" notes.txt", "rg -F v1.2 notes.txt"]
+    text:
+      en:
+        prompt: "With ripgrep, find the literal string v1.2 in notes.txt. Treat the dot as an ordinary character."
+        explanation: >-
+          -F treats the pattern as literal text. Without this option, the dot matches any character in
+          this example.
+      fr:
+        prompt: |-
+          Avec ripgrep, cherche la chaîne littérale v1.2 dans
+          notes.txt, sans interpréter le point comme un motif.
+        explanation: |-
+          -F traite le motif comme du texte littéral. Sans cette
+          option, le point représente un caractère quelconque.
   - id: "rg-go-glob"
     type: "workflow"
     exercise_type: "simple-shell-sim"
     difficulty: "intermediate"
     tools: ["rg"]
-    prompt: |-
-      Avec ripgrep, cherche TODO dans les fichiers du projet
-      dont le nom se termine par .go.
     answer:
+      scope: "shared"
       primary: "rg -g '*.go' TODO"
-      accepted: ['rg -g "*.go" TODO', "rg --glob '*.go' TODO"]
-    explanation: |-
-      -g filtre les chemins avec un glob. Les guillemets
-      empêchent le shell de développer le motif avant rg.
+      accepted: ["rg -g \"*.go\" TODO", "rg --glob '*.go' TODO"]
+    text:
+      en:
+        prompt: "With ripgrep, find TODO in project files whose names end in .go."
+        explanation: "-g filters paths with a glob. Quoting keeps the shell from expanding the pattern before it reaches rg."
+      fr:
+        prompt: |-
+          Avec ripgrep, cherche TODO dans les fichiers du projet
+          dont le nom se termine par .go.
+        explanation: |-
+          -g filtre les chemins avec un glob. Les guillemets
+          empêchent le shell de développer le motif avant rg.
   - id: "fd-go-files"
     type: "workflow"
     exercise_type: "simple-shell-sim"
     difficulty: "intermediate"
     tools: ["fd"]
-    prompt: |-
-      Avec fd, trouve les fichiers ordinaires du projet ayant
-      l’extension go, sans inclure les dossiers.
     answer:
+      scope: "shared"
       primary: "fd -t f -e go"
       accepted: ["fd --type f --extension go"]
-    explanation: |-
-      -t f restreint aux fichiers et -e go filtre l’extension.
-      Les chemins cachés et ignorés restent exclus par défaut.
+    text:
+      en:
+        prompt: "With fd, find regular project files with the go extension, excluding directories."
+        explanation: >-
+          -t f limits the search to files and -e go filters by extension. Hidden and ignored paths are
+          skipped by default.
+      fr:
+        prompt: |-
+          Avec fd, trouve les fichiers ordinaires du projet ayant
+          l’extension go, sans inclure les dossiers.
+        explanation: |-
+          -t f restreint aux fichiers et -e go filtre l’extension.
+          Les chemins cachés et ignorés restent exclus par défaut.
   - id: "fd-hidden-notes"
     type: "workflow"
     exercise_type: "simple-shell-sim"
     difficulty: "intermediate"
     tools: ["fd"]
-    prompt: |-
-      Avec fd, trouve les fichiers dont le nom contient notes,
-      y compris les cachés, en respectant les exclusions.
     answer:
+      scope: "shared"
       primary: "fd -H -t f notes"
       accepted: ["fd --hidden --type f notes"]
-    explanation: |-
-      -H inclut les chemins cachés et -t f limite aux fichiers.
-      Les règles d’exclusion restent appliquées.
+    text:
+      en:
+        prompt: "With fd, find files whose names contain notes. Include hidden files and follow the ignore rules."
+        explanation: "-H includes hidden paths and -t f limits the search to files. Ignore rules still apply."
+      fr:
+        prompt: |-
+          Avec fd, trouve les fichiers dont le nom contient notes,
+          y compris les cachés, en respectant les exclusions.
+        explanation: |-
+          -H inclut les chemins cachés et -t f limite aux fichiers.
+          Les règles d’exclusion restent appliquées.
   - id: "rg-files-select"
     type: "workflow"
     exercise_type: "simple-shell-sim"
     difficulty: "advanced"
     tools: ["rg", "fzf", "bat"]
-    prompt: |-
-      Choisis un fichier de docs contenant TODO et affiche-le avec
-      bat en une commande. La sélection est confirmée. Les chemins
-      peuvent contenir des espaces, sans tiret initial ni saut de ligne.
     answer:
-      primary: 'bat "$(rg -l TODO docs | fzf)"'
-      accepted: ['bat "$(rg --files-with-matches TODO docs | fzf)"']
-    explanation: |-
-      rg -l fournit des chemins. La substitution récupère le
-      choix. Les guillemets préservent les espaces du chemin.
-      L’annulation n’est pas traitée par cette commande.
+      scope: "shared"
+      primary: "bat \"$(rg -l TODO docs | fzf)\""
+      accepted: ["bat \"$(rg --files-with-matches TODO docs | fzf)\""]
+    text:
+      en:
+        prompt: >-
+          Select a file under docs containing TODO and display it with bat in one command. Assume the
+          selection succeeds. Paths may contain spaces, but have no leading hyphens or newlines.
+        explanation: >-
+          rg -l produces paths. Command substitution captures the selection. Quoting preserves spaces in
+          the path. This command assumes a selection was made.
+      fr:
+        prompt: |-
+          Choisis un fichier de docs contenant TODO et affiche-le avec
+          bat en une commande. La sélection est confirmée. Les chemins
+          peuvent contenir des espaces, sans tiret initial ni saut de ligne.
+        explanation: |-
+          rg -l fournit des chemins. La substitution récupère le
+          choix. Les guillemets préservent les espaces du chemin.
+          L’annulation n’est pas traitée par cette commande.
   - id: "rg-in-single-log"
     type: "workflow"
     exercise_type: "simple-shell-sim"
     difficulty: "beginner"
     tools: ["rg"]
-    prompt: |-
-      Avec ripgrep, affiche les lignes contenant timeout dans api.log
-      uniquement.
     answer:
+      scope: "shared"
       primary: "rg timeout api.log"
       accepted: ["rg 'timeout' api.log"]
-    explanation: |-
-      Le chemin explicite limite la recherche de contenu à ce
-      fichier.
+    text:
+      en:
+        prompt: "With ripgrep, print the lines containing timeout in api.log only."
+        explanation: "The explicit path limits the content search to that file."
+      fr:
+        prompt: |-
+          Avec ripgrep, affiche les lignes contenant timeout dans api.log
+          uniquement.
+        explanation: |-
+          Le chemin explicite limite la recherche de contenu à ce
+          fichier.
   - id: "rg-scope-one-subtree"
     type: "workflow"
     exercise_type: "simple-shell-sim"
     difficulty: "beginner"
     tools: ["rg"]
-    prompt: |-
-      Avec ripgrep, cherche migrated dans les fichiers normalement
-      parcourus sous db/migrations uniquement.
     answer:
+      scope: "shared"
       primary: "rg migrated db/migrations"
-    explanation: |-
-      Un répertoire en argument fixe le point de départ de la
-      recherche récursive.
+    text:
+      en:
+        prompt: "With ripgrep, search for migrated only in the files it normally searches under db/migrations."
+        explanation: "A directory argument sets the starting point for the recursive search."
+      fr:
+        prompt: |-
+          Avec ripgrep, cherche migrated dans les fichiers normalement
+          parcourus sous db/migrations uniquement.
+        explanation: |-
+          Un répertoire en argument fixe le point de départ de la
+          recherche récursive.
   - id: "rg-case-insensitive-query"
     type: "workflow"
     exercise_type: "simple-shell-sim"
     difficulty: "beginner"
     tools: ["rg"]
-    prompt: |-
-      Avec ripgrep, trouve warning dans daemon.log quelle que soit la
-      casse utilisée dans le journal.
     answer:
+      scope: "shared"
       primary: "rg -i warning daemon.log"
       accepted: ["rg --ignore-case warning daemon.log"]
-    explanation: |-
-      -i désactive la distinction de casse pour le motif.
+    text:
+      en:
+        prompt: "With ripgrep, find warning in daemon.log regardless of case in the log."
+        explanation: "-i makes the pattern case-insensitive."
+      fr:
+        prompt: |-
+          Avec ripgrep, trouve warning dans daemon.log quelle que soit la
+          casse utilisée dans le journal.
+        explanation: "-i désactive la distinction de casse pour le motif."
   - id: "rg-count-lines-per-file"
     type: "workflow"
     exercise_type: "simple-shell-sim"
     difficulty: "beginner"
     tools: ["rg"]
-    prompt: |-
-      Avec ripgrep, affiche par fichier le nombre de lignes qui
-      contiennent retry sous logs. Une ligne qui répète le mot ne compte
-      qu’une fois.
     answer:
+      scope: "shared"
       primary: "rg -c retry logs"
       accepted: ["rg --count retry logs"]
-    explanation: |-
-      -c compte les lignes correspondantes. --count-matches
-      compterait les occurrences.
+    text:
+      en:
+        prompt: >-
+          With ripgrep, print the number of lines containing retry for each file under logs. Count a line
+          only once even if the word appears more than once.
+        explanation: "-c counts matching lines. --count-matches would count individual matches."
+      fr:
+        prompt: |-
+          Avec ripgrep, affiche par fichier le nombre de lignes qui
+          contiennent retry sous logs. Une ligne qui répète le mot ne compte
+          qu’une fois.
+        explanation: |-
+          -c compte les lignes correspondantes. --count-matches
+          compterait les occurrences.
   - id: "rg-invert-health-lines"
     type: "workflow"
     exercise_type: "simple-shell-sim"
     difficulty: "beginner"
     tools: ["rg"]
-    prompt: |-
-      Avec ripgrep, affiche les lignes de access.log qui ne contiennent
-      pas /health.
     answer:
+      scope: "shared"
       primary: "rg -v /health access.log"
       accepted: ["rg --invert-match /health access.log"]
-    explanation: |-
-      -v retient les lignes qui ne correspondent pas au motif.
+    text:
+      en:
+        prompt: "With ripgrep, print the lines in access.log that do not contain /health."
+        explanation: "-v keeps lines that do not match the pattern."
+      fr:
+        prompt: |-
+          Avec ripgrep, affiche les lignes de access.log qui ne contiennent
+          pas /health.
+        explanation: "-v retient les lignes qui ne correspondent pas au motif."
   - id: "rg-context-line-marker"
     type: "concept"
     exercise_type: "multiple-choice"
     difficulty: "beginner"
     tools: ["rg"]
-    prompt: |-
-      Pour un seul fichier sans en-tête, rg -n -C 1 erreur journal.log
-      affiche « 8-démarrage », « 9:erreur » puis « 10-arrêt ». Quelle
-      ligne correspond au motif ?
-    choices:
-      - "La ligne 8."
-      - "La ligne 9."
-      - "La ligne 10."
+    choices: ["choice-1", "choice-2", "choice-3"]
     answer:
-      primary: "La ligne 9."
-    explanation: |-
-      Avec ces options, : marque une correspondance et - marque
-      une ligne de contexte.
+      choice_id: "choice-2"
+    text:
+      en:
+        prompt: >-
+          For a single file with no heading, rg -n -C 1 erreur journal.log prints “8-démarrage”,
+          “9:erreur”, then “10-arrêt”. Which line matches the pattern?
+        explanation: "With these options, a colon (:) marks a match and a hyphen (-) marks a context line."
+        choices:
+          choice-1: "Line 8."
+          choice-2: "Line 9."
+          choice-3: "Line 10."
+      fr:
+        prompt: |-
+          Pour un seul fichier sans en-tête, rg -n -C 1 erreur journal.log
+          affiche « 8-démarrage », « 9:erreur » puis « 10-arrêt ». Quelle
+          ligne correspond au motif ?
+        explanation: |-
+          Avec ces options, : marque une correspondance et - marque
+          une ligne de contexte.
+        choices:
+          choice-1: "La ligne 8."
+          choice-2: "La ligne 9."
+          choice-3: "La ligne 10."
   - id: "fd-regex-prefix-name"
     type: "workflow"
     exercise_type: "simple-shell-sim"
     difficulty: "beginner"
     tools: ["fd"]
-    prompt: |-
-      Avec fd, cherche les fichiers dont le nom commence par backup.
-      archive-backup.sql doit rester hors des résultats.
     answer:
+      scope: "shared"
       primary: "fd -t f '^backup'"
-    explanation: |-
-      Dans la regex, ^ ancre backup au début du nom. Le type f
-      garde les fichiers ordinaires.
+    text:
+      en:
+        prompt: "With fd, find files whose names start with backup. Leave archive-backup.sql out of the results."
+        explanation: "In the regular expression, ^ anchors backup to the start of the name. The type f keeps regular files."
+      fr:
+        prompt: |-
+          Avec fd, cherche les fichiers dont le nom commence par backup.
+          archive-backup.sql doit rester hors des résultats.
+        explanation: |-
+          Dans la regex, ^ ancre backup au début du nom. Le type f
+          garde les fichiers ordinaires.
   - id: "fzf-filter-no-interaction"
     type: "workflow"
     exercise_type: "simple-shell-sim"
     difficulty: "beginner"
     tools: ["fzf"]
-    prompt: |-
-      Une liste de services arrive sur stdin. Avec fzf, affiche seulement
-      les lignes qui correspondent au motif api, sans ouvrir le sélecteur
-      interactif.
     answer:
+      scope: "shared"
       primary: "fzf --filter api"
       accepted: ["fzf -f api"]
-    explanation: |-
-      --filter écrit les lignes correspondantes en mode non
-      interactif.
+    text:
+      en:
+        prompt: >-
+          A list of services arrives on stdin. With fzf, print only the lines that match api without
+          opening the interactive picker.
+        explanation: "--filter writes matching lines in noninteractive mode."
+      fr:
+        prompt: |-
+          Une liste de services arrive sur stdin. Avec fzf, affiche seulement
+          les lignes qui correspondent au motif api, sans ouvrir le sélecteur
+          interactif.
+        explanation: |-
+          --filter écrit les lignes correspondantes en mode non
+          interactif.
   - id: "rg-explicit-exclusion-last"
     type: "workflow"
     exercise_type: "simple-shell-sim"
     difficulty: "intermediate"
     tools: ["rg"]
-    prompt: |-
-      Avec ripgrep, cherche TOKEN dans les fichiers .env sous configs,
-      sauf ceux dont le nom se termine par .sample.env. configs ne
-      contient que des fichiers visibles.
     answer:
+      scope: "shared"
       primary: "rg -g '*.env' -g '!*.sample.env' TOKEN configs"
-    explanation: |-
-      Le dernier glob correspondant prime. Place l’exclusion
-      après la sélection générale.
+    text:
+      en:
+        prompt: >-
+          With ripgrep, search for TOKEN in .env files under configs, excluding names that end in
+          .sample.env. All files under configs are visible.
+        explanation: "The last matching glob takes precedence. Put the exclusion after the general inclusion."
+      fr:
+        prompt: |-
+          Avec ripgrep, cherche TOKEN dans les fichiers .env sous configs,
+          sauf ceux dont le nom se termine par .sample.env. configs ne
+          contient que des fichiers visibles.
+        explanation: |-
+          Le dernier glob correspondant prime. Place l’exclusion
+          après la sélection générale.
   - id: "rg-reinclude-only-audit-log"
     type: "workflow"
     exercise_type: "simple-shell-sim"
     difficulty: "advanced"
     tools: ["rg"]
-    prompt: |-
-      Dans un dépôt, .gitignore exclut *.log. Recherche WARN seulement
-      dans les fichiers nommés audit.log sous exports avec ripgrep. Le
-      dossier exports lui-même est visible.
     answer:
+      scope: "shared"
       primary: "rg -g audit.log WARN exports"
-    explanation: |-
-      Un glob d’inclusion explicite peut réintégrer ce nom ignoré
-      et restreindre la recherche au même nom.
+    text:
+      en:
+        prompt: >-
+          In a repository, .gitignore excludes *.log. With ripgrep, search for WARN only in files named
+          audit.log under exports. The exports directory itself is visible.
+        explanation: "An explicit inclusion glob can include this ignored filename and limit the search to the same name."
+      fr:
+        prompt: |-
+          Dans un dépôt, .gitignore exclut *.log. Recherche WARN seulement
+          dans les fichiers nommés audit.log sous exports avec ripgrep. Le
+          dossier exports lui-même est visible.
+        explanation: |-
+          Un glob d’inclusion explicite peut réintégrer ce nom ignoré
+          et restreindre la recherche au même nom.
   - id: "rg-nested-repo-ignore-vcs"
     type: "workflow"
     exercise_type: "simple-shell-sim"
     difficulty: "advanced"
     tools: ["rg"]
-    prompt: |-
-      Depuis la racine du dépôt Git imbriqué vendor/client, cherche FIXME
-      sous src. Ignore les règles .gitignore mais conserve les règles du
-      fichier .ignore qui exclut les fichiers générés.
     answer:
+      scope: "shared"
       primary: "rg --no-ignore-vcs FIXME src"
-    explanation: |-
-      --no-ignore-vcs désactive les exclusions du contrôle de
-      version tout en conservant .ignore.
+    text:
+      en:
+        prompt: >-
+          From the root of the nested Git repository vendor/client, search for FIXME under src. Bypass the
+          .gitignore rules while still applying the .ignore file that excludes generated files.
+        explanation: "--no-ignore-vcs disables version-control ignore rules while keeping .ignore in effect."
+      fr:
+        prompt: |-
+          Depuis la racine du dépôt Git imbriqué vendor/client, cherche FIXME
+          sous src. Ignore les règles .gitignore mais conserve les règles du
+          fichier .ignore qui exclut les fichiers générés.
+        explanation: |-
+          --no-ignore-vcs désactive les exclusions du contrôle de
+          version tout en conservant .ignore.
   - id: "fd-fzf-preserve-file-nul-stream"
     type: "workflow"
     exercise_type: "simple-shell-sim"
     difficulty: "advanced"
-    tools: ["fd","fzf"]
-    prompt: |-
-      Sélectionne avec fzf un fichier sous imports. Ses noms peuvent
-      contenir des retours à la ligne. Rends le résultat avec le même
-      séparateur sûr pour le prochain outil.
+    tools: ["fd", "fzf"]
     answer:
+      scope: "shared"
       primary: "fd -t f -0 . imports | fzf --read0 --print0"
       accepted: ["fd -t f --print0 . imports | fzf --read0 --print0"]
-    explanation: |-
-      Les deux frontières utilisent NUL. Un retour à la ligne
-      dans le nom reste un caractère du chemin.
+    text:
+      en:
+        prompt: >-
+          Use fzf to select a file under imports. Filenames may contain newlines. Return the result with
+          the same safe separator for the next tool.
+        explanation: "Both sides of the picker use NUL as the separator. A newline in a filename remains part of the path."
+      fr:
+        prompt: |-
+          Sélectionne avec fzf un fichier sous imports. Ses noms peuvent
+          contenir des retours à la ligne. Rends le résultat avec le même
+          séparateur sûr pour le prochain outil.
+        explanation: |-
+          Les deux frontières utilisent NUL. Un retour à la ligne
+          dans le nom reste un caractère du chemin.
   - id: "fzf-guard-empty-selection"
     type: "workflow"
     exercise_type: "simple-shell-sim"
     difficulty: "advanced"
     tools: ["fzf"]
-    prompt: |-
-      Une liste de chemins sans ligne vide ni retour à la ligne dans les
-      noms arrive sur stdin. Dans Bash, sélectionne un fichier avec fzf et
-      ouvre-le avec less seulement si la sélection réussit.
     answer:
+      scope: "shared"
       primary: "choix=$(fzf) && less -- \"$choix\""
-    explanation: |-
-      L’affectation reprend le statut de la sélection. && bloque
-      l’ouverture en cas d’échec et les guillemets préservent les
-      espaces.
+    text:
+      en:
+        prompt: >-
+          A list of paths arrives on stdin with no blank lines and no newlines in the names. In Bash, use
+          fzf to select a file and open it with less only if the selection succeeds.
+        explanation: >-
+          The assignment takes the selection’s exit status. && prevents less from opening a file if the
+          selection fails, and quoting preserves spaces.
+      fr:
+        prompt: |-
+          Une liste de chemins sans ligne vide ni retour à la ligne dans les
+          noms arrive sur stdin. Dans Bash, sélectionne un fichier avec fzf et
+          ouvre-le avec less seulement si la sélection réussit.
+        explanation: |-
+          L’affectation reprend le statut de la sélection. && bloque
+          l’ouverture en cas d’échec et les guillemets préservent les
+          espaces.
   - id: "fzf-multi-space-safe"
     type: "concept"
     exercise_type: "multiple-choice"
     difficulty: "advanced"
     tools: ["fzf"]
-    prompt: |-
-      Dans Bash, des chemins contenant espaces et retours à la ligne
-      passent par une sélection multiple de fzf. L’entrée et la sortie
-      sont délimitées par NUL. Comment donner chaque chemin séparément à
-      une commande ?
-    choices:
-      - "Lire les résultats séparés par espaces."
-      - "Mettre toute la sélection dans un seul argument."
-      - "Lire chaque résultat NUL et citer la variable de chemin."
+    choices: ["choice-1", "choice-2", "choice-3"]
     answer:
-      primary: "Lire chaque résultat NUL et citer la variable de chemin."
-    explanation: |-
-      Utilise --multi --read0 --print0 avec une entrée NUL.
-      Lis chaque résultat avec IFS= read -r -d '', puis cite
-      la variable pour la transmettre comme un seul argument.
+      choice_id: "choice-3"
+    text:
+      en:
+        prompt: >-
+          In Bash, paths containing spaces and newlines go through an fzf multi-selection. Input and
+          output use NUL separators. How do you pass each path separately to a command?
+        explanation: >-
+          Use --multi --read0 --print0 with NUL-delimited input. Read each result with IFS= read -r -d '',
+          then quote the path variable to pass it as a single argument.
+        choices:
+          choice-1: "Split the results on spaces."
+          choice-2: "Put the entire selection in one argument."
+          choice-3: "Read each NUL-delimited result and quote the path variable."
+      fr:
+        prompt: |-
+          Dans Bash, des chemins contenant espaces et retours à la ligne
+          passent par une sélection multiple de fzf. L’entrée et la sortie
+          sont délimitées par NUL. Comment donner chaque chemin séparément à
+          une commande ?
+        explanation: |-
+          Utilise --multi --read0 --print0 avec une entrée NUL.
+          Lis chaque résultat avec IFS= read -r -d '', puis cite
+          la variable pour la transmettre comme un seul argument.
+        choices:
+          choice-1: "Lire les résultats séparés par espaces."
+          choice-2: "Mettre toute la sélection dans un seul argument."
+          choice-3: "Lire chaque résultat NUL et citer la variable de chemin."
   - id: "rg-binary-nul-diagnostic"
     type: "concept"
     exercise_type: "multiple-choice"
     difficulty: "advanced"
     tools: ["rg"]
-    prompt: |-
-      Un relevé confirme que capture.dat contient un octet NUL avant le
-      motif recherché. En parcours récursif, ripgrep l’a ignoré. Quelle
-      option force son traitement comme texte ?
-    choices:
-      - "--text"
-      - "--hidden"
-      - "--no-ignore-vcs"
+    choices: ["choice-1", "choice-2", "choice-3"]
     answer:
-      primary: "--text"
-    explanation: |-
-      La détection du binaire repose sur NUL. --text désactive
-      cette détection, avec un risque d’octets de contrôle à
-      l’affichage.
+      choice_id: "choice-1"
+    text:
+      en:
+        prompt: >-
+          A report shows that capture.dat contains a NUL byte before the search pattern. ripgrep skipped
+          it during a recursive search. Which option forces ripgrep to treat it as text?
+        explanation: >-
+          Binary detection looks for NUL. --text disables that detection and may cause control bytes to be
+          displayed.
+        choices:
+          choice-1: "--text"
+          choice-2: "--hidden"
+          choice-3: "--no-ignore-vcs"
+      fr:
+        prompt: |-
+          Un relevé confirme que capture.dat contient un octet NUL avant le
+          motif recherché. En parcours récursif, ripgrep l’a ignoré. Quelle
+          option force son traitement comme texte ?
+        explanation: |-
+          La détection du binaire repose sur NUL. --text désactive
+          cette détection, avec un risque d’octets de contrôle à
+          l’affichage.
+        choices:
+          choice-1: "--text"
+          choice-2: "--hidden"
+          choice-3: "--no-ignore-vcs"
   - id: "rg-exit-error-versus-no-match"
     type: "concept"
     exercise_type: "multiple-choice"
     difficulty: "advanced"
     tools: ["rg"]
-    prompt: |-
-      ripgrep renvoie 2 après avoir signalé qu’un fichier est illisible.
-      Pourquoi ne faut-il pas conclure « aucun résultat » ?
-    choices:
-      - "Le statut 2 indique zéro correspondance sans erreur."
-      - "Le statut 2 indique que tous les fichiers correspondent."
-      - "Le statut 2 indique une erreur de recherche."
+    choices: ["choice-1", "choice-2", "choice-3"]
     answer:
-      primary: "Le statut 2 indique une erreur de recherche."
-    explanation: |-
-      1 signifie aucune correspondance en l’absence d’erreur. 2
-      signale une erreur et peut accompagner des résultats
-      partiels.
+      choice_id: "choice-3"
+    text:
+      en:
+        prompt: >-
+          ripgrep returns 2 after reporting that a file is unreadable. Why would it be wrong to conclude
+          there were no results?
+        explanation: "1 means there were no matches and no errors. 2 signals an error and may accompany partial results."
+        choices:
+          choice-1: "Exit status 2 means there were no matches and no errors."
+          choice-2: "Exit status 2 means every file matched."
+          choice-3: "Exit status 2 means the search encountered an error."
+      fr:
+        prompt: |-
+          ripgrep renvoie 2 après avoir signalé qu’un fichier est illisible.
+          Pourquoi ne faut-il pas conclure « aucun résultat » ?
+        explanation: |-
+          1 signifie aucune correspondance en l’absence d’erreur. 2
+          signale une erreur et peut accompagner des résultats
+          partiels.
+        choices:
+          choice-1: "Le statut 2 indique zéro correspondance sans erreur."
+          choice-2: "Le statut 2 indique que tous les fichiers correspondent."
+          choice-3: "Le statut 2 indique une erreur de recherche."
   - id: "rg-match-across-lines"
     type: "workflow"
     exercise_type: "simple-shell-sim"
     difficulty: "advanced"
     tools: ["rg"]
-    prompt: |-
-      Dans trace.log, repère BEGIN suivi immédiatement d’un saut de ligne
-      puis de END. Utilise une seule recherche ripgrep capable de
-      traverser la coupure.
     answer:
+      scope: "shared"
       primary: "rg -U 'BEGIN\\nEND' trace.log"
       accepted: ["rg --multiline 'BEGIN\\nEND' trace.log"]
-    explanation: |-
-      -U autorise une correspondance qui traverse une ligne. La
-      regex \n fixe la coupure recherchée.
+    text:
+      en:
+        prompt: >-
+          In trace.log, find BEGIN followed immediately by a newline and then END. Use a single ripgrep
+          search that can match across the line break.
+        explanation: "-U allows a match to span a line break. The regex \\n matches the required newline."
+      fr:
+        prompt: |-
+          Dans trace.log, repère BEGIN suivi immédiatement d’un saut de ligne
+          puis de END. Utilise une seule recherche ripgrep capable de
+          traverser la coupure.
+        explanation: |-
+          -U autorise une correspondance qui traverse une ligne. La
+          regex \n fixe la coupure recherchée.
   - id: "rg-structured-match-stream"
     type: "workflow"
     exercise_type: "simple-shell-sim"
     difficulty: "advanced"
     tools: ["rg"]
-    prompt: |-
-      Des chemins et contenus peuvent contenir le caractère deux-points.
-      Émets les résultats ripgrep pour token sous imports au format JSON
-      ligne par ligne, avec les données de match.
     answer:
+      scope: "shared"
       primary: "rg --json token imports"
-    explanation: |-
-      Les messages JSON séparent chemin, position et contenu. Il
-      faut lire leurs champs plutôt que découper une ligne sur
-      deux-points.
+    text:
+      en:
+        prompt: >-
+          Paths and file contents may contain colons. Output ripgrep results for token under imports as
+          newline-delimited JSON, including match data.
+        explanation: >-
+          The JSON messages separate path, position, and content. Read those fields directly to handle
+          colons within the values.
+      fr:
+        prompt: |-
+          Des chemins et contenus peuvent contenir le caractère deux-points.
+          Émets les résultats ripgrep pour token sous imports au format JSON
+          ligne par ligne, avec les données de match.
+        explanation: |-
+          Les messages JSON séparent chemin, position et contenu. Il
+          faut lire leurs champs plutôt que découper une ligne sur
+          deux-points.

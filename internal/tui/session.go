@@ -5,6 +5,7 @@ import (
 	"strings"
 
 	"github.com/benabot/cli-drill/internal/chapter"
+	"github.com/benabot/cli-drill/internal/i18n"
 	tea "github.com/charmbracelet/bubbletea"
 )
 
@@ -13,7 +14,7 @@ func (m *model) refreshSessionFilter() {
 	m.filter.Difficulty = chapter.DifficultyBeginner
 	m.preferencesError = nil
 	if m.preferences.load != nil {
-		tools, level, err := m.preferences.load()
+		tools, level, _, err := m.preferences.load()
 		m.preferencesError = err
 		if err == nil {
 			m.filter.EnabledTools = tools
@@ -131,7 +132,7 @@ func (m *model) clearSession() {
 	m.input.SetValue("")
 }
 
-func sessionLevelCounts(c chapter.Chapter, scope chapter.ExerciseScope, filter chapter.SessionFilter) string {
+func sessionLevelCounts(c chapter.Chapter, scope chapter.ExerciseScope, filter chapter.SessionFilter, messages i18n.Catalog) string {
 	selected := filter.Difficulty
 	var counts []string
 	for _, level := range []chapter.Difficulty{chapter.DifficultyBeginner, chapter.DifficultyIntermediate, chapter.DifficultyAdvanced} {
@@ -139,22 +140,9 @@ func sessionLevelCounts(c chapter.Chapter, scope chapter.ExerciseScope, filter c
 			continue
 		}
 		filter.Difficulty = level
-		counts = append(counts, fmt.Sprintf("%s %d", sessionLevelLabel(level), len(filter.EligibleItems(c, scope))))
+		counts = append(counts, fmt.Sprintf("%s %d", messages.LevelLabel(string(level)), len(filter.EligibleItems(c, scope))))
 	}
-	return "Autres niveaux · " + strings.Join(counts, " · ")
-}
-
-func sessionLevelLabel(level chapter.Difficulty) string {
-	switch level {
-	case chapter.DifficultyBeginner:
-		return "Débutant"
-	case chapter.DifficultyIntermediate:
-		return "Intermédiaire"
-	case chapter.DifficultyAdvanced:
-		return "Avancé"
-	default:
-		return string(level)
-	}
+	return messages.UI().OtherLevels + " · " + strings.Join(counts, " · ")
 }
 
 func nextDifficulty(level chapter.Difficulty) chapter.Difficulty {

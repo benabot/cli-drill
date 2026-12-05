@@ -23,8 +23,8 @@ func TestChapterDetailSessionChoicesAndStableRetry(t *testing.T) {
 	tools := []string{"fd", "fzf", "retired-tool"}
 	opts := Options{
 		Chapters: []chapter.Chapter{ch}, ProgressPath: path,
-		LoadPreferences: func() ([]string, chapter.Difficulty, error) { return tools, level, nil },
-		SavePreferences: func([]string, chapter.Difficulty) error {
+		LoadPreferences: func() ([]string, chapter.Difficulty, string, error) { return tools, level, "", nil },
+		SavePreferences: func([]string, chapter.Difficulty, string) error {
 			t.Fatal("session choices wrote preferences")
 			return nil
 		},
@@ -33,14 +33,14 @@ func TestChapterDetailSessionChoicesAndStableRetry(t *testing.T) {
 	m.home.Select(homeActionIndex(homeActionBrowse))
 	m = press(t, m, tea.KeyEnter)
 	m = press(t, m, tea.KeyEnter)
-	assertContains(t, m.View(), "Niveau : Débutant · d Changer")
-	assertContains(t, m.View(), "Mode : Apprendre (ordre du chapitre) · m Changer")
+	assertContains(t, m.View(), "Difficulty: Beginner · d Change")
+	assertContains(t, m.View(), "Mode: Learn (chapter order) · m Change")
 	m = press(t, m, tea.KeyRunes, 'd')
 	m = press(t, m, tea.KeyRunes, 'm')
 	m = press(t, m, tea.KeyRunes, 'h')
-	assertContains(t, m.View(), "Niveau : Intermédiaire · d Changer")
-	assertContains(t, m.View(), "Mode : Réviser (ordre aléatoire) · m Changer")
-	assertContains(t, m.View(), "Exercices éligibles : 2")
+	assertContains(t, m.View(), "Difficulty: Intermediate · d Change")
+	assertContains(t, m.View(), "Mode: Review (random order) · m Change")
+	assertContains(t, m.View(), "Eligible exercises: 2")
 	m = press(t, m, tea.KeyEnter)
 	assertScreen(t, m, screenTraining)
 	order := tuiSessionIDs(m.session.Items)
@@ -91,8 +91,8 @@ func TestChapterDetailSessionChoicesAndStableRetry(t *testing.T) {
 	assertSavedRecording(t, path, 1, 1, ch.ID+"/"+order[0])
 	m = press(t, m, tea.KeyEsc)
 	assertScreen(t, m, screenChapterDetail)
-	assertContains(t, m.View(), "Niveau : Avancé · d Changer")
-	assertContains(t, m.View(), "Mode : Apprendre (ordre du chapitre) · m Changer")
+	assertContains(t, m.View(), "Difficulty: Advanced · d Change")
+	assertContains(t, m.View(), "Mode: Learn (chapter order) · m Change")
 	m = press(t, m, tea.KeyEnter)
 	if !slices.Equal(tuiSessionIDs(m.session.Items), []string{"simple-shell-sim"}) {
 		t.Fatalf("next session ignored updated preferences: %v", tuiSessionIDs(m.session.Items))
@@ -123,7 +123,7 @@ func TestTUIEmptySelectionAndHistoricalAcquired(t *testing.T) {
 		t.Fatal(err)
 	}
 	m := newModel(Options{Chapters: []chapter.Chapter{ch}, ProgressPath: path,
-		LoadPreferences: func() ([]string, chapter.Difficulty, error) { return tools, level, nil },
+		LoadPreferences: func() ([]string, chapter.Difficulty, string, error) { return tools, level, "", nil },
 	})
 	m.home.Select(homeActionIndex(homeActionStartTraining))
 	m = press(t, m, tea.KeyEnter)
@@ -131,35 +131,35 @@ func TestTUIEmptySelectionAndHistoricalAcquired(t *testing.T) {
 	assertContains(t, m.View(), "No eligible text exercises")
 	assertContains(t, m.View(), "Eligible exercises: 0/2")
 	m = press(t, m, tea.KeyEnter)
-	assertContains(t, m.View(), "Aucun exercice éligible")
-	assertContains(t, m.View(), "Score historique : 5/9 (bonnes réponses / tentatives)")
+	assertContains(t, m.View(), "No eligible exercises")
+	assertContains(t, m.View(), "Historical score: 5/9 (correct answers / attempts)")
 	m = press(t, m, tea.KeyEnter)
 	assertScreen(t, m, screenChapterDetail)
 	m = press(t, m, tea.KeyRunes, 'd')
-	assertContains(t, m.View(), "Niveau : Avancé · d Changer")
-	assertNotContains(t, m.View(), "Entrée Démarrer")
+	assertContains(t, m.View(), "Difficulty: Advanced · d Change")
+	assertNotContains(t, m.View(), "enter start")
 	m = press(t, m, tea.KeyRunes, 'd')
-	assertContains(t, m.View(), "Acquis : 1 sur 1 exercice éligible")
+	assertContains(t, m.View(), "Acquired: 1 of 1 eligible exercise")
 	m = press(t, m, tea.KeyRunes, 'g')
 	m.home.Select(homeActionIndex(homeActionStats))
 	m = press(t, m, tea.KeyEnter)
-	assertContains(t, m.View(), "Acquis : 0 sur 0 exercices éligibles")
-	assertContains(t, m.View(), "Exercices acquis au total : 3")
-	assertContains(t, m.View(), "Chapitres pratiqués : 1")
+	assertContains(t, m.View(), "Acquired: 0 of 0 eligible exercises")
+	assertContains(t, m.View(), "Total acquired exercises: 3")
+	assertContains(t, m.View(), "Chapters practised: 1")
 	m = press(t, m, tea.KeyEsc)
 	tools = append(tools, "fzf")
 	m = press(t, m, tea.KeyEnter)
-	assertContains(t, m.View(), "Acquis : 1 sur 1 exercice éligible")
+	assertContains(t, m.View(), "Acquired: 1 of 1 eligible exercise")
 	assertContains(t, m.View(), "[############]")
-	assertContains(t, m.View(), "Exercices acquis au total : 3")
-	assertContains(t, m.View(), "Chapitres pratiqués : 1")
+	assertContains(t, m.View(), "Total acquired exercises: 3")
+	assertContains(t, m.View(), "Chapters practised: 1")
 	m = press(t, m, tea.KeyEsc)
 	level = chapter.DifficultyAdvanced
 	m = press(t, m, tea.KeyEnter)
-	assertContains(t, m.View(), "Niveau : Avancé")
-	assertContains(t, m.View(), "Acquis : 0 sur 0 exercices éligibles")
-	assertContains(t, m.View(), "Exercices acquis au total : 3")
-	assertContains(t, m.View(), "Chapitres pratiqués : 1")
+	assertContains(t, m.View(), "Difficulty: Advanced")
+	assertContains(t, m.View(), "Acquired: 0 of 0 eligible exercises")
+	assertContains(t, m.View(), "Total acquired exercises: 3")
+	assertContains(t, m.View(), "Chapters practised: 1")
 	got, err := os.ReadFile(path)
 	if err != nil || string(got) != history {
 		t.Fatalf("consultation or empty launch modified progress: %s (%v)", got, err)
@@ -178,7 +178,7 @@ func TestKeyboardShortcutsOnlyDelegatesEligibleKeys(t *testing.T) {
 	tools := []string{"fd"}
 	path := recordingPath(t)
 	opts := Options{Chapters: []chapter.Chapter{legacy, mixed}, ProgressPath: path,
-		LoadPreferences: func() ([]string, chapter.Difficulty, error) { return tools, level, nil },
+		LoadPreferences: func() ([]string, chapter.Difficulty, string, error) { return tools, level, "", nil },
 	}
 	m := newModel(opts)
 	m.home.Select(homeActionIndex(homeActionShortcuts))

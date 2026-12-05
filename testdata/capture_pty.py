@@ -73,7 +73,7 @@ class Capture:
 
 
 @contextlib.contextmanager
-def session(binary, difficulty="beginner", all_exercises=False, chapter_id="01-raccourcis-terminal", language=None):
+def session(binary, difficulty="beginner", all_exercises=False, chapter_id="01-raccourcis-terminal", language=None, preferences_may_change=False):
     with tempfile.TemporaryDirectory(prefix="cli-drill-capture-") as temp:
         progress = Path(temp) / "progress.json"
         preferences = Path(temp) / "cli-drill" / "preferences.json"
@@ -95,9 +95,11 @@ def session(binary, difficulty="beginner", all_exercises=False, chapter_id="01-r
             env={"XDG_DATA_HOME": temp, "TERM": "xterm-256color", "NO_COLOR": "1"},
         )
         capture = Capture(process, master, slave, progress, chapter_id)
+        capture.preferences = preferences
         try:
             yield capture
-            assert (preferences.read_bytes() if preferences.exists() else None) == saved_preferences
+            if not preferences_may_change:
+                assert (preferences.read_bytes() if preferences.exists() else None) == saved_preferences
             after = termios.tcgetattr(slave)
             # Darwin may mark pending input for retyping after a mode change.
             # PENDIN is a transient state flag, not a terminal setting.
@@ -117,7 +119,8 @@ def check_signals(binary):
     for language in ("en", "fr"):
         for sig in (signal.SIGINT, signal.SIGTERM, signal.SIGHUP, signal.SIGQUIT, signal.SIGTSTP):
             with session(binary, language=language) as capture:
-                capture.expect("Waiting for key")
+                capture.expect("Édition de ligne dans Bash et Zsh" if language == "fr" else "Line editing in Bash and Zsh")
+                capture.expect("En attente d’une touche" if language == "fr" else "Waiting for key")
                 capture.send(b"\x02")
                 capture.expect("Correct.")
                 capture.wait(capture.is_raw)
@@ -136,14 +139,14 @@ def check_escape_and_labels(binary):
             capture.expect("Waiting for key")
             capture.assert_score(0, 0)
             for key, label in ((b"\x02", "Ctrl+B"), (b"\x06", "Ctrl+F"),
-                               (b"\x7f", "DEL (Retour arrière)"), (b"\t", "Tab (Ctrl+I)")):
+                               (b"\x7f", "DEL (Backspace)"), (b"\t", "Tab (Ctrl+I)")):
                 capture.send(key)
-                capture.expect("Recu: " + label)
+                capture.expect("Received: " + label)
                 capture.expect("Correct.")
                 capture.send(b"\r")
                 capture.expect("Waiting for key")
             capture.send(exit_key)
-            capture.expect("Session interrompue")
+            capture.expect("Session interrupted")
             assert capture.finish() == 0
             capture.assert_score(4, 4)
         print(f"OK {exit_key!r}: unsupported sequences and exit do not count")
@@ -155,15 +158,15 @@ def check_horizontal_arrows(binary):
             for key, label in ((b"D", "←"), (b"C", "→")):
                 capture.expect("Waiting for key")
                 capture.send(prefix + key)
-                capture.expect("Recu: " + label)
+                capture.expect("Received: " + label)
                 capture.expect("Correct.")
                 capture.send(b"\r")
             capture.expect("Waiting for key")
             capture.send(prefix + b"D")
             capture.expect("Waiting for key")
             capture.send(b"\x1b")
-            capture.expect("Session interrompue")
-            capture.expect("Bonnes réponses : 2/2")
+            capture.expect("Session interrupted")
+            capture.expect("Correct answers: 2/2")
             assert capture.finish() == 0
             capture.assert_score(2, 2)
     print("OK capture: CSI and SS3 arrows accepted on matching exercises")
@@ -176,15 +179,15 @@ def check_mixed_session(binary):
             capture.expect("Waiting for key")
             capture.send(key)
             if key == b"\x1f":
-                capture.expect("Recu: Ctrl+_")
-            capture.expect("Pas encore." if key == b"x" else "Correct.")
+                capture.expect("Received: Ctrl+_")
+            capture.expect("Not yet." if key == b"x" else "Correct.")
             capture.send(b"\r")
-        capture.expect("Exercice 7/11")
+        capture.expect("Exercise 7/11")
         capture.send(b"\x1b\r", raw=False)
-        capture.expect("Session interrompue")
-        capture.expect("Bonnes réponses : 5/6")
+        capture.expect("Session interrupted")
+        capture.expect("Correct answers: 5/6")
         assert capture.finish() == 0
-        assert b"r Revoir mes erreurs" not in capture.pending
+        assert b"r Review mistakes" not in capture.pending
         capture.assert_score(6, 5)
     print("OK mixed session: text escape exits without opening the review")
 
@@ -196,15 +199,15 @@ def check_mixed_session(binary):
             capture.send(b"\r")
         for index, answer in enumerate((
             "git switch |sauvegarde", "git status| --short", "grep | serveur.log",
-            "Interrompre la saisie avec Ctrl+C.",
-            "Ajouter n au préfixe puis redemander la complétion.",
+            "Cancel the current input with Ctrl+C.",
+            "Add n to the prefix, then request completion again.",
         ), 7):
-            capture.expect(f"Exercice {index}/11")
+            capture.expect(f"Exercise {index}/11")
             capture.send((answer + "\r").encode(), raw=False)
             capture.expect("Correct.")
-        capture.expect("Bonnes réponses : 11/11")
+        capture.expect("Correct answers: 11/11")
         assert capture.finish() == 0
-        assert b"Bilan du lot" not in capture.pending
+        assert b"Batch summary" not in capture.pending
         capture.assert_score(11, 11)
     print("OK mixed session: one score covers both formats")
 
@@ -212,31 +215,31 @@ def check_mixed_session(binary):
 def check_short_mixed_visit(binary):
     with session(binary, "intermediate") as capture:
         for index, key in enumerate((b"x", b"\x14", b"\x10", b"\x0e", b"\x1f", b"\x07"), 1):
-            capture.expect(f"Progression: {index}/6")
+            capture.expect(f"Progress: {index}/6")
             capture.expect("Waiting for key")
             capture.send(key)
-            capture.expect("Pas encore." if key == b"x" else "Correct.")
+            capture.expect("Not yet." if key == b"x" else "Correct.")
             capture.send(b"\r")
-        capture.expect("Bilan du lot")
-        capture.expect("Bonnes réponses : 5/6")
-        capture.expect("r Revoir mes erreurs")
+        capture.expect("Batch summary")
+        capture.expect("Correct answers: 5/6")
+        capture.expect("r Review mistakes")
         capture.send(b"r")
-        capture.expect("Progression: 1/1")
+        capture.expect("Progress: 1/1")
         capture.expect("Waiting for key")
         capture.send(b"\x04")
         capture.expect("Correct.")
         capture.send(b"\r")
-        capture.expect("Bilan de la reprise")
-        capture.expect("Bonnes réponses : 1/1")
-        capture.expect("Lot initial : 5/6")
-        capture.expect("c Continuer")
+        capture.expect("Review summary")
+        capture.expect("Correct answers: 1/1")
+        capture.expect("Initial batch: 5/6")
+        capture.expect("c Continue")
         capture.send(b"c")
-        capture.expect("Exercice 1/5")
+        capture.expect("Exercise 1/5")
         capture.send(b"git switch |sauvegarde\r", raw=False)
         capture.expect("Correct.")
-        capture.expect("Exercice 2/5")
+        capture.expect("Exercise 2/5")
         capture.send(b"\x1b\r", raw=False)
-        capture.expect("Session interrompue")
+        capture.expect("Session interrupted")
         assert capture.finish() == 0
         capture.assert_score(8, 7)
     print("OK short visit: six captures, one retry, then the text batch")
@@ -269,35 +272,35 @@ def check_tui_full_count(binary):
         terminal.send(b"\r")
         terminal.expect("esc clear filter")
         terminal.send(b"\r")
-        terminal.expect("Ma séance")
+        terminal.expect("My session")
         terminal.send(b"a")
-        terminal.expect("Parcours intégral (12)")
+        terminal.expect("Full chapter (12)")
         terminal.send(b"\r")
-        terminal.expect("Exercice 1/12")
+        terminal.expect("Exercise 1/12")
         terminal.send(b"pwd\r")
         terminal.expect("Correct.")
         terminal.send(b"\x03")
         assert terminal.finish() == 0
         terminal.assert_score(1, 1)
-    print("OK TUI: full beginner session displays Exercice 1/12")
+    print("OK TUI: full beginner session displays Exercise 1/12")
 
 
 def check_text_escape(binary):
     with session(binary, chapter_id="00-premiers-pas") as terminal:
-        terminal.expect("Exercice 1/6")
+        terminal.expect("Exercise 1/6")
         terminal.send(b"pwd\r", raw=False)
         terminal.expect("Correct.")
-        terminal.expect("Exercice 2/6")
+        terminal.expect("Exercise 2/6")
         for line in (b"\x1b[D", b"\x1b[C", b"\x1b[A", b"\x1b[B", b"\x1bOP", b"l\x1b[Ds", b""):
             terminal.send(line + b"\r", raw=False)
-            terminal.expect("Exercice 2/6")
+            terminal.expect("Exercise 2/6")
             terminal.assert_score(1, 1)
         terminal.send(b"ls\r", raw=False)
         terminal.expect("Correct.")
-        terminal.expect("Exercice 3/6")
+        terminal.expect("Exercise 3/6")
         terminal.send(b"\x1b\r", raw=False)
-        terminal.expect("Session interrompue.")
-        terminal.expect("Bonnes réponses : 2/2")
+        terminal.expect("Session interrupted.")
+        terminal.expect("Correct answers: 2/2")
         assert terminal.finish() == 0
         terminal.assert_score(2, 2)
     print("OK text CLI: arrow sequences ignored, standalone Escape exits with saved answers")
@@ -343,9 +346,107 @@ def check_cli_localization(binary):
         print(f"OK {language} CLI: help, early error, redirected output and dumb PTY, no writes")
 
 
+def check_tui_language_changes(binary):
+    with session(binary, difficulty=None, language="fr", preferences_may_change=True) as capture:
+        capture.expect("Commencer")
+        history = b'{"version":1,"completed_exercises":["retired/item"],"chapter_scores":{"retired":{"attempts":3,"correct":1}},"streak":2}'
+        capture.progress.write_bytes(history)
+        capture.send(b"p")
+        capture.expect("Difficulté par défaut")
+        capture.send(b"G")
+        capture.expect("Langue: Français")
+        capture.send(b"\r")
+        capture.expect("Langue: English")
+        assert json.loads(capture.preferences.read_bytes())["language"] == "fr"
+        capture.send(b"s")
+        capture.expect("Preferences saved.")
+        assert json.loads(capture.preferences.read_bytes())["language"] == "en"
+        capture.send(b"\x1b")
+        capture.expect("Start training")
+        capture.send(b"\r")
+        capture.expect("Unix first steps")
+        capture.expect("Print the current working directory")
+        capture.send(b"\x1b")
+        capture.expect("My session")
+        capture.send(b"g")
+        capture.expect("Start training")
+        capture.send(b"p")
+        capture.expect("Default difficulty")
+        capture.send(b"G")
+        capture.expect("Language: English")
+        capture.send(b"\r")
+        capture.expect("Language: Français")
+        capture.send(b"s")
+        capture.expect("Préférences enregistrées.")
+        assert json.loads(capture.preferences.read_bytes())["language"] == "fr"
+        saved = capture.preferences.read_bytes()
+        capture.send(b"\x1b")
+        capture.expect("Commencer")
+        capture.send(b"\r")
+        capture.expect("Premiers pas Unix")
+        capture.expect("Affiche le chemin du répertoire")
+        capture.send(b"\x1b")
+        capture.expect("Ma séance")
+        capture.send(b"g")
+        capture.expect("Commencer")
+        capture.send(b"p")
+        capture.expect("Difficulté par défaut")
+        capture.send(b"G")
+        capture.expect("Langue: Français")
+        capture.send(b"\r")
+        capture.expect("Langue: English")
+        capture.send(b"\x1b")
+        capture.expect("Commencer")
+        assert capture.preferences.read_bytes() == saved
+        # Fail a real save, keeping both the French catalogue and the file intact.
+        capture.send(b"p")
+        capture.expect("Difficulté par défaut")
+        capture.send(b"G")
+        capture.expect("Langue: Français")
+        capture.send(b"\r")
+        capture.expect("Langue: English")
+        capture.preferences.chmod(0o400)
+        try:
+            capture.send(b"s")
+            capture.expect("Enregistrement impossible")
+            assert capture.preferences.read_bytes() == saved
+        finally:
+            capture.preferences.chmod(0o600)
+        capture.send(b"\x1b")
+        capture.expect("Commencer")
+        assert capture.progress.read_bytes() == history
+        # Enter the dedicated capture after the in-process language changes.
+        capture.send(b"\x1b[B\x1b[B\r")
+        capture.expect("En attente d’une touche")
+        capture.send(b"\x1b")
+        capture.expect("Session interrompue.")
+        capture.expect("Commencer")
+        capture.send(b"q")
+        assert capture.finish() == 0
+        assert capture.progress.read_bytes() == history
+    print("OK TUI FR → EN → FR: immediate switch, cancel, failed save, capture and return, unchanged progress")
+
+
+def check_french_training(binary):
+    with session(binary, language="fr", chapter_id="00-premiers-pas") as capture:
+        capture.expect("Exercice 1/6")
+        capture.send(b"pwd\r", raw=False)
+        capture.expect("Correct.")
+        capture.expect("Explication")
+        capture.expect("Exercice 2/6")
+        capture.send(b"\x1b\r", raw=False)
+        capture.expect("Session interrompue.")
+        capture.expect("Bonnes réponses : 1/1")
+        assert capture.finish() == 0
+        capture.assert_score(1, 1)
+    print("OK FR text session: localized interface, original corpus, saved answer")
+
+
 if __name__ == "__main__":
     binary = str(Path(sys.argv[1]).resolve())
     check_cli_localization(binary)
+    check_tui_language_changes(binary)
+    check_french_training(binary)
     check_text_escape(binary)
     check_signals(binary)
     check_escape_and_labels(binary)

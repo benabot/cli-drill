@@ -32,7 +32,7 @@ func newTextTrainingView(out io.Writer, messages i18n.Catalog) textTrainingView 
 }
 
 func (v textTrainingView) chapterTitle(title string) {
-	_, _ = fmt.Fprintln(v.out, v.title.Render("Chapitre : "+title))
+	_, _ = fmt.Fprintln(v.out, v.title.Render(v.messages.UI().Chapter+": "+title))
 }
 
 func (v textTrainingView) separator() {
@@ -47,13 +47,13 @@ func (v textTrainingView) separator() {
 }
 
 func (v textTrainingView) question(item chapter.Item, number, total int) {
-	_, _ = fmt.Fprintf(v.out, "\n%s\n\n%s\n", v.label.Render(fmt.Sprintf("Exercice %d/%d", number, total)), item.Prompt)
+	_, _ = fmt.Fprintf(v.out, "\n%s\n\n%s\n", v.label.Render(v.messages.ExercisePosition(number, total)), item.Prompt)
 	if item.ExerciseType == exercise.TypeMultipleChoice {
 		for _, choice := range item.Choices {
 			_, _ = fmt.Fprintf(v.out, "  - %s\n", choice)
 		}
 	}
-	_, _ = fmt.Fprintf(v.out, "\n%s\n> ", v.secondary.Render("Réponse"))
+	_, _ = fmt.Fprintf(v.out, "\n%s\n> ", v.secondary.Render(v.messages.UI().Answer))
 }
 
 func (v textTrainingView) feedback(item chapter.Item, correct bool) {
@@ -64,15 +64,14 @@ func (v textTrainingView) feedback(item chapter.Item, correct bool) {
 			v.label.Render(v.messages.ExpectedAnswerLabel()), item.Answer.Primary)
 	}
 	if item.Explanation != "" {
-		_, _ = fmt.Fprintf(v.out, "\n%s\n%s\n", v.secondary.Render("Explication"), item.Explanation)
+		_, _ = fmt.Fprintf(v.out, "\n%s\n%s\n", v.secondary.Render(v.messages.UI().Explanation), item.Explanation)
 	}
 }
 
 func (v textTrainingView) summary(title string, pass trainingPass, acquired int) {
 	v.separator()
-	_, _ = fmt.Fprintf(v.out, "%s\nBonnes réponses : %d/%d\nExercices réalisés : %d\nErreurs : %d\nAcquis cumulés (historique) : %d\n",
-		v.title.Render(title), pass.Correct, pass.Total, pass.Total, len(pass.Missed), acquired)
+	_, _ = fmt.Fprintf(v.out, "%s\n%s\n", v.title.Render(title), v.messages.SummaryCounts(pass.Correct, pass.Total, len(pass.Missed), acquired))
 	if pass.immediate.Attempts > 0 {
-		_, _ = fmt.Fprintf(v.out, "Réessais immédiats : %d/%d bonnes réponses\n", pass.immediate.Correct, pass.immediate.Attempts)
+		_, _ = fmt.Fprintln(v.out, v.messages.ImmediateRetries(pass.immediate.Correct, pass.immediate.Attempts))
 	}
 }

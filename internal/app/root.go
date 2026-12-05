@@ -26,6 +26,7 @@ type Options struct {
 	In                 io.Reader
 	Out                io.Writer
 	DefaultFS          fs.FS
+	RequireBilingual   bool
 	AllExercises       bool
 	Messages           i18n.Catalog
 	PreferencesPath    string
@@ -67,7 +68,7 @@ func newRootCommand(opts Options) *cobra.Command {
 			}
 			preferencesPath := preferencePath(runOpts)
 			for {
-				ui := tuiOptions(chapters, progressPath(runOpts), preferencesPath)
+				ui := tuiOptions(chapter.InLanguage(chapters, runOpts.Messages.Language()), progressPath(runOpts), preferencesPath)
 				ui.In, ui.Out = runOpts.In, runOpts.Out
 				ui.Messages = runOpts.Messages
 				ui.CaptureUnavailable = !canCaptureKeys(runOpts)
@@ -79,9 +80,12 @@ func newRootCommand(opts Options) *cobra.Command {
 				if result.CaptureChapter.ID == "" {
 					return nil
 				}
+				if validLanguage(result.Language) {
+					runOpts.Messages = i18n.New(result.Language)
+				}
 				runOpts.AllExercises = result.AllExercises
 				if err := runTraining(runOpts, result.CaptureChapter); err != nil {
-					return err
+					return localizeTerminalError(runOpts.Messages, "train", err)
 				}
 			}
 		},
@@ -299,13 +303,14 @@ func runKeySequenceExercise(opts Options, reader *bufio.Reader, selected chapter
 			Prompt:   item.Prompt,
 			ShowHelp: showHelp,
 			Style:    keySequenceStyleFor(opts),
+			Messages: opts.Messages,
 		}))
 		input, aborted, err := readTrainingInput(opts, reader, item.ExerciseType)
 		if err != nil {
 			return keySequenceResult{Action: keySequenceQuit}, err
 		}
 		if aborted {
-			_, _ = fmt.Fprintln(opts.Out, "Session interrompue.")
+			_, _ = fmt.Fprintln(opts.Out, opts.Messages.SessionInterrupted())
 			return keySequenceResult{Action: keySequenceQuit}, nil
 		}
 		if input == "h" {
@@ -334,11 +339,12 @@ func runKeySequenceExercise(opts Options, reader *bufio.Reader, selected chapter
 			Correct:     correct,
 			Explanation: explanation,
 			Style:       keySequenceStyleFor(opts),
+			Messages:    opts.Messages,
 		}
 		writeKeySequenceScreen(opts, renderKeySequenceFeedback(feedback))
 
 		action, err := readKeySequenceFeedbackAction(opts, reader, item, feedback)
-		return keySequenceResult{Action: action, Answered: true, Correct: correct, AnsweredKey: capturedKeyLabel(input)}, err
+		return keySequenceResult{Action: action, Answered: true, Correct: correct, AnsweredKey: displayedKeyLabel(input, opts.Messages)}, err
 	}
 }
 
@@ -349,6 +355,7 @@ type keySequenceQuestionView struct {
 	Prompt   string
 	ShowHelp bool
 	Style    keySequenceStyle
+	Messages i18n.Catalog
 }
 
 type keySequenceFeedbackView struct {
@@ -356,28 +363,31 @@ type keySequenceFeedbackView struct {
 	Correct     bool
 	Explanation string
 	Style       keySequenceStyle
+	Messages    i18n.Catalog
 }
 
 type keySequenceSolutionView struct {
 	Expected    string
 	Explanation string
 	Style       keySequenceStyle
+	Messages    i18n.Catalog
 }
 
 func renderKeySequenceQuestion(view keySequenceQuestionView) string {
 	style := view.Style
-	footer := style.commandBar("h help", "Esc quit")
+	text := view.Messages.Capture()
+	footer := style.commandBar(text.HelpAction, text.Quit)
 	lines := []string{
 		style.title(view.Title),
-		style.progress(fmt.Sprintf("Progression: %d/%d", view.Index, view.Total)),
+		style.progress(view.Messages.CapturePosition(view.Index, view.Total)),
 		"",
 		style.prompt(view.Prompt),
 		"",
-		style.muted("Waiting for key..."),
+		style.muted(text.Waiting),
 	}
 	if view.ShowHelp {
-		lines = append(lines, "", style.help("Help: press the requested shortcut. Normal keys count as answers."))
-		footer = style.commandBar("h hide help", "Esc quit")
+		lines = append(lines, "", style.help(text.Help))
+		footer = style.commandBar(text.HideHelpAction, text.Quit)
 	}
 	lines = append(lines, "", footer)
 	return strings.Join(lines, "\n") + "\n"
@@ -385,18 +395,19 @@ func renderKeySequenceQuestion(view keySequenceQuestionView) string {
 
 func renderKeySequenceFeedback(view keySequenceFeedbackView) string {
 	style := view.Style
+	text := view.Messages.Capture()
 	var builder strings.Builder
-	_, _ = fmt.Fprintf(&builder, "\n%s %s\n", style.muted("Recu:"), capturedKeyLabel(view.Received))
+	_, _ = fmt.Fprintf(&builder, "\n%s %s\n", style.muted(text.Received), displayedKeyLabel(view.Received, view.Messages))
 	if view.Correct {
-		_, _ = fmt.Fprintln(&builder, style.success("Correct."))
+		_, _ = fmt.Fprintln(&builder, style.success(view.Messages.CorrectAnswer()))
 		if view.Explanation != "" {
 			_, _ = fmt.Fprintln(&builder, view.Explanation)
 		}
-		_, _ = fmt.Fprintf(&builder, "\n%s\n", style.commandBar("Enter next", "Esc quit"))
+		_, _ = fmt.Fprintf(&builder, "\n%s\n", style.commandBar(text.Next, text.Quit))
 		return builder.String()
 	}
-	_, _ = fmt.Fprintln(&builder, style.error("Pas encore."))
-	_, _ = fmt.Fprintf(&builder, "\n%s\n", style.commandBar("Enter next", "r retry", "s solution", "Esc quit"))
+	_, _ = fmt.Fprintln(&builder, style.error(text.NotYet))
+	_, _ = fmt.Fprintf(&builder, "\n%s\n", style.commandBar(text.Next, text.Retry, text.SolutionAction, text.Quit))
 	return builder.String()
 }
 
@@ -470,9 +481,10 @@ func readKeySequenceFeedbackAction(opts Options, reader *bufio.Reader, item chap
 				Expected:    item.Answer.Primary,
 				Explanation: item.Explanation,
 				Style:       feedback.Style,
+				Messages:    opts.Messages,
 			}))
 		case "Esc", "Ctrl+C":
-			_, _ = fmt.Fprintln(opts.Out, "\nSession interrompue.")
+			_, _ = fmt.Fprintln(opts.Out, "\n"+opts.Messages.SessionInterrupted())
 			return keySequenceQuit, nil
 		default:
 			writeKeySequenceScreen(opts, renderKeySequenceFeedback(feedback))
@@ -482,12 +494,13 @@ func readKeySequenceFeedbackAction(opts Options, reader *bufio.Reader, item chap
 
 func renderKeySequenceSolution(view keySequenceSolutionView) string {
 	style := view.Style
+	text := view.Messages.Capture()
 	var builder strings.Builder
-	_, _ = fmt.Fprintf(&builder, "\n%s %s\n", style.solution("Solution:"), view.Expected)
+	_, _ = fmt.Fprintf(&builder, "\n%s %s\n", style.solution(text.Solution), view.Expected)
 	if view.Explanation != "" {
 		_, _ = fmt.Fprintln(&builder, view.Explanation)
 	}
-	_, _ = fmt.Fprintf(&builder, "\n%s\n", style.commandBar("Enter next", "r retry", "Esc quit"))
+	_, _ = fmt.Fprintf(&builder, "\n%s\n", style.commandBar(text.Next, text.Retry, text.Quit))
 	return builder.String()
 }
 
@@ -564,7 +577,15 @@ func writerFD(w io.Writer) (uintptr, bool) {
 }
 
 func loadChapters(opts Options) ([]chapter.Chapter, error) {
-	return chapter.LoadFS(opts.DefaultFS, "*.yaml")
+	load := chapter.LoadFS
+	if opts.RequireBilingual {
+		load = chapter.LoadBilingualFS
+	}
+	chapters, err := load(opts.DefaultFS, "*.yaml")
+	if err != nil {
+		return nil, err
+	}
+	return chapter.InLanguage(chapters, opts.Messages.Language()), nil
 }
 
 func commandOptions(cmd *cobra.Command, opts Options) Options {
@@ -623,16 +644,16 @@ func tuiOptions(chapters []chapter.Chapter, progressPath, preferencesPath string
 	return tui.Options{
 		Chapters:     chapters,
 		ProgressPath: progressPath,
-		LoadPreferences: func() ([]string, chapter.Difficulty, error) {
+		LoadPreferences: func() ([]string, chapter.Difficulty, string, error) {
 			loaded, loadErr = loadPreferences(preferencesPath)
-			return loaded.EnabledTools, loaded.DefaultDifficulty, loadErr
+			return loaded.EnabledTools, loaded.DefaultDifficulty, loaded.Language, loadErr
 		},
-		SavePreferences: func(tools []string, level chapter.Difficulty) error {
+		SavePreferences: func(tools []string, level chapter.Difficulty, language string) error {
 			if loadErr != nil {
 				return loadErr
 			}
 			updated := loaded
-			updated.EnabledTools, updated.DefaultDifficulty = tools, level
+			updated.EnabledTools, updated.DefaultDifficulty, updated.Language = tools, level, language
 			if err := savePreferences(preferencesPath, loaded, updated); err != nil {
 				return err
 			}
@@ -640,4 +661,12 @@ func tuiOptions(chapters []chapter.Chapter, progressPath, preferencesPath string
 			return nil
 		},
 	}
+}
+
+// Only the annotation of DEL is localized. Capture and answer matching use the original bytes.
+func displayedKeyLabel(key string, messages i18n.Catalog) string {
+	if key == "\x7f" {
+		return messages.Capture().Backspace
+	}
+	return capturedKeyLabel(key)
 }

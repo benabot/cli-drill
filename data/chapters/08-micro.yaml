@@ -1,482 +1,776 @@
 id: "08-micro"
-title: "Éditer des fichiers dans le terminal"
-description: "Apprends les gestes d’édition avec Nano, puis retrouve-les dans Micro si son module est activé. Les raccourcis sont décrits en texte."
 family: "unix-shell"
 learning_order: "guided"
+text:
+  en:
+    title: "Edit Files in the Terminal"
+    description: >-
+      Learn editing basics in Nano, then try them in Micro if its module is enabled. Shortcuts are
+      described in text.
+  fr:
+    title: "Éditer des fichiers dans le terminal"
+    description: >-
+      Apprends les gestes d’édition avec Nano, puis retrouve-les dans Micro si son module est activé.
+      Les raccourcis sont décrits en texte.
 items:
   - id: "nano-open-file"
     type: "workflow"
     exercise_type: "simple-shell-sim"
     difficulty: "beginner"
     tools: []
-    prompt: |-
-      Ouvre notes.txt avec Nano depuis le terminal pour corriger une
-      faute.
     answer:
+      scope: "shared"
       primary: "nano notes.txt"
-    explanation: |-
-      Le nom en argument ouvre le fichier dans le tampon
-      d’édition de Nano.
+    text:
+      en:
+        prompt: "Open notes.txt in Nano from the terminal to fix a typo."
+        explanation: "Passing the filename as an argument opens it in Nano's editing buffer."
+      fr:
+        prompt: |-
+          Ouvre notes.txt avec Nano depuis le terminal pour corriger une
+          faute.
+        explanation: |-
+          Le nom en argument ouvre le fichier dans le tampon
+          d’édition de Nano.
   - id: "nano-delete-before-cursor"
     type: "concept"
     exercise_type: "multiple-choice"
     difficulty: "beginner"
     tools: []
-    prompt: |-
-      Dans Nano, le curseur est juste après une lettre en trop. Quelle
-      touche de suppression retire le caractère qui précède le curseur ?
-    choices:
-      - "Suppr"
-      - "Retour arrière"
-      - "Flèche gauche"
+    choices: ["choice-1", "choice-2", "choice-3"]
     answer:
-      primary: "Retour arrière"
-    explanation: |-
-      Retour arrière efface le caractère précédent. Suppr agit
-      sur le caractère sous le curseur.
+      choice_id: "choice-2"
+    text:
+      en:
+        prompt: >-
+          In Nano, the cursor is just after an extra letter. Which deletion key removes the character
+          before the cursor?
+        explanation: "Backspace deletes the preceding character. Delete removes the character under the cursor."
+        choices:
+          choice-1: "Delete"
+          choice-2: "Backspace"
+          choice-3: "Left Arrow"
+      fr:
+        prompt: |-
+          Dans Nano, le curseur est juste après une lettre en trop. Quelle
+          touche de suppression retire le caractère qui précède le curseur ?
+        explanation: |-
+          Retour arrière efface le caractère précédent. Suppr agit
+          sur le caractère sous le curseur.
+        choices:
+          choice-1: "Suppr"
+          choice-2: "Retour arrière"
+          choice-3: "Flèche gauche"
   - id: "nano-start-forward-search"
     type: "concept"
     exercise_type: "free-answer"
     difficulty: "beginner"
     tools: []
-    prompt: |-
-      Dans GNU nano 9.3 avec les raccourcis par défaut, quelle combinaison
-      démarre une recherche vers l’avant ? Écris la combinaison.
     answer:
+      scope: "shared"
       primary: "Ctrl+F"
       accepted: ["^F"]
-    explanation: |-
-      Ctrl+F ouvre la recherche vers l’avant dans cette version.
-      Certaines versions ou configurations affichent ^W pour la
-      recherche.
+    text:
+      en:
+        prompt: >-
+          In GNU nano 9.3 with the default key bindings, which key combination starts a forward search?
+          Type the combination.
+        explanation: "Ctrl+F starts a forward search in this version. Some versions or configurations show ^W for search."
+      fr:
+        prompt: |-
+          Dans GNU nano 9.3 avec les raccourcis par défaut, quelle combinaison
+          démarre une recherche vers l’avant ? Écris la combinaison.
+        explanation: |-
+          Ctrl+F ouvre la recherche vers l’avant dans cette version.
+          Certaines versions ou configurations affichent ^W pour la
+          recherche.
   - id: "nano-save-confirm-filename"
     type: "concept"
     exercise_type: "free-answer"
     difficulty: "beginner"
     tools: []
-    prompt: |-
-      Dans Nano avec ses raccourcis par défaut, tu veux ouvrir l’invite
-      qui propose le nom du fichier à enregistrer. Quelle combinaison
-      utiliser ?
     answer:
+      scope: "shared"
       primary: "Ctrl+O"
       accepted: ["^O"]
-    explanation: |-
-      Ctrl+O ouvre l’invite d’écriture. Vérifie le nom proposé
-      avant de le confirmer.
+    text:
+      en:
+        prompt: >-
+          In Nano with the default key bindings, you want to open the prompt that suggests the filename to
+          save to. Which key combination should you use?
+        explanation: "Ctrl+O opens the write-out prompt. Check the suggested filename before confirming it."
+      fr:
+        prompt: |-
+          Dans Nano avec ses raccourcis par défaut, tu veux ouvrir l’invite
+          qui propose le nom du fichier à enregistrer. Quelle combinaison
+          utiliser ?
+        explanation: |-
+          Ctrl+O ouvre l’invite d’écriture. Vérifie le nom proposé
+          avant de le confirmer.
   - id: "nano-quit-unmodified"
     type: "concept"
     exercise_type: "free-answer"
     difficulty: "beginner"
     tools: []
-    prompt: |-
-      Dans Nano avec les raccourcis par défaut, le fichier n’a pas de
-      changements en attente. Quelle combinaison ferme son tampon ?
     answer:
+      scope: "shared"
       primary: "Ctrl+X"
       accepted: ["^X"]
-    explanation: |-
-      Ctrl+X ferme le tampon actif. Si c’est le dernier, Nano
-      rend la main au shell.
+    text:
+      en:
+        prompt: >-
+          In Nano with the default key bindings, the file has no unsaved changes. Which key combination
+          closes its buffer?
+        explanation: "Ctrl+X closes the active buffer. If it is the last one, Nano returns control to the shell."
+      fr:
+        prompt: |-
+          Dans Nano avec les raccourcis par défaut, le fichier n’a pas de
+          changements en attente. Quelle combinaison ferme son tampon ?
+        explanation: |-
+          Ctrl+X ferme le tampon actif. Si c’est le dernier, Nano
+          rend la main au shell.
   - id: "nano-cut-line"
     type: "concept"
     exercise_type: "free-answer"
     difficulty: "beginner"
     tools: []
-    prompt: |-
-      Dans Nano, sans sélection ni réglage personnalisé, coupe la ligne du
-      curseur pour la réutiliser ailleurs. Donne la combinaison.
     answer:
+      scope: "shared"
       primary: "Ctrl+K"
       accepted: ["^K"]
-    explanation: |-
-      Ctrl+K retire la ligne et la place dans le tampon de coupe.
+    text:
+      en:
+        prompt: >-
+          In Nano, with no selection or custom settings, cut the line at the cursor so you can reuse it
+          elsewhere. Enter the key combination.
+        explanation: "Ctrl+K removes the line and puts it in the cutbuffer."
+      fr:
+        prompt: |-
+          Dans Nano, sans sélection ni réglage personnalisé, coupe la ligne du
+          curseur pour la réutiliser ailleurs. Donne la combinaison.
+        explanation: "Ctrl+K retire la ligne et la place dans le tampon de coupe."
   - id: "nano-paste-cut-line"
     type: "concept"
     exercise_type: "free-answer"
     difficulty: "beginner"
     tools: []
-    prompt: |-
-      Dans Nano, le tampon de coupe contient la ligne que tu viens de
-      déplacer. Donne la combinaison pour l’insérer à la position
-      actuelle.
     answer:
+      scope: "shared"
       primary: "Ctrl+U"
       accepted: ["^U"]
-    explanation: |-
-      Ctrl+U insère le contenu du tampon de coupe au curseur.
+    text:
+      en:
+        prompt: >-
+          In Nano, the cutbuffer contains the line you just moved. Enter the key combination to insert it
+          at the current position.
+        explanation: "Ctrl+U inserts the cutbuffer contents at the cursor."
+      fr:
+        prompt: |-
+          Dans Nano, le tampon de coupe contient la ligne que tu viens de
+          déplacer. Donne la combinaison pour l’insérer à la position
+          actuelle.
+        explanation: "Ctrl+U insère le contenu du tampon de coupe au curseur."
   - id: "nano-open-config-at-line"
     type: "workflow"
     exercise_type: "simple-shell-sim"
     difficulty: "intermediate"
     tools: []
-    prompt: |-
-      Une erreur pointe la ligne 42 de service.ini. Ouvre ce fichier avec
-      Nano en plaçant le curseur directement sur cette ligne.
     answer:
+      scope: "shared"
       primary: "nano +42 service.ini"
-    explanation: |-
-      La position +42 donnée avant le chemin fixe la ligne
-      initiale du curseur.
+    text:
+      en:
+        prompt: >-
+          An error points to line 42 of service.ini. Open the file in Nano and place the cursor directly
+          on that line.
+        explanation: "Putting +42 before the path sets the cursor's starting line."
+      fr:
+        prompt: |-
+          Une erreur pointe la ligne 42 de service.ini. Ouvre ce fichier avec
+          Nano en plaçant le curseur directement sur cette ligne.
+        explanation: |-
+          La position +42 donnée avant le chemin fixe la ligne
+          initiale du curseur.
   - id: "nano-jump-end-buffer"
     type: "concept"
     exercise_type: "multiple-choice"
     difficulty: "intermediate"
     tools: []
-    prompt: |-
-      Dans GNU nano 9.3 aux raccourcis par défaut, quelle combinaison Alt
-      rejoint la fin du tampon sans défiler page par page ?
-    choices:
-      - "Alt+\\"
-      - "Alt+F"
-      - "Alt+/"
+    choices: ["choice-1", "choice-2", "choice-3"]
     answer:
-      primary: "Alt+/"
-    explanation: |-
-      Alt+/ rejoint la fin du tampon. Alt+\ rejoint son début.
+      choice_id: "choice-3"
+    text:
+      en:
+        prompt: >-
+          In GNU nano 9.3 with the default key bindings, which Alt combination jumps to the end of the
+          buffer without scrolling page by page?
+        explanation: "Alt+/ jumps to the end of the buffer. Alt+\\ jumps to its start."
+        choices:
+          choice-1: "Alt+\\"
+          choice-2: "Alt+F"
+          choice-3: "Alt+/"
+      fr:
+        prompt: |-
+          Dans GNU nano 9.3 aux raccourcis par défaut, quelle combinaison Alt
+          rejoint la fin du tampon sans défiler page par page ?
+        explanation: "Alt+/ rejoint la fin du tampon. Alt+\\ rejoint son début."
+        choices:
+          choice-1: "Alt+\\"
+          choice-2: "Alt+F"
+          choice-3: "Alt+/"
   - id: "nano-next-forward-match"
     type: "concept"
     exercise_type: "multiple-choice"
     difficulty: "intermediate"
     tools: []
-    prompt: |-
-      Dans GNU nano 9.3, une recherche vers l’avant est déjà terminée et
-      le curseur est sur une occurrence. Quelle combinaison Alt trouve la
-      suivante ?
-    choices:
-      - "Alt+B"
-      - "Alt+R"
-      - "Alt+F"
+    choices: ["choice-1", "choice-2", "choice-3"]
     answer:
-      primary: "Alt+F"
-    explanation: |-
-      Alt+F reprend la dernière recherche vers l’avant. Alt+B la
-      reprend en sens opposé.
+      choice_id: "choice-3"
+    text:
+      en:
+        prompt: >-
+          In GNU nano 9.3, a forward search has already finished and the cursor is on a match. Which Alt
+          combination finds the next one?
+        explanation: "Alt+F repeats the last search forward. Alt+B repeats it in the opposite direction."
+        choices:
+          choice-1: "Alt+B"
+          choice-2: "Alt+R"
+          choice-3: "Alt+F"
+      fr:
+        prompt: |-
+          Dans GNU nano 9.3, une recherche vers l’avant est déjà terminée et
+          le curseur est sur une occurrence. Quelle combinaison Alt trouve la
+          suivante ?
+        explanation: |-
+          Alt+F reprend la dernière recherche vers l’avant. Alt+B la
+          reprend en sens opposé.
+        choices:
+          choice-1: "Alt+B"
+          choice-2: "Alt+R"
+          choice-3: "Alt+F"
   - id: "nano-save-copy-other-name"
     type: "concept"
     exercise_type: "multiple-choice"
     difficulty: "intermediate"
     tools: []
-    prompt: |-
-      Dans Nano, tu as modifié brouillon.md. Tu veux garder l’original
-      intact et enregistrer le tampon dans revue.md. Que fais-tu à
-      l’invite d’écriture ?
-    choices:
-      - "Confirmer brouillon.md puis renommer le tampon."
-      - "Remplacer le nom proposé par revue.md, puis confirmer."
-      - "Quitter en répondant non à l’enregistrement."
+    choices: ["choice-1", "choice-2", "choice-3"]
     answer:
-      primary: "Remplacer le nom proposé par revue.md, puis confirmer."
-    explanation: |-
-      L’invite d’écriture permet de modifier le chemin cible
-      avant la validation. Le tampon est écrit au nouveau chemin.
+      choice_id: "choice-2"
+    text:
+      en:
+        prompt: >-
+          In Nano, you edited brouillon.md. You want to keep the original intact and save the buffer to
+          revue.md. What do you do at the write-out prompt?
+        explanation: >-
+          The write-out prompt allows you to change the destination path before confirming. Nano writes
+          the buffer to the new path.
+        choices:
+          choice-1: "Confirm brouillon.md, then rename the buffer."
+          choice-2: "Replace the suggested filename with revue.md, then confirm."
+          choice-3: "Quit and decline to save."
+      fr:
+        prompt: |-
+          Dans Nano, tu as modifié brouillon.md. Tu veux garder l’original
+          intact et enregistrer le tampon dans revue.md. Que fais-tu à
+          l’invite d’écriture ?
+        explanation: |-
+          L’invite d’écriture permet de modifier le chemin cible
+          avant la validation. Le tampon est écrit au nouveau chemin.
+        choices:
+          choice-1: "Confirmer brouillon.md puis renommer le tampon."
+          choice-2: "Remplacer le nom proposé par revue.md, puis confirmer."
+          choice-3: "Quitter en répondant non à l’enregistrement."
   - id: "nano-move-line-by-cut-paste"
     type: "concept"
     exercise_type: "multiple-choice"
     difficulty: "intermediate"
     tools: []
-    prompt: |-
-      Dans Nano aux réglages par défaut, déplace une ligne entière juste
-      au-dessus d’une autre sans en laisser une copie à l’ancien
-      emplacement. Quelle suite d’actions convient ?
-    choices:
-      - "Couper la ligne puis coller au début de la ligne cible."
-      - "Copier la ligne puis coller au début de la ligne cible."
-      - "Coller la ligne avant de la retirer à son emplacement initial."
+    choices: ["choice-1", "choice-2", "choice-3"]
     answer:
-      primary: "Couper la ligne puis coller au début de la ligne cible."
-    explanation: |-
-      La coupe retire la ligne et l’insère dans le tampon de
-      coupe. Le collage au début de la cible la place avant
-      celle-ci.
+      choice_id: "choice-1"
+    text:
+      en:
+        prompt: >-
+          In Nano with the default settings, move a whole line immediately above another line without
+          leaving a copy in its original location. Which sequence works?
+        explanation: >-
+          Cutting removes the line and puts it in the cutbuffer. Pasting at the start of the target line
+          places it before that line.
+        choices:
+          choice-1: "Cut the line, then paste at the start of the target line."
+          choice-2: "Copy the line, then paste at the start of the target line."
+          choice-3: "Paste the line before removing it from its original location."
+      fr:
+        prompt: |-
+          Dans Nano aux réglages par défaut, déplace une ligne entière juste
+          au-dessus d’une autre sans en laisser une copie à l’ancien
+          emplacement. Quelle suite d’actions convient ?
+        explanation: |-
+          La coupe retire la ligne et l’insère dans le tampon de
+          coupe. Le collage au début de la cible la place avant
+          celle-ci.
+        choices:
+          choice-1: "Couper la ligne puis coller au début de la ligne cible."
+          choice-2: "Copier la ligne puis coller au début de la ligne cible."
+          choice-3: "Coller la ligne avant de la retirer à son emplacement initial."
   - id: "nano-softwrap-preserves-data"
     type: "concept"
     exercise_type: "multiple-choice"
     difficulty: "advanced"
     tools: []
-    prompt: |-
-      Dans GNU nano 9.3, une longue ligne de configuration doit rester sur
-      une seule ligne sur disque. Tu veux la voir sur plusieurs rangées.
-      Quelle fonction choisir ?
-    choices:
-      - "L’insertion de sauts de ligne lors de la frappe."
-      - "Le retour visuel à la ligne."
-      - "La justification du paragraphe."
+    choices: ["choice-1", "choice-2", "choice-3"]
     answer:
-      primary: "Le retour visuel à la ligne."
-    explanation: |-
-      Le retour visuel replie la présentation sans insérer de
-      nouvelles lignes dans le fichier.
+      choice_id: "choice-2"
+    text:
+      en:
+        prompt: >-
+          In GNU nano 9.3, a long configuration line must remain a single line on disk. You want to see it
+          across several screen rows. Which feature should you use?
+        explanation: "Soft wrapping folds the display across screen rows without inserting line breaks into the file."
+        choices:
+          choice-1: "Inserting line breaks while typing."
+          choice-2: "Soft line wrapping."
+          choice-3: "Paragraph justification."
+      fr:
+        prompt: |-
+          Dans GNU nano 9.3, une longue ligne de configuration doit rester sur
+          une seule ligne sur disque. Tu veux la voir sur plusieurs rangées.
+          Quelle fonction choisir ?
+        explanation: |-
+          Le retour visuel replie la présentation sans insérer de
+          nouvelles lignes dans le fichier.
+        choices:
+          choice-1: "L’insertion de sauts de ligne lors de la frappe."
+          choice-2: "Le retour visuel à la ligne."
+          choice-3: "La justification du paragraphe."
   - id: "nano-save-elsewhere-permission"
     type: "concept"
     exercise_type: "multiple-choice"
     difficulty: "advanced"
     tools: []
-    prompt: |-
-      Dans Nano, l’écriture de service.ini échoue faute de permission. Le
-      tampon contient encore tes changements. Quel geste les conserve sans
-      modifier les droits du dossier ?
-    choices:
-      - "Enregistrer le tampon sous un chemin accessible."
-      - "Quitter et refuser l’enregistrement."
-      - "Fermer puis rouvrir le fichier d’origine."
+    choices: ["choice-1", "choice-2", "choice-3"]
     answer:
-      primary: "Enregistrer le tampon sous un chemin accessible."
-    explanation: |-
-      Une erreur d’écriture laisse le texte en mémoire. Utilise
-      l’invite d’écriture pour choisir un autre chemin.
+      choice_id: "choice-1"
+    text:
+      en:
+        prompt: >-
+          In Nano, writing service.ini fails because you lack permission. The buffer still contains your
+          changes. What can you do to keep them without changing directory permissions?
+        explanation: "A write error leaves the text in memory. Use the write-out prompt to choose another path."
+        choices:
+          choice-1: "Save the buffer to a writable path."
+          choice-2: "Quit and decline to save."
+          choice-3: "Close and reopen the original file."
+      fr:
+        prompt: |-
+          Dans Nano, l’écriture de service.ini échoue faute de permission. Le
+          tampon contient encore tes changements. Quel geste les conserve sans
+          modifier les droits du dossier ?
+        explanation: |-
+          Une erreur d’écriture laisse le texte en mémoire. Utilise
+          l’invite d’écriture pour choisir un autre chemin.
+        choices:
+          choice-1: "Enregistrer le tampon sous un chemin accessible."
+          choice-2: "Quitter et refuser l’enregistrement."
+          choice-3: "Fermer puis rouvrir le fichier d’origine."
   - id: "micro-open-file"
     type: "workflow"
     exercise_type: "simple-shell-sim"
     difficulty: "beginner"
     tools: ["micro"]
-    prompt: |-
-      Ouvre TODO.md dans l’éditeur du chapitre en lançant directement
-      son exécutable.
     answer:
+      scope: "shared"
       primary: "micro TODO.md"
-    explanation: |-
-      micro ouvre le fichier dans son interface terminal ; il ne
-      l’enregistre pas automatiquement à cette étape. mc est un
-      alias éventuel, pas un prérequis.
+    text:
+      en:
+        prompt: "Open TODO.md in the editor for this chapter by running its executable directly."
+        explanation: >-
+          micro opens the file in its terminal interface. It does not save it automatically at this point.
+          mc is an optional alias.
+      fr:
+        prompt: |-
+          Ouvre TODO.md dans l’éditeur du chapitre en lançant directement
+          son exécutable.
+        explanation: |-
+          micro ouvre le fichier dans son interface terminal ; il ne
+          l’enregistre pas automatiquement à cette étape. mc est un
+          alias éventuel, pas un prérequis.
   - id: "micro-save"
     type: "shortcut"
     exercise_type: "free-answer"
     difficulty: "beginner"
     tools: ["micro"]
-    prompt: |-
-      Dans Micro avec les bindings standard, tu as modifié un fichier nommé
-      et veux l’enregistrer. Écris le raccourci clavier attendu.
     answer:
+      scope: "shared"
       primary: "Ctrl+S"
       accepted: ["control-s", "ctrl s", "^S"]
-    explanation: |-
-      Ctrl+S enregistre le fichier courant. Le terminal ou une
-      configuration personnalisée peut intercepter la touche ; ici
-      on rappelle le binding, sans enregistrer de fichier réel.
+    text:
+      en:
+        prompt: >-
+          In Micro with the standard key bindings, you have modified a named file and want to save it.
+          Type the shortcut.
+        explanation: >-
+          Ctrl+S saves the current file. The terminal or custom settings can intercept the key. This
+          exercise asks you to recall the key binding without saving a real file.
+      fr:
+        prompt: |-
+          Dans Micro avec les bindings standard, tu as modifié un fichier nommé
+          et veux l’enregistrer. Écris le raccourci clavier attendu.
+        explanation: |-
+          Ctrl+S enregistre le fichier courant. Le terminal ou une
+          configuration personnalisée peut intercepter la touche ; ici
+          on rappelle le binding, sans enregistrer de fichier réel.
   - id: "micro-search"
     type: "shortcut"
     exercise_type: "multiple-choice"
     difficulty: "beginner"
     tools: ["micro"]
-    prompt: |-
-      Dans Micro avec les bindings standard, tu veux ouvrir la recherche
-      d’un mot dans le fichier courant. Quel raccourci choisis-tu ?
-    choices: ["Ctrl+F", "Ctrl+L", "Ctrl+U", "Ctrl+Y"]
+    choices: ["choice-1", "choice-2", "choice-3", "choice-4"]
     answer:
-      primary: "Ctrl+F"
+      choice_id: "choice-1"
       accepted: ["control-f", "ctrl f", "^F"]
-    explanation: |-
-      Ctrl+F ouvre l’invite de recherche. Après validation, Ctrl+N
-      et Ctrl+P passent aux occurrences depuis le tampon
-      principal.
+    text:
+      en:
+        prompt: >-
+          In Micro with the standard key bindings, you want to open the prompt to search for a word in the
+          current file. Which shortcut do you use?
+        explanation: >-
+          Ctrl+F opens the search prompt. After you confirm, Ctrl+N and Ctrl+P move between matches from
+          the main buffer.
+        choices:
+          choice-1: "Ctrl+F"
+          choice-2: "Ctrl+L"
+          choice-3: "Ctrl+U"
+          choice-4: "Ctrl+Y"
+      fr:
+        prompt: |-
+          Dans Micro avec les bindings standard, tu veux ouvrir la recherche
+          d’un mot dans le fichier courant. Quel raccourci choisis-tu ?
+        explanation: |-
+          Ctrl+F ouvre l’invite de recherche. Après validation, Ctrl+N
+          et Ctrl+P passent aux occurrences depuis le tampon
+          principal.
+        choices:
+          choice-1: "Ctrl+F"
+          choice-2: "Ctrl+L"
+          choice-3: "Ctrl+U"
+          choice-4: "Ctrl+Y"
   - id: "micro-quit"
     type: "shortcut"
     exercise_type: "free-answer"
     difficulty: "beginner"
     tools: ["micro"]
-    prompt: |-
-      Dans Micro avec les bindings standard, un seul fichier est ouvert et
-      toutes les modifications sont enregistrées. Écris le raccourci pour le
-      fermer et quitter.
     answer:
+      scope: "shared"
       primary: "Ctrl+Q"
       accepted: ["control-q", "ctrl q", "^Q"]
-    explanation: |-
-      Ctrl+Q ferme le fichier courant et quitte Micro si c’est le
-      dernier fichier ouvert. Des modifications non enregistrées
-      peuvent provoquer une confirmation.
+    text:
+      en:
+        prompt: >-
+          In Micro with the standard key bindings, only one file is open and all changes are saved. Type
+          the shortcut to close it and quit.
+        explanation: >-
+          Ctrl+Q closes the current file and quits Micro if it is the last one open. Unsaved changes may
+          trigger a confirmation prompt.
+      fr:
+        prompt: |-
+          Dans Micro avec les bindings standard, un seul fichier est ouvert et
+          toutes les modifications sont enregistrées. Écris le raccourci pour le
+          fermer et quitter.
+        explanation: |-
+          Ctrl+Q ferme le fichier courant et quitte Micro si c’est le
+          dernier fichier ouvert. Des modifications non enregistrées
+          peuvent provoquer une confirmation.
   - id: "micro-undo"
     type: "shortcut"
     exercise_type: "free-answer"
     difficulty: "beginner"
     tools: ["micro"]
-    prompt: |-
-      Dans Micro avec les raccourcis standard, annule la dernière
-      modification. Écris le raccourci.
     answer:
+      scope: "shared"
       primary: "Ctrl+Z"
       accepted: ["control-z", "ctrl z", "^Z"]
-    explanation: |-
-      Ctrl+Z annule la dernière modification du tampon.
-      Cette réponse est textuelle, sans capture clavier.
+    text:
+      en:
+        prompt: "In Micro with the standard key bindings, undo the last change. Type the shortcut."
+        explanation: "Ctrl+Z undoes the last change to the buffer. Type the shortcut as text for this exercise."
+      fr:
+        prompt: |-
+          Dans Micro avec les raccourcis standard, annule la dernière
+          modification. Écris le raccourci.
+        explanation: |-
+          Ctrl+Z annule la dernière modification du tampon.
+          Cette réponse est textuelle, sans capture clavier.
   - id: "micro-line-numbers"
     type: "shortcut"
     exercise_type: "free-answer"
     difficulty: "intermediate"
     tools: ["micro"]
-    prompt: |-
-      Dans Micro avec les raccourcis standard, active ou masque
-      les numéros de ligne. Écris le raccourci.
     answer:
+      scope: "shared"
       primary: "Ctrl+R"
       accepted: ["control-r", "ctrl r", "^R"]
-    explanation: |-
-      Ctrl+R bascule l’affichage des numéros de ligne.
-      Une configuration personnelle peut modifier ce raccourci.
+    text:
+      en:
+        prompt: "In Micro with the standard key bindings, show or hide line numbers. Type the shortcut."
+        explanation: "Ctrl+R toggles line numbers. Custom settings can change this shortcut."
+      fr:
+        prompt: |-
+          Dans Micro avec les raccourcis standard, active ou masque
+          les numéros de ligne. Écris le raccourci.
+        explanation: |-
+          Ctrl+R bascule l’affichage des numéros de ligne.
+          Une configuration personnelle peut modifier ce raccourci.
   - id: "micro-cut-selected-text"
     type: "concept"
     exercise_type: "free-answer"
     difficulty: "beginner"
     tools: ["micro"]
-    prompt: |-
-      Dans Micro avec les raccourcis par défaut, un mot est sélectionné.
-      Coupe ce mot pour le réinsérer ailleurs. Écris la combinaison.
     answer:
+      scope: "shared"
       primary: "Ctrl+X"
       accepted: ["^X"]
-    explanation: |-
-      Ctrl+X coupe la sélection. Ctrl+C la copie sans la retirer.
+    text:
+      en:
+        prompt: >-
+          In Micro with the default key bindings, a word is selected. Cut it so you can insert it
+          elsewhere. Type the combination.
+        explanation: "Ctrl+X cuts the selection. Ctrl+C copies it and leaves it in place."
+      fr:
+        prompt: |-
+          Dans Micro avec les raccourcis par défaut, un mot est sélectionné.
+          Coupe ce mot pour le réinsérer ailleurs. Écris la combinaison.
+        explanation: "Ctrl+X coupe la sélection. Ctrl+C la copie sans la retirer."
   - id: "micro-paste-clipboard"
     type: "concept"
     exercise_type: "free-answer"
     difficulty: "beginner"
     tools: ["micro"]
-    prompt: |-
-      Dans Micro avec les raccourcis par défaut, quelle combinaison colle
-      au curseur le texte copié auparavant ?
     answer:
+      scope: "shared"
       primary: "Ctrl+V"
       accepted: ["^V"]
-    explanation: |-
-      Ctrl+V colle le contenu du presse-papiers utilisé par
-      Micro.
+    text:
+      en:
+        prompt: "In Micro with the default key bindings, which combination pastes previously copied text at the cursor?"
+        explanation: "Ctrl+V pastes the contents of the clipboard used by Micro."
+      fr:
+        prompt: |-
+          Dans Micro avec les raccourcis par défaut, quelle combinaison colle
+          au curseur le texte copié auparavant ?
+        explanation: |-
+          Ctrl+V colle le contenu du presse-papiers utilisé par
+          Micro.
   - id: "micro-redo-undo"
     type: "concept"
     exercise_type: "free-answer"
     difficulty: "beginner"
     tools: ["micro"]
-    prompt: |-
-      Tu as annulé une modification dans Micro et veux la rétablir. Donne
-      la combinaison par défaut.
     answer:
+      scope: "shared"
       primary: "Ctrl+Y"
       accepted: ["^Y"]
-    explanation: |-
-      Ctrl+Y rétablit l’action annulée. Ctrl+Z annule l’action
-      précédente.
+    text:
+      en:
+        prompt: "You undid a change in Micro and want to redo it. Enter the default key combination."
+        explanation: "Ctrl+Y redoes the undone action. Ctrl+Z undoes the previous action."
+      fr:
+        prompt: |-
+          Tu as annulé une modification dans Micro et veux la rétablir. Donne
+          la combinaison par défaut.
+        explanation: |-
+          Ctrl+Y rétablit l’action annulée. Ctrl+Z annule l’action
+          précédente.
   - id: "micro-open-editor-help"
     type: "concept"
     exercise_type: "free-answer"
     difficulty: "beginner"
     tools: ["micro"]
-    prompt: |-
-      Dans le tampon principal de Micro, affiche l’aide intégrée avec la
-      combinaison par défaut.
     answer:
+      scope: "shared"
       primary: "Ctrl+G"
       accepted: ["^G"]
-    explanation: |-
-      Ctrl+G ouvre le document d’aide de Micro.
+    text:
+      en:
+        prompt: "From the main buffer in Micro, open the built-in help with the default key combination."
+        explanation: "Ctrl+G opens Micro's help document."
+      fr:
+        prompt: |-
+          Dans le tampon principal de Micro, affiche l’aide intégrée avec la
+          combinaison par défaut.
+        explanation: "Ctrl+G ouvre le document d’aide de Micro."
   - id: "micro-goto-diagnostic-line"
     type: "concept"
     exercise_type: "free-answer"
     difficulty: "intermediate"
     tools: ["micro"]
-    prompt: |-
-      La barre de commandes Micro est ouverte. Entre la commande qui place
-      le curseur à la ligne 42 du fichier courant.
     answer:
+      scope: "shared"
       primary: "goto 42"
-    explanation: |-
-      goto vise une position absolue. jump se déplace par rapport
-      à la position courante.
+    text:
+      en:
+        prompt: "Micro's command bar is open. Enter the command that moves the cursor to line 42 of the current file."
+        explanation: "goto moves to an absolute position. jump moves relative to the current position."
+      fr:
+        prompt: |-
+          La barre de commandes Micro est ouverte. Entre la commande qui place
+          le curseur à la ligne 42 du fichier courant.
+        explanation: |-
+          goto vise une position absolue. jump se déplace par rapport
+          à la position courante.
   - id: "micro-find-next-from-buffer"
     type: "concept"
     exercise_type: "free-answer"
     difficulty: "intermediate"
     tools: ["micro"]
-    prompt: |-
-      La recherche est validée et le curseur est revenu dans le tampon
-      Micro. Donne la combinaison par défaut pour l’occurrence suivante.
     answer:
+      scope: "shared"
       primary: "Ctrl+N"
       accepted: ["^N"]
-    explanation: |-
-      Depuis le tampon, Ctrl+N retrouve la prochaine occurrence
-      du motif actif.
+    text:
+      en:
+        prompt: >-
+          You confirmed a search and the cursor is back in the Micro buffer. Enter the default key
+          combination to find the next match.
+        explanation: "From the buffer, Ctrl+N finds the next match for the active pattern."
+      fr:
+        prompt: |-
+          La recherche est validée et le curseur est revenu dans le tampon
+          Micro. Donne la combinaison par défaut pour l’occurrence suivante.
+        explanation: |-
+          Depuis le tampon, Ctrl+N retrouve la prochaine occurrence
+          du motif actif.
   - id: "micro-replace-with-confirmation"
     type: "concept"
     exercise_type: "free-answer"
     difficulty: "intermediate"
     tools: ["micro"]
-    prompt: |-
-      Dans la barre de commandes Micro, cherche old_host et propose
-      new_host en demandant confirmation à chaque occurrence.
     answer:
+      scope: "shared"
       primary: "replace old_host new_host"
-    explanation: |-
-      Sans -a, le remplacement laisse le choix à chaque
-      occurrence. -a applique toutes les substitutions.
+    text:
+      en:
+        prompt: >-
+          In Micro's command bar, search for old_host and offer to replace it with new_host, prompting for
+          confirmation at each match.
+        explanation: "Without -a, you can choose whether to replace each match. -a applies all replacements."
+      fr:
+        prompt: |-
+          Dans la barre de commandes Micro, cherche old_host et propose
+          new_host en demandant confirmation à chaque occurrence.
+        explanation: |-
+          Sans -a, le remplacement laisse le choix à chaque
+          occurrence. -a applique toutes les substitutions.
   - id: "micro-save-copy-spaced-name"
     type: "concept"
     exercise_type: "free-answer"
     difficulty: "intermediate"
     tools: ["micro"]
-    prompt: |-
-      Dans la barre de commandes Micro, enregistre le tampon sous revue
-      finale.md. Le nom contient un espace.
     answer:
+      scope: "shared"
       primary: "save \"revue finale.md\""
       accepted: ["save 'revue finale.md'"]
-    explanation: |-
-      La barre de commandes traite le nom cité comme un seul
-      argument. save avec un chemin écrit le tampon sous ce nom.
+    text:
+      en:
+        prompt: "From Micro's command bar, save the buffer as revue finale.md. The filename contains a space."
+        explanation: >-
+          The command bar treats the quoted filename as one argument. save with a path writes the buffer
+          under that name.
+      fr:
+        prompt: |-
+          Dans la barre de commandes Micro, enregistre le tampon sous revue
+          finale.md. Le nom contient un espace.
+        explanation: |-
+          La barre de commandes traite le nom cité comme un seul
+          argument. save avec un chemin écrit le tampon sous ce nom.
   - id: "micro-vsplit-compare-files"
     type: "concept"
     exercise_type: "free-answer"
     difficulty: "intermediate"
     tools: ["micro"]
-    prompt: |-
-      Dans la barre de commandes Micro, ouvre modele.ini dans une seconde
-      vue, à côté du fichier courant, pour les comparer.
     answer:
+      scope: "shared"
       primary: "vsplit modele.ini"
-    explanation: |-
-      vsplit place une vue à côté de l’autre. hsplit les empile.
+    text:
+      en:
+        prompt: "In Micro's command bar, open modele.ini in a second view beside the current file so you can compare them."
+        explanation: "vsplit places the views side by side. hsplit stacks them."
+      fr:
+        prompt: |-
+          Dans la barre de commandes Micro, ouvre modele.ini dans une seconde
+          vue, à côté du fichier courant, pour les comparer.
+        explanation: "vsplit place une vue à côté de l’autre. hsplit les empile."
   - id: "micro-replace-literal-dots"
     type: "concept"
     exercise_type: "free-answer"
     difficulty: "advanced"
     tools: ["micro"]
-    prompt: |-
-      Dans la barre de commandes Micro, remplace toutes les occurrences
-      littérales de v1.2 par v1.3. Laisse v1x2 intact.
     answer:
+      scope: "shared"
       primary: "replace v1.2 v1.3 -l -a"
       accepted: ["replace v1.2 v1.3 -a -l"]
-    explanation: |-
-      -l désactive les regex pour le motif. -a effectue le
-      remplacement sur toutes les occurrences.
+    text:
+      en:
+        prompt: "In Micro's command bar, replace every literal occurrence of v1.2 with v1.3. Leave v1x2 intact."
+        explanation: "-l disables regular expressions in the pattern. -a replaces every match."
+      fr:
+        prompt: |-
+          Dans la barre de commandes Micro, remplace toutes les occurrences
+          littérales de v1.2 par v1.3. Laisse v1x2 intact.
+        explanation: |-
+          -l désactive les regex pour le motif. -a effectue le
+          remplacement sur toutes les occurrences.
   - id: "micro-local-json-filetype"
     type: "concept"
     exercise_type: "free-answer"
     difficulty: "advanced"
     tools: ["micro"]
-    prompt: |-
-      Le tampon Micro courant contient du JSON sans extension. Dans la
-      barre de commandes, impose la syntaxe JSON au seul tampon, sans
-      renommer le fichier.
     answer:
+      scope: "shared"
       primary: "setlocal filetype json"
-    explanation: |-
-      setlocal règle une option pour le tampon courant. filetype
-      pilote la coloration appliquée au fichier.
+    text:
+      en:
+        prompt: >-
+          The current Micro buffer contains JSON and its filename has no extension. In the command bar,
+          force JSON syntax for only this buffer without renaming the file.
+        explanation: >-
+          setlocal sets an option for the current buffer. filetype controls the syntax highlighting
+          applied to the file.
+      fr:
+        prompt: |-
+          Le tampon Micro courant contient du JSON sans extension. Dans la
+          barre de commandes, impose la syntaxe JSON au seul tampon, sans
+          renommer le fichier.
+        explanation: |-
+          setlocal règle une option pour le tampon courant. filetype
+          pilote la coloration appliquée au fichier.
   - id: "micro-remapped-shortcut-diagnostic"
     type: "concept"
     exercise_type: "multiple-choice"
     difficulty: "advanced"
     tools: ["micro"]
-    prompt: |-
-      Une configuration Micro remplace explicitement Ctrl+S par Quit.
-      L’appui est bien reçu et ferme le tampon au lieu d’enregistrer.
-      Quelle source inspecter pour rétablir le geste ?
-    choices:
-      - "Le format des fins de ligne du fichier."
-      - "Le fichier bindings.json de Micro."
-      - "Le fichier .gitignore du dépôt."
+    choices: ["choice-1", "choice-2", "choice-3"]
     answer:
-      primary: "Le fichier bindings.json de Micro."
-    explanation: |-
-      bindings.json peut associer la touche à une autre action
-      que celle prévue par défaut.
+      choice_id: "choice-2"
+    text:
+      en:
+        prompt: >-
+          A Micro configuration explicitly maps Ctrl+S to Quit. Micro receives the shortcut and closes the
+          buffer instead of saving. What should you inspect to restore the usual behavior?
+        explanation: "bindings.json can map a key to a different action from its default."
+        choices:
+          choice-1: "The file's line ending format."
+          choice-2: "Micro's bindings.json file."
+          choice-3: "The repository's .gitignore file."
+      fr:
+        prompt: |-
+          Une configuration Micro remplace explicitement Ctrl+S par Quit.
+          L’appui est bien reçu et ferme le tampon au lieu d’enregistrer.
+          Quelle source inspecter pour rétablir le geste ?
+        explanation: |-
+          bindings.json peut associer la touche à une autre action
+          que celle prévue par défaut.
+        choices:
+          choice-1: "Le format des fins de ligne du fichier."
+          choice-2: "Le fichier bindings.json de Micro."
+          choice-3: "Le fichier .gitignore du dépôt."

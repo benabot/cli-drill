@@ -95,7 +95,7 @@ func TestChaptersFitsMeasuredTerminalWidth(t *testing.T) {
 					t.Fatalf("unreadable row at %d columns: %q", width, line)
 				}
 			}
-			for _, label := range []string{"14-recherche-texte-unix", "Recherche et traitement de texte Unix", "48"} {
+			for _, label := range []string{"14-recherche-texte-unix", "Unix Search and Text Processing", "48"} {
 				if !strings.Contains(listing, label) {
 					t.Errorf("missing %q at %d columns", label, width)
 				}

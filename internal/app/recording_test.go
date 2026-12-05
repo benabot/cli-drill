@@ -117,8 +117,8 @@ func TestCLITextInputIgnoresEscapeSequences(t *testing.T) {
 			writeAppTestFileContent(t, path, recordingHistory)
 			input := "pwd\n" + tc.line + "\npwd\n\x1b\npwd\n"
 			out, err := runRecordingCLI(path, strings.NewReader(input), "train")
-			if err != nil || !strings.Contains(out, "Session interrompue.\n") ||
-				!strings.Contains(out, "Bilan du lot\nBonnes réponses : 2/2") {
+			if err != nil || !strings.Contains(out, "Session interrupted.\n") ||
+				!strings.Contains(out, "Batch summary\nCorrect answers: 2/2") {
 				t.Fatalf("unexpected text session: %v\n%s", err, out)
 			}
 			state := assertRecordingScore(t, path, "text", 2, 2, "text/free-answer", "text/scenario")
@@ -139,8 +139,8 @@ func TestCLITextBatchMenuIgnoresEscapeSequences(t *testing.T) {
 			writeAppTestFileContent(t, path, recordingHistory)
 			input := "wrong\npwd\npwd\npwd\n\x1b[D\nq\x1b[C\n" + tc.action + "pwd\n"
 			out, err := runRecordingCLI(path, strings.NewReader(input), "train")
-			if err != nil || !strings.Contains(out, "Bilan du lot\nBonnes réponses : 3/4") ||
-				!strings.Contains(out, "Bilan de la reprise\nBonnes réponses : 1/1") {
+			if err != nil || !strings.Contains(out, "Batch summary\nCorrect answers: 3/4") ||
+				!strings.Contains(out, "Review summary\nCorrect answers: 1/1") {
 				t.Fatalf("unexpected batch menu: %v\n%s", err, out)
 			}
 			assertRecordingScore(t, path, "text", 5, 4, "text/scenario", "text/multiple-choice",

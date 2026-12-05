@@ -1,444 +1,714 @@
 id: "10-workflows-dotfiles"
-title: "Git essentiel"
-description: "Git, outil CLI de gestion de versions, dans un dépôt simulé. L’identifiant historique du chapitre est conservé pour protéger les acquis ; aucun workflow personnel de dotfiles ne reste actif."
 family: "unix-shell"
 learning_order: "guided"
+text:
+  en:
+    title: "Git Essentials"
+    description: >-
+      Practice Git, a command-line version control tool, in a simulated repository. The chapter keeps
+      its historical ID to preserve progress. It no longer includes personal dotfile workflows.
+  fr:
+    title: "Git essentiel"
+    description: >-
+      Git, outil CLI de gestion de versions, dans un dépôt simulé. L’identifiant historique du
+      chapitre est conservé pour protéger les acquis ; aucun workflow personnel de dotfiles ne reste
+      actif.
 items:
   - id: "dotfiles-status-shell"
     type: "workflow"
     exercise_type: "simple-shell-sim"
     difficulty: "beginner"
     tools: ["git"]
-    prompt: |-
-      À la racine d’un dépôt Git, affiche l’état de l’index et du
-      répertoire de travail dans le format court à deux colonnes.
     answer:
+      scope: "shared"
       primary: "git status --short"
       accepted: ["git status -s"]
-    explanation: |-
-      git status --short résume l’état de l’index, de l’arbre de
-      travail et des fichiers non suivis. Les deux colonnes
-      décrivent l’index et l’arbre de travail ; cela ne crée aucun
-      commit.
+    text:
+      en:
+        prompt: >-
+          At the root of a Git repository, show the status of the index and working tree in the short
+          two-column format.
+        explanation: >-
+          git status --short summarizes the index, working tree, and untracked files. The two columns
+          describe the index and working tree. This command creates no commit.
+      fr:
+        prompt: |-
+          À la racine d’un dépôt Git, affiche l’état de l’index et du
+          répertoire de travail dans le format court à deux colonnes.
+        explanation: |-
+          git status --short résume l’état de l’index, de l’arbre de
+          travail et des fichiers non suivis. Les deux colonnes
+          décrivent l’index et l’arbre de travail ; cela ne crée aucun
+          commit.
   - id: "git-diff-stat"
     type: "workflow"
     exercise_type: "simple-shell-sim"
     difficulty: "beginner"
     tools: ["git"]
-    prompt: |-
-      Dans un dépôt Git, résume les modifications non indexées avec
-      un graphique compact des ajouts et suppressions par fichier.
     answer:
+      scope: "shared"
       primary: "git diff --stat"
-    explanation: |-
-      --stat affiche les fichiers et les volumes de lignes
-      modifiées. Sans --cached, git diff compare l’arbre de
-      travail à l’index ; il ne décrit pas les fichiers non
-      suivis.
+    text:
+      en:
+        prompt: >-
+          In a Git repository, summarize unstaged changes with a compact graph of additions and deletions
+          for each file.
+        explanation: >-
+          --stat lists the files and the number of lines changed. Without --cached, git diff compares the
+          working tree with the index and omits untracked files.
+      fr:
+        prompt: |-
+          Dans un dépôt Git, résume les modifications non indexées avec
+          un graphique compact des ajouts et suppressions par fichier.
+        explanation: |-
+          --stat affiche les fichiers et les volumes de lignes
+          modifiées. Sans --cached, git diff compare l’arbre de
+          travail à l’index ; il ne décrit pas les fichiers non
+          suivis.
   - id: "git-diff-name-only"
     type: "workflow"
     exercise_type: "simple-shell-sim"
     difficulty: "beginner"
     tools: ["git"]
-    prompt: |-
-      Dans un dépôt Git, affiche uniquement les noms des fichiers
-      suivis qui ont des modifications non indexées.
     answer:
+      scope: "shared"
       primary: "git diff --name-only"
-    explanation: |-
-      --name-only affiche les noms des fichiers différents entre
-      l’arbre de travail et l’index dans ce cas. Les modifications
-      déjà indexées demanderaient --cached.
+    text:
+      en:
+        prompt: "In a Git repository, list only the names of tracked files with unstaged changes."
+        explanation: >-
+          Here, --name-only lists the names of files that differ between the working tree and index. Use
+          --cached to see staged changes.
+      fr:
+        prompt: |-
+          Dans un dépôt Git, affiche uniquement les noms des fichiers
+          suivis qui ont des modifications non indexées.
+        explanation: |-
+          --name-only affiche les noms des fichiers différents entre
+          l’arbre de travail et l’index dans ce cas. Les modifications
+          déjà indexées demanderaient --cached.
   - id: "git-current-branch"
     type: "workflow"
     exercise_type: "simple-shell-sim"
     difficulty: "beginner"
     tools: ["git"]
-    prompt: |-
-      Dans un dépôt Git 2.22 ou plus récent, affiche uniquement le nom de
-      la branche active. HEAD est attaché.
     answer:
+      scope: "shared"
       primary: "git branch --show-current"
-    explanation: |-
-      L’option --show-current écrit le nom de la branche active.
-      Sans branche active, elle ne donne pas de nom.
+    text:
+      en:
+        prompt: "In a repository using Git 2.22 or later, print only the name of the current branch. HEAD is attached."
+        explanation: "--show-current prints the name of the current branch. If there is no current branch, it prints no name."
+      fr:
+        prompt: |-
+          Dans un dépôt Git 2.22 ou plus récent, affiche uniquement le nom de
+          la branche active. HEAD est attaché.
+        explanation: |-
+          L’option --show-current écrit le nom de la branche active.
+          Sans branche active, elle ne donne pas de nom.
   - id: "git-show-last-commit"
     type: "workflow"
     exercise_type: "simple-shell-sim"
     difficulty: "beginner"
     tools: ["git"]
-    prompt: |-
-      Affiche le dernier commit de la branche active, avec son message et
-      son patch.
     answer:
+      scope: "shared"
       primary: "git show HEAD"
       accepted: ["git show"]
-    explanation: |-
-      git show sur un commit affiche ses métadonnées et son diff.
+    text:
+      en:
+        prompt: "Show the latest commit on the current branch, including its message and patch."
+        explanation: "git show displays a commit's metadata and diff."
+      fr:
+        prompt: |-
+          Affiche le dernier commit de la branche active, avec son message et
+          son patch.
+        explanation: "git show sur un commit affiche ses métadonnées et son diff."
   - id: "git-log-oneline"
     type: "workflow"
     exercise_type: "simple-shell-sim"
     difficulty: "beginner"
     tools: ["git"]
-    prompt: |-
-      Parcours les commits accessibles depuis HEAD avec un identifiant
-      abrégé et le sujet sur chaque ligne.
     answer:
+      scope: "shared"
       primary: "git log --oneline"
-    explanation: |-
-      --oneline condense chaque entrée en identifiant abrégé et
-      sujet.
+    text:
+      en:
+        prompt: "Browse the commits reachable from HEAD, with an abbreviated ID and the subject on each line."
+        explanation: "--oneline condenses each entry to an abbreviated ID and subject."
+      fr:
+        prompt: |-
+          Parcours les commits accessibles depuis HEAD avec un identifiant
+          abrégé et le sujet sur chaque ligne.
+        explanation: |-
+          --oneline condense chaque entrée en identifiant abrégé et
+          sujet.
   - id: "git-worktree-diff-path"
     type: "workflow"
     exercise_type: "simple-shell-sim"
     difficulty: "beginner"
     tools: ["git"]
-    prompt: |-
-      Affiche les modifications non indexées de config.ini avec le détail
-      des lignes. D’autres fichiers ont aussi changé.
     answer:
+      scope: "shared"
       primary: "git diff -- config.ini"
-    explanation: |-
-      Sans révision, git diff compare l’arbre de travail à
-      l’index. Le chemin après -- borne le patch.
+    text:
+      en:
+        prompt: "Show the unstaged changes to config.ini, including the changed lines. Other files have changed too."
+        explanation: >-
+          With no revision given, git diff compares the working tree to the index. The path after --
+          limits the patch to that file.
+      fr:
+        prompt: |-
+          Affiche les modifications non indexées de config.ini avec le détail
+          des lignes. D’autres fichiers ont aussi changé.
+        explanation: |-
+          Sans révision, git diff compare l’arbre de travail à
+          l’index. Le chemin après -- borne le patch.
   - id: "git-add-single-path"
     type: "workflow"
     exercise_type: "simple-shell-sim"
     difficulty: "beginner"
     tools: ["git"]
-    prompt: |-
-      Prépare uniquement docs/guide.md pour le prochain commit. Laisse les
-      autres modifications dans l’arbre de travail.
     answer:
+      scope: "shared"
       primary: "git add -- docs/guide.md"
       accepted: ["git add docs/guide.md"]
-    explanation: |-
-      git add enregistre dans l’index le contenu actuel du seul
-      chemin indiqué.
+    text:
+      en:
+        prompt: "Stage only docs/guide.md for the next commit. Leave the other changes in the working tree."
+        explanation: "git add records the current contents of only the specified path in the index."
+      fr:
+        prompt: |-
+          Prépare uniquement docs/guide.md pour le prochain commit. Laisse les
+          autres modifications dans l’arbre de travail.
+        explanation: |-
+          git add enregistre dans l’index le contenu actuel du seul
+          chemin indiqué.
   - id: "git-create-branch-in-place"
     type: "workflow"
     exercise_type: "simple-shell-sim"
     difficulty: "beginner"
     tools: ["git"]
-    prompt: |-
-      Crée une branche relire-doc au commit courant et reste sur ta
-      branche actuelle.
     answer:
+      scope: "shared"
       primary: "git branch relire-doc"
-    explanation: |-
-      git branch avec un nom crée une référence au commit courant
-      et laisse HEAD en place.
+    text:
+      en:
+        prompt: "Create a branch named relire-doc at the current commit and stay on your current branch."
+        explanation: "git branch with a branch name creates a reference to the current commit and leaves HEAD where it is."
+      fr:
+        prompt: |-
+          Crée une branche relire-doc au commit courant et reste sur ta
+          branche actuelle.
+        explanation: |-
+          git branch avec un nom crée une référence au commit courant
+          et laisse HEAD en place.
   - id: "git-show-historical-file"
     type: "workflow"
     exercise_type: "simple-shell-sim"
     difficulty: "beginner"
     tools: ["git"]
-    prompt: |-
-      Lis le contenu entier de config.ini tel qu’il était au tag v1.2.
-      Garde ta version locale intacte.
     answer:
+      scope: "shared"
       primary: "git show v1.2:config.ini"
-    explanation: |-
-      La notation révision:chemin sélectionne le contenu
-      enregistré à cet emplacement dans la révision.
+    text:
+      en:
+        prompt: "Read the entire contents of config.ini as it was at tag v1.2. Keep your local version intact."
+        explanation: "The revision:path notation selects the contents recorded at that path in the specified revision."
+      fr:
+        prompt: |-
+          Lis le contenu entier de config.ini tel qu’il était au tag v1.2.
+          Garde ta version locale intacte.
+        explanation: |-
+          La notation révision:chemin sélectionne le contenu
+          enregistré à cet emplacement dans la révision.
   - id: "git-diff-index-only"
     type: "workflow"
     exercise_type: "simple-shell-sim"
     difficulty: "intermediate"
     tools: ["git"]
-    prompt: |-
-      Avant de valider, relis le patch exact préparé dans l’index par
-      rapport au dernier commit. Ignore les retouches locales non
-      indexées.
     answer:
+      scope: "shared"
       primary: "git diff --cached"
       accepted: ["git diff --staged"]
-    explanation: |-
-      --cached compare l’index à HEAD par défaut.
+    text:
+      en:
+        prompt: >-
+          Before committing, review the exact patch staged in the index relative to the latest commit.
+          Exclude unstaged local changes.
+        explanation: "--cached compares the index to HEAD by default."
+      fr:
+        prompt: |-
+          Avant de valider, relis le patch exact préparé dans l’index par
+          rapport au dernier commit. Ignore les retouches locales non
+          indexées.
+        explanation: "--cached compare l’index à HEAD par défaut."
   - id: "git-unstage-keep-edit"
     type: "workflow"
     exercise_type: "simple-shell-sim"
     difficulty: "intermediate"
     tools: ["git"]
-    prompt: |-
-      Avec Git 2.23 ou plus récent, retire config.ini de l’index. Garde
-      toutes les retouches dans le fichier de travail. HEAD contient ce
-      fichier.
     answer:
+      scope: "shared"
       primary: "git restore --staged -- config.ini"
       accepted: ["git reset HEAD -- config.ini"]
-    explanation: |-
-      --staged rétablit l’entrée de l’index depuis HEAD. Le
-      fichier de travail est préservé.
+    text:
+      en:
+        prompt: "Using Git 2.23 or later, unstage config.ini. Keep all edits in the working file. HEAD contains this file."
+        explanation: "--staged restores the index entry from HEAD and preserves the working file."
+      fr:
+        prompt: |-
+          Avec Git 2.23 ou plus récent, retire config.ini de l’index. Garde
+          toutes les retouches dans le fichier de travail. HEAD contient ce
+          fichier.
+        explanation: |-
+          --staged rétablit l’entrée de l’index depuis HEAD. Le
+          fichier de travail est préservé.
   - id: "git-add-patch-file"
     type: "workflow"
     exercise_type: "simple-shell-sim"
     difficulty: "intermediate"
     tools: ["git"]
-    prompt: |-
-      Dans settings.yml, tu veux préparer un correctif et laisser les
-      autres retouches de côté. Ouvre la sélection interactive des
-      fragments de ce fichier.
     answer:
+      scope: "shared"
       primary: "git add -p -- settings.yml"
       accepted: ["git add --patch -- settings.yml"]
-    explanation: |-
-      -p propose les fragments un par un pour sélectionner ce qui
-      entrera dans l’index.
+    text:
+      en:
+        prompt: >-
+          You want to stage one fix in settings.yml and leave the other edits aside. Start interactive
+          hunk selection for that file.
+        explanation: "-p presents one hunk at a time so you can choose what goes into the index."
+      fr:
+        prompt: |-
+          Dans settings.yml, tu veux préparer un correctif et laisser les
+          autres retouches de côté. Ouvre la sélection interactive des
+          fragments de ce fichier.
+        explanation: |-
+          -p propose les fragments un par un pour sélectionner ce qui
+          entrera dans l’index.
   - id: "git-ignore-source-rule"
     type: "workflow"
     exercise_type: "simple-shell-sim"
     difficulty: "intermediate"
     tools: ["git"]
-    prompt: |-
-      Le fichier non suivi build/cache.db est ignoré. Affiche la règle qui
-      le masque, son fichier et son numéro de ligne.
     answer:
+      scope: "shared"
       primary: "git check-ignore -v -- build/cache.db"
-    explanation: |-
-      Le mode détaillé de check-ignore indique la source, la
-      ligne et le motif correspondant au chemin.
+    text:
+      en:
+        prompt: >-
+          The untracked file build/cache.db is ignored. Show the rule that ignores it, the file containing
+          the rule, and its line number.
+        explanation: "Verbose check-ignore output shows the source, line number, and pattern that matches the path."
+      fr:
+        prompt: |-
+          Le fichier non suivi build/cache.db est ignoré. Affiche la règle qui
+          le masque, son fichier et son numéro de ligne.
+        explanation: |-
+          Le mode détaillé de check-ignore indique la source, la
+          ligne et le motif correspondant au chemin.
   - id: "git-follow-renamed-path"
     type: "workflow"
     exercise_type: "simple-shell-sim"
     difficulty: "intermediate"
     tools: ["git"]
-    prompt: |-
-      docs/guide.md a changé de nom. Consulte l’historique d’un seul
-      chemin en suivant ses renommages antérieurs.
     answer:
+      scope: "shared"
       primary: "git log --follow -- docs/guide.md"
-    explanation: |-
-      --follow poursuit l’historique d’un chemin au-delà des
-      renommages que Git détecte.
+    text:
+      en:
+        prompt: "docs/guide.md was renamed. View the history of this single path and follow it through earlier renames."
+        explanation: "--follow continues the history of a path past renames that Git detects."
+      fr:
+        prompt: |-
+          docs/guide.md a changé de nom. Consulte l’historique d’un seul
+          chemin en suivant ses renommages antérieurs.
+        explanation: |-
+          --follow poursuit l’historique d’un chemin au-delà des
+          renommages que Git détecte.
   - id: "git-log-only-topic"
     type: "workflow"
     exercise_type: "simple-shell-sim"
     difficulty: "intermediate"
     tools: ["git"]
-    prompt: |-
-      Affiche les commits accessibles depuis correction mais absents de
-      l’historique accessible depuis main.
     answer:
+      scope: "shared"
       primary: "git log main..correction"
-    explanation: |-
-      A..B retient les commits accessibles depuis B, en retirant
-      ceux accessibles depuis A.
+    text:
+      en:
+        prompt: "Show the commits reachable from correction that are absent from the history reachable from main."
+        explanation: "A..B includes commits reachable from B, excluding those reachable from A."
+      fr:
+        prompt: |-
+          Affiche les commits accessibles depuis correction mais absents de
+          l’historique accessible depuis main.
+        explanation: |-
+          A..B retient les commits accessibles depuis B, en retirant
+          ceux accessibles depuis A.
   - id: "git-log-symmetric-divergence"
     type: "workflow"
     exercise_type: "simple-shell-sim"
     difficulty: "intermediate"
     tools: ["git"]
-    prompt: |-
-      Les branches locale et revue ont divergé. Liste les commits propres
-      à l’une ou l’autre et marque le côté auquel chacun appartient.
     answer:
+      scope: "shared"
       primary: "git log --left-right locale...revue"
-    explanation: |-
-      Les trois points sélectionnent la différence symétrique des
-      historiques. --left-right distingue les deux côtés.
+    text:
+      en:
+        prompt: >-
+          The branches locale and revue have diverged. List the commits unique to either branch and mark
+          which side each belongs to.
+        explanation: >-
+          The three dots select the symmetric difference between the two histories. --left-right
+          distinguishes the two sides.
+      fr:
+        prompt: |-
+          Les branches locale et revue ont divergé. Liste les commits propres
+          à l’une ou l’autre et marque le côté auquel chacun appartient.
+        explanation: |-
+          Les trois points sélectionnent la différence symétrique des
+          historiques. --left-right distingue les deux côtés.
   - id: "git-show-commit-file-list"
     type: "workflow"
     exercise_type: "simple-shell-sim"
     difficulty: "intermediate"
     tools: ["git"]
-    prompt: |-
-      Pour le commit a1b2c3d, affiche les noms des fichiers modifiés avec
-      les métadonnées du commit. Évite le patch détaillé.
     answer:
+      scope: "shared"
       primary: "git show --name-only a1b2c3d"
-    explanation: |-
-      --name-only montre les chemins modifiés dans le diff sans
-      les lignes du patch.
+    text:
+      en:
+        prompt: >-
+          For commit a1b2c3d, show the names of the changed files along with the commit metadata. Leave
+          out the detailed patch.
+        explanation: "--name-only shows the paths changed in the diff and omits the patch lines."
+      fr:
+        prompt: |-
+          Pour le commit a1b2c3d, affiche les noms des fichiers modifiés avec
+          les métadonnées du commit. Évite le patch détaillé.
+        explanation: |-
+          --name-only montre les chemins modifiés dans le diff sans
+          les lignes du patch.
   - id: "git-grep-tag-content"
     type: "workflow"
     exercise_type: "simple-shell-sim"
     difficulty: "intermediate"
     tools: ["git"]
-    prompt: |-
-      Retrouve TIMEOUT dans les fichiers suivis tels qu’ils étaient au tag
-      v2.0. Ne lis pas les modifications locales.
     answer:
+      scope: "shared"
       primary: "git grep TIMEOUT v2.0"
       accepted: ["git grep -e TIMEOUT v2.0"]
-    explanation: |-
-      En lui donnant une révision, git grep parcourt son arbre de
-      fichiers plutôt que l’arbre de travail.
+    text:
+      en:
+        prompt: "Find TIMEOUT in tracked files as they were at tag v2.0. Exclude local changes."
+        explanation: "When you give git grep a revision, it searches that revision's file tree instead of the working tree."
+      fr:
+        prompt: |-
+          Retrouve TIMEOUT dans les fichiers suivis tels qu’ils étaient au tag
+          v2.0. Ne lis pas les modifications locales.
+        explanation: |-
+          En lui donnant une révision, git grep parcourt son arbre de
+          fichiers plutôt que l’arbre de travail.
   - id: "git-diff-cached-remote-ref"
     type: "workflow"
     exercise_type: "simple-shell-sim"
     difficulty: "intermediate"
     tools: ["git"]
-    prompt: |-
-      Compare les contenus de origin/main et HEAD dans ce sens. La
-      référence distante locale existe déjà et tu travailles hors ligne.
     answer:
+      scope: "shared"
       primary: "git diff origin/main HEAD"
       accepted: ["git diff origin/main..HEAD"]
-    explanation: |-
-      Deux révisions demandent une comparaison de leurs contenus
-      enregistrés. La référence locale origin/main peut être
-      ancienne.
+    text:
+      en:
+        prompt: >-
+          Compare the contents of origin/main and HEAD in that order. The local remote-tracking reference
+          already exists, and you are working offline.
+        explanation: >-
+          Giving two revisions compares their recorded contents. The local origin/main reference may be
+          out of date.
+      fr:
+        prompt: |-
+          Compare les contenus de origin/main et HEAD dans ce sens. La
+          référence distante locale existe déjà et tu travailles hors ligne.
+        explanation: |-
+          Deux révisions demandent une comparaison de leurs contenus
+          enregistrés. La référence locale origin/main peut être
+          ancienne.
   - id: "git-status-two-columns"
     type: "concept"
     exercise_type: "multiple-choice"
     difficulty: "advanced"
     tools: ["git"]
-    prompt: |-
-      L’état court affiche MM pour service.yml, un fichier suivi sans
-      conflit. Comment interpréter ces deux colonnes ?
-    choices:
-      - "Le fichier a été modifié deux fois dans l’index."
-      - "Une version est indexée, puis le fichier a encore changé."
-      - "Le fichier est en conflit sur les deux branches."
+    choices: ["choice-1", "choice-2", "choice-3"]
     answer:
-      primary: "Une version est indexée, puis le fichier a encore changé."
-    explanation: |-
-      Le premier M compare l’index à HEAD. Le second M compare le
-      fichier de travail à l’index.
+      choice_id: "choice-2"
+    text:
+      en:
+        prompt: >-
+          Short status shows MM for service.yml, a tracked file with no conflict. How do you read those
+          two columns?
+        explanation: "The first M compares the index to HEAD. The second M compares the working file to the index."
+        choices:
+          choice-1: "The file was modified twice in the index."
+          choice-2: "A version was staged, and then the working file changed again."
+          choice-3: "The file is in conflict on both branches."
+      fr:
+        prompt: |-
+          L’état court affiche MM pour service.yml, un fichier suivi sans
+          conflit. Comment interpréter ces deux colonnes ?
+        explanation: |-
+          Le premier M compare l’index à HEAD. Le second M compare le
+          fichier de travail à l’index.
+        choices:
+          choice-1: "Le fichier a été modifié deux fois dans l’index."
+          choice-2: "Une version est indexée, puis le fichier a encore changé."
+          choice-3: "Le fichier est en conflit sur les deux branches."
   - id: "git-diff-from-common-base"
     type: "workflow"
     exercise_type: "simple-shell-sim"
     difficulty: "advanced"
     tools: ["git"]
-    prompt: |-
-      main et correctif ont divergé. Affiche uniquement les changements du
-      côté correctif depuis leur ancêtre commun.
     answer:
+      scope: "shared"
       primary: "git diff main...correctif"
-    explanation: |-
-      Dans git diff, les trois points comparent l’ancêtre commun
-      au second côté. Deux références seules comparent les deux
-      extrémités.
+    text:
+      en:
+        prompt: >-
+          main and correctif have diverged. Show only the changes on the correctif side since their common
+          ancestor.
+        explanation: >-
+          In git diff, three dots compare the common ancestor to the second side. Two references alone
+          compare the two endpoints.
+      fr:
+        prompt: |-
+          main et correctif ont divergé. Affiche uniquement les changements du
+          côté correctif depuis leur ancêtre commun.
+        explanation: |-
+          Dans git diff, les trois points comparent l’ancêtre commun
+          au second côté. Deux références seules comparent les deux
+          extrémités.
   - id: "git-reflog-before-reset"
     type: "concept"
     exercise_type: "free-answer"
     difficulty: "advanced"
     tools: ["git"]
-    prompt: |-
-      Après un reset, le reflog simulé affiche a310ffe HEAD@{0}: reset
-      puis b420ffe HEAD@{1}: commit: Corriger délai. Quel identifiant
-      repère le commit à retrouver ?
     answer:
+      scope: "shared"
       primary: "b420ffe"
-    explanation: |-
-      Le reflog local garde les positions précédentes de HEAD.
-      L’entrée antérieure au reset désigne le commit recherché.
+    text:
+      en:
+        prompt: >-
+          After a reset, the simulated reflog shows “a310ffe HEAD@{0}: reset” followed by “b420ffe
+          HEAD@{1}: commit: Corriger délai”. Which ID identifies the commit to recover?
+        explanation: >-
+          The local reflog records earlier positions of HEAD. The entry before the reset identifies the
+          commit you are looking for.
+      fr:
+        prompt: |-
+          Après un reset, le reflog simulé affiche a310ffe HEAD@{0}: reset
+          puis b420ffe HEAD@{1}: commit: Corriger délai. Quel identifiant
+          repère le commit à retrouver ?
+        explanation: |-
+          Le reflog local garde les positions précédentes de HEAD.
+          L’entrée antérieure au reset désigne le commit recherché.
   - id: "git-detached-versus-unborn"
     type: "concept"
     exercise_type: "multiple-choice"
     difficulty: "advanced"
     tools: ["git"]
-    prompt: |-
-      Dans A, Git indique HEAD détaché sur a310ffe. Dans B, Git affiche «
-      On branch main » puis « No commits yet ». Où HEAD désigne-t-il un
-      commit sans passer par une branche ?
-    choices:
-      - "Dans B uniquement."
-      - "Dans les deux dépôts."
-      - "Dans A uniquement."
+    choices: ["choice-1", "choice-2", "choice-3"]
     answer:
-      primary: "Dans A uniquement."
-    explanation: |-
-      HEAD détaché pointe directement sur un commit. Une branche
-      avant son premier commit a déjà un nom, mais aucun commit à
-      désigner.
+      choice_id: "choice-3"
+    text:
+      en:
+        prompt: >-
+          In repository A, Git reports detached HEAD at a310ffe. In repository B, Git displays “On branch
+          main” followed by “No commits yet”. Where does HEAD refer to a commit without going through a
+          branch?
+        explanation: >-
+          A detached HEAD points directly to a commit. Before its first commit, a branch already has a
+          name but has no commit to point to.
+        choices:
+          choice-1: "In B only."
+          choice-2: "In both repositories."
+          choice-3: "In A only."
+      fr:
+        prompt: |-
+          Dans A, Git indique HEAD détaché sur a310ffe. Dans B, Git affiche «
+          On branch main » puis « No commits yet ». Où HEAD désigne-t-il un
+          commit sans passer par une branche ?
+        explanation: |-
+          HEAD détaché pointe directement sur un commit. Une branche
+          avant son premier commit a déjà un nom, mais aucun commit à
+          désigner.
+        choices:
+          choice-1: "Dans B uniquement."
+          choice-2: "Dans les deux dépôts."
+          choice-3: "Dans A uniquement."
   - id: "git-branch-missing-upstream"
     type: "concept"
     exercise_type: "multiple-choice"
     difficulty: "advanced"
     tools: ["git"]
-    prompt: |-
-      git branch -vv affiche « * revue a310ffe Relire » sans référence
-      entre crochets. origin/revue existe déjà localement. Pourquoi un
-      pull sans argument peut-il signaler l’absence de branche de suivi ?
-    choices:
-      - "La branche revue n’a pas de branche amont configurée."
-      - "origin/revue a forcément été supprimée sur le serveur."
-      - "HEAD est détaché."
+    choices: ["choice-1", "choice-2", "choice-3"]
     answer:
-      primary: "La branche revue n’a pas de branche amont configurée."
-    explanation: |-
-      L’existence d’une référence distante ne configure pas le
-      suivi. -vv montre la relation de suivi si elle est
-      renseignée.
+      choice_id: "choice-1"
+    text:
+      en:
+        prompt: >-
+          git branch -vv shows “* revue a310ffe Relire” with no reference in brackets. origin/revue
+          already exists locally. Why might pull with no arguments report that there is no tracking
+          branch?
+        explanation: >-
+          A remote-tracking reference can exist without an upstream configured for the local branch. -vv
+          shows the tracking relationship if it is configured.
+        choices:
+          choice-1: "The revue branch has no upstream branch configured."
+          choice-2: "origin/revue must have been deleted on the server."
+          choice-3: "HEAD is detached."
+      fr:
+        prompt: |-
+          git branch -vv affiche « * revue a310ffe Relire » sans référence
+          entre crochets. origin/revue existe déjà localement. Pourquoi un
+          pull sans argument peut-il signaler l’absence de branche de suivi ?
+        explanation: |-
+          L’existence d’une référence distante ne configure pas le
+          suivi. -vv montre la relation de suivi si elle est
+          renseignée.
+        choices:
+          choice-1: "La branche revue n’a pas de branche amont configurée."
+          choice-2: "origin/revue a forcément été supprimée sur le serveur."
+          choice-3: "HEAD est détaché."
   - id: "git-stash-inspect-patch"
     type: "workflow"
     exercise_type: "simple-shell-sim"
     difficulty: "advanced"
     tools: ["git"]
-    prompt: |-
-      La liste des stashes associe « timeout API » à stash@{2}. Affiche le
-      patch de cette entrée suivie en laissant l’arbre et la pile intacts.
     answer:
+      scope: "shared"
       primary: "git stash show -p 'stash@{2}'"
-      accepted: ["git stash show --patch 'stash@{2}'","git stash show -p \"stash@{2}\""]
-    explanation: |-
-      stash show -p lit le patch. Le sélecteur entre guillemets
-      reste un argument littéral pour le shell.
+      accepted: ["git stash show --patch 'stash@{2}'", "git stash show -p \"stash@{2}\""]
+    text:
+      en:
+        prompt: >-
+          The stash list shows “timeout API” for stash@{2}. Show the patch for the tracked files in that
+          entry, keeping the working tree and stash stack intact.
+        explanation: "stash show -p displays the patch. Quoting the selector keeps it as a literal argument for the shell."
+      fr:
+        prompt: |-
+          La liste des stashes associe « timeout API » à stash@{2}. Affiche le
+          patch de cette entrée suivie en laissant l’arbre et la pile intacts.
+        explanation: |-
+          stash show -p lit le patch. Le sélecteur entre guillemets
+          reste un argument littéral pour le shell.
   - id: "git-show-conflict-stage"
     type: "workflow"
     exercise_type: "simple-shell-sim"
     difficulty: "advanced"
     tools: ["git"]
-    prompt: |-
-      Pendant une fusion simple, config.ini est en conflit. Affiche la
-      version de la branche courante stockée dans l’index, sans choisir de
-      résolution.
     answer:
+      scope: "shared"
       primary: "git show :2:config.ini"
-    explanation: |-
-      Dans cette fusion, le stade 2 correspond au côté courant et
-      le stade 3 au côté fusionné. Le stade 1 contient la base si
-      elle existe.
+    text:
+      en:
+        prompt: >-
+          During a simple merge, config.ini is in conflict. Show the current branch's version stored in
+          the index without choosing a resolution.
+        explanation: >-
+          In this merge, stage 2 is the current side and stage 3 is the side being merged. Stage 1
+          contains the base if there is one.
+      fr:
+        prompt: |-
+          Pendant une fusion simple, config.ini est en conflit. Affiche la
+          version de la branche courante stockée dans l’index, sans choisir de
+          résolution.
+        explanation: |-
+          Dans cette fusion, le stade 2 correspond au côté courant et
+          le stade 3 au côté fusionné. Le stade 1 contient la base si
+          elle existe.
   - id: "git-ignore-already-tracked"
     type: "concept"
     exercise_type: "multiple-choice"
     difficulty: "advanced"
     tools: ["git"]
-    prompt: |-
-      secrets-demo.txt est déjà suivi. Tu ajoutes son nom à .gitignore,
-      puis modifies le fichier. Pourquoi Git affiche-t-il toujours sa
-      modification ?
-    choices:
-      - "La règle prendra effet dès la prochaine ouverture du dépôt."
-      - "Les règles ignorent seulement les fichiers cachés."
-      - "La règle ne retire pas un fichier déjà suivi de l’index."
+    choices: ["choice-1", "choice-2", "choice-3"]
     answer:
-      primary: "La règle ne retire pas un fichier déjà suivi de l’index."
-    explanation: |-
-      Les exclusions s’appliquent aux fichiers non suivis. Les
-      changements d’un fichier déjà dans l’index restent
-      visibles.
+      choice_id: "choice-3"
+    text:
+      en:
+        prompt: >-
+          secrets-demo.txt is already tracked. You add its name to .gitignore and then modify the file.
+          Why does Git still show the change?
+        explanation: "Ignore rules apply to untracked files. Changes to a file already in the index remain visible."
+        choices:
+          choice-1: "The rule will take effect the next time the repository is opened."
+          choice-2: "Ignore rules apply only to hidden files."
+          choice-3: "The rule does not remove a tracked file from the index."
+      fr:
+        prompt: |-
+          secrets-demo.txt est déjà suivi. Tu ajoutes son nom à .gitignore,
+          puis modifies le fichier. Pourquoi Git affiche-t-il toujours sa
+          modification ?
+        explanation: |-
+          Les exclusions s’appliquent aux fichiers non suivis. Les
+          changements d’un fichier déjà dans l’index restent
+          visibles.
+        choices:
+          choice-1: "La règle prendra effet dès la prochaine ouverture du dépôt."
+          choice-2: "Les règles ignorent seulement les fichiers cachés."
+          choice-3: "La règle ne retire pas un fichier déjà suivi de l’index."
   - id: "git-bisect-linear-boundary"
     type: "concept"
     exercise_type: "multiple-choice"
     difficulty: "advanced"
     tools: ["git"]
-    prompt: |-
-      Sur une chaîne A → B → C → D → E, A et C passent le test, D et E
-      échouent. Le défaut persiste après son apparition. Quel commit est
-      le premier fautif ?
-    choices:
-      - "C"
-      - "E"
-      - "D"
+    choices: ["choice-1", "choice-2", "choice-3"]
     answer:
-      primary: "D"
-    explanation: |-
-      C borne le dernier succès et D l’échec immédiatement
-      suivant. Il ne reste aucun commit entre ces deux bornes.
+      choice_id: "choice-3"
+    text:
+      en:
+        prompt: >-
+          On the chain A → B → C → D → E, A and C pass the test, while D and E fail. The defect persists
+          once introduced. Which is the first bad commit?
+        explanation: >-
+          C is the last passing commit and D is the next commit, which fails. There are no commits between
+          these two bounds.
+        choices:
+          choice-1: "C"
+          choice-2: "E"
+          choice-3: "D"
+      fr:
+        prompt: |-
+          Sur une chaîne A → B → C → D → E, A et C passent le test, D et E
+          échouent. Le défaut persiste après son apparition. Quel commit est
+          le premier fautif ?
+        explanation: |-
+          C borne le dernier succès et D l’échec immédiatement
+          suivant. Il ne reste aucun commit entre ces deux bornes.
+        choices:
+          choice-1: "C"
+          choice-2: "E"
+          choice-3: "D"
   - id: "git-log-pickaxe-regex"
     type: "workflow"
     exercise_type: "simple-shell-sim"
     difficulty: "advanced"
     tools: ["git"]
-    prompt: |-
-      Cherche les commits dont une ligne ajoutée ou supprimée correspond à
-      timeout, même si un remplacement conserve le nombre d’occurrences du
-      mot.
     answer:
+      scope: "shared"
       primary: "git log -G timeout"
-    explanation: |-
-      -G recherche le motif dans les lignes du patch. -S regarde
-      si le nombre d’occurrences change.
+    text:
+      en:
+        prompt: >-
+          Find commits with an added or removed line matching timeout, even if a replacement leaves the
+          number of occurrences unchanged.
+        explanation: "-G searches for the pattern in patch lines. -S checks whether the number of occurrences changes."
+      fr:
+        prompt: |-
+          Cherche les commits dont une ligne ajoutée ou supprimée correspond à
+          timeout, même si un remplacement conserve le nombre d’occurrences du
+          mot.
+        explanation: |-
+          -G recherche le motif dans les lignes du patch. -S regarde
+          si le nombre d’occurrences change.

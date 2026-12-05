@@ -1,499 +1,823 @@
 id: "05-outils-quotidiens"
-title: "Historique et interface Git"
-description: "Historique du shell et exploration d’un dépôt Git simulé."
 family: "modern-cli-macos"
 learning_order: "independent"
+text:
+  en:
+    title: "Shell history and Git interfaces"
+    description: "Explore your shell history and a simulated Git repository."
+  fr:
+    title: "Historique et interface Git"
+    description: "Historique du shell et exploration d’un dépôt Git simulé."
 items:
   - id: "atuin-search-command"
     type: "workflow"
     exercise_type: "simple-shell-sim"
     difficulty: "beginner"
     tools: ["atuin"]
-    prompt: |-
-      Atuin a déjà indexé l’historique du shell. Cherche les commandes
-      correspondant à git et limite la liste à cinq résultats.
     answer:
+      scope: "shared"
       primary: "atuin search --limit 5 git"
-    explanation: |-
-      atuin search interroge l’historique déjà enregistré et
-      --limit borne les résultats. Ctrl+R peut ouvrir son
-      interface si l’intégration shell a redéfini ce raccourci ;
-      cela n’est pas automatique.
+    text:
+      en:
+        prompt: >-
+          Atuin has already indexed the shell history. Find commands matching git and limit the list to
+          five results.
+        explanation: >-
+          atuin search queries the recorded history and --limit caps the results. Ctrl+R can open Atuin’s
+          interface if shell integration has rebound the shortcut.
+      fr:
+        prompt: |-
+          Atuin a déjà indexé l’historique du shell. Cherche les commandes
+          correspondant à git et limite la liste à cinq résultats.
+        explanation: |-
+          atuin search interroge l’historique déjà enregistré et
+          --limit borne les résultats. Ctrl+R peut ouvrir son
+          interface si l’intégration shell a redéfini ce raccourci ;
+          cela n’est pas automatique.
   - id: "lazygit"
     type: "tool"
     exercise_type: "multiple-choice"
     difficulty: "beginner"
     tools: ["lazygit"]
-    prompt: |-
-      Dans un dépôt Git simulé, tu veux explorer les changements dans une
-      interface terminal dédiée à Git. Quel outil de cette liste convient ?
-    choices: ["lazygit", "bat", "glow", "zoxide"]
+    choices: ["choice-1", "choice-2", "choice-3", "choice-4"]
     answer:
-      primary: "lazygit"
-    explanation: |-
-      Lazygit fournit une interface terminal pour Git et s’utilise
-      dans un dépôt. lg peut être un alias personnel, mais ce nom
-      n’est pas une commande universelle et n’est pas requis.
+      choice_id: "choice-1"
+    text:
+      en:
+        prompt: >-
+          In a simulated Git repository, you want to explore changes in a terminal interface dedicated to
+          Git. Which tool in this list fits the task?
+        explanation: >-
+          Lazygit provides a terminal interface for Git that you use inside a repository. Some users
+          define lg as an optional personal alias.
+        choices:
+          choice-1: "lazygit"
+          choice-2: "bat"
+          choice-3: "glow"
+          choice-4: "zoxide"
+      fr:
+        prompt: |-
+          Dans un dépôt Git simulé, tu veux explorer les changements dans une
+          interface terminal dédiée à Git. Quel outil de cette liste convient ?
+        explanation: |-
+          Lazygit fournit une interface terminal pour Git et s’utilise
+          dans un dépôt. lg peut être un alias personnel, mais ce nom
+          n’est pas une commande universelle et n’est pas requis.
+        choices:
+          choice-1: "lazygit"
+          choice-2: "bat"
+          choice-3: "glow"
+          choice-4: "zoxide"
   - id: "atuin-failed-search"
     type: "workflow"
     exercise_type: "simple-shell-sim"
     difficulty: "intermediate"
     tools: ["atuin"]
-    prompt: |-
-      Dans l’historique Atuin, cherche git parmi les commandes
-      terminées avec le code de sortie 1.
     answer:
+      scope: "shared"
       primary: "atuin search --exit 1 git"
       accepted: ["atuin search -e 1 git"]
-    explanation: |-
-      --exit filtre selon le code enregistré par Atuin.
-      La recherche ne relance aucune commande historique.
+    text:
+      en:
+        prompt: "In Atuin history, find commands matching git that finished with exit code 1."
+        explanation: "--exit filters by the exit code recorded by Atuin. The search only displays history entries."
+      fr:
+        prompt: |-
+          Dans l’historique Atuin, cherche git parmi les commandes
+          terminées avec le code de sortie 1.
+        explanation: |-
+          --exit filtre selon le code enregistré par Atuin.
+          La recherche ne relance aucune commande historique.
   - id: "atuin-local-stats"
     type: "workflow"
     exercise_type: "simple-shell-sim"
     difficulty: "beginner"
     tools: ["atuin"]
-    prompt: |-
-      Affiche le résumé statistique de l’historique local Atuin, sans
-      consulter de service distant.
     answer:
+      scope: "shared"
       primary: "atuin stats"
-    explanation: |-
-      stats agrège les commandes de la base locale.
+    text:
+      en:
+        prompt: "Display summary statistics for local Atuin history without contacting a remote service."
+        explanation: "stats aggregates commands from the local database."
+      fr:
+        prompt: |-
+          Affiche le résumé statistique de l’historique local Atuin, sans
+          consulter de service distant.
+        explanation: "stats agrège les commandes de la base locale."
   - id: "atuin-search-with-dates"
     type: "workflow"
     exercise_type: "simple-shell-sim"
     difficulty: "beginner"
     tools: ["atuin"]
-    prompt: |-
-      Dans Atuin 18, recherche cargo et affiche pour chaque résultat sa
-      date d’exécution et la commande. Utilise les champs time et command.
     answer:
+      scope: "shared"
       primary: "atuin search --format '{time} {command}' cargo"
       accepted: ["atuin search -f '{time} {command}' cargo"]
-    explanation: |-
-      Le format inclut l’horodatage enregistré et le texte de la
-      commande.
+    text:
+      en:
+        prompt: >-
+          In Atuin 18, search for cargo and display when each command ran along with the command itself.
+          Use the time and command fields.
+        explanation: "The format includes the recorded timestamp and the command text."
+      fr:
+        prompt: |-
+          Dans Atuin 18, recherche cargo et affiche pour chaque résultat sa
+          date d’exécution et la commande. Utilise les champs time et command.
+        explanation: |-
+          Le format inclut l’horodatage enregistré et le texte de la
+          commande.
   - id: "lazygit-open-repo-path"
     type: "workflow"
     exercise_type: "simple-shell-sim"
     difficulty: "beginner"
     tools: ["lazygit"]
-    prompt: |-
-      Depuis ton dossier courant, ouvre dans Lazygit le dépôt normal
-      /atelier/demo, sans te déplacer dans le shell.
     answer:
+      scope: "shared"
       primary: "lazygit -p /atelier/demo"
       accepted: ["lazygit --path /atelier/demo"]
-    explanation: |-
-      -p indique le chemin du dépôt. Le filtre est destiné aux
-      chemins dans l’historique.
+    text:
+      en:
+        prompt: >-
+          From your current directory, open the regular repository /atelier/demo in Lazygit without
+          changing the shell’s directory.
+        explanation: "-p specifies the repository path. The path filter applies to paths in the history."
+      fr:
+        prompt: |-
+          Depuis ton dossier courant, ouvre dans Lazygit le dépôt normal
+          /atelier/demo, sans te déplacer dans le shell.
+        explanation: |-
+          -p indique le chemin du dépôt. Le filtre est destiné aux
+          chemins dans l’historique.
   - id: "lazygit-current-branch-panel"
     type: "concept"
     exercise_type: "free-answer"
     difficulty: "beginner"
     tools: ["lazygit"]
-    prompt: |-
-      Dans le panneau Branches d’une capture Lazygit, main porte
-      l’indicateur de branche courante. Le curseur est sur revue. Quelle
-      branche est active dans Git ?
     answer:
+      scope: "shared"
       primary: "main"
-    explanation: |-
-      La sélection sert à examiner une entrée. L’indicateur de
-      branche courante renseigne sur HEAD.
+    text:
+      en:
+        prompt: >-
+          In the Branches panel of a Lazygit screenshot, main has the current-branch indicator. The cursor
+          is on revue. Which branch is active in Git?
+        explanation: "Selecting an entry lets you inspect it. The current-branch indicator shows where HEAD points."
+      fr:
+        prompt: |-
+          Dans le panneau Branches d’une capture Lazygit, main porte
+          l’indicateur de branche courante. Le curseur est sur revue. Quelle
+          branche est active dans Git ?
+        explanation: |-
+          La sélection sert à examiner une entrée. L’indicateur de
+          branche courante renseigne sur HEAD.
   - id: "lazygit-modified-files-panel"
     type: "concept"
     exercise_type: "multiple-choice"
     difficulty: "beginner"
     tools: ["lazygit"]
-    prompt: |-
-      Tu veux retrouver les fichiers modifiés dans l’arbre de travail de
-      Lazygit. Quel panneau ouvre la liste correspondante ?
-    choices:
-      - "Commits"
-      - "Files"
-      - "Stash"
+    choices: ["choice-1", "choice-2", "choice-3"]
     answer:
-      primary: "Files"
-    explanation: |-
-      Le panneau Files réunit les chemins modifiés ou non suivis
-      de l’arbre de travail.
+      choice_id: "choice-2"
+    text:
+      en:
+        prompt: "You want to find modified files in Lazygit’s working tree view. Which panel lists them?"
+        explanation: "The Files panel lists modified and untracked paths in the working tree."
+        choices:
+          choice-1: "Commits"
+          choice-2: "Files"
+          choice-3: "Stash"
+      fr:
+        prompt: |-
+          Tu veux retrouver les fichiers modifiés dans l’arbre de travail de
+          Lazygit. Quel panneau ouvre la liste correspondante ?
+        explanation: |-
+          Le panneau Files réunit les chemins modifiés ou non suivis
+          de l’arbre de travail.
+        choices:
+          choice-1: "Commits"
+          choice-2: "Files"
+          choice-3: "Stash"
   - id: "lazygit-view-selected-diff"
     type: "concept"
     exercise_type: "multiple-choice"
     difficulty: "beginner"
     tools: ["lazygit"]
-    prompt: |-
-      Le curseur est sur service.yml dans le panneau Files de Lazygit. Où
-      lis-tu ses lignes ajoutées ou retirées dans la disposition standard
-      ?
-    choices:
-      - "Dans la liste des branches locales."
-      - "Dans le journal des commits sans sélectionner le fichier."
-      - "Dans le panneau de diff à droite."
+    choices: ["choice-1", "choice-2", "choice-3"]
     answer:
-      primary: "Dans le panneau de diff à droite."
-    explanation: |-
-      Le panneau de droite affiche le diff lié à l’entrée
-      sélectionnée.
+      choice_id: "choice-3"
+    text:
+      en:
+        prompt: >-
+          The cursor is on service.yml in Lazygit’s Files panel. Where do you read its added or removed
+          lines in the standard layout?
+        explanation: "The panel on the right shows the diff for the selected entry."
+        choices:
+          choice-1: "In the list of local branches."
+          choice-2: "In the commit log without selecting the file."
+          choice-3: "In the diff panel on the right."
+      fr:
+        prompt: |-
+          Le curseur est sur service.yml dans le panneau Files de Lazygit. Où
+          lis-tu ses lignes ajoutées ou retirées dans la disposition standard
+          ?
+        explanation: |-
+          Le panneau de droite affiche le diff lié à l’entrée
+          sélectionnée.
+        choices:
+          choice-1: "Dans la liste des branches locales."
+          choice-2: "Dans le journal des commits sans sélectionner le fichier."
+          choice-3: "Dans le panneau de diff à droite."
   - id: "lazygit-context-key-help"
     type: "concept"
     exercise_type: "multiple-choice"
     difficulty: "beginner"
     tools: ["lazygit"]
-    prompt: |-
-      Dans Lazygit aux raccourcis par défaut, quelle touche ouvre l’aide
-      des commandes disponibles pour le panneau actif ?
-    choices:
-      - "?"
-      - "h"
-      - "q"
+    choices: ["choice-1", "choice-2", "choice-3"]
     answer:
-      primary: "?"
-    explanation: |-
-      Le menu d’aide indique les raccourcis selon le panneau qui
-      a le focus.
+      choice_id: "choice-1"
+    text:
+      en:
+        prompt: "With Lazygit’s default shortcuts, which key opens help for the commands available in the active panel?"
+        explanation: "The help menu shows the shortcuts for the panel that has focus."
+        choices:
+          choice-1: "?"
+          choice-2: "h"
+          choice-3: "q"
+      fr:
+        prompt: |-
+          Dans Lazygit aux raccourcis par défaut, quelle touche ouvre l’aide
+          des commandes disponibles pour le panneau actif ?
+        explanation: |-
+          Le menu d’aide indique les raccourcis selon le panneau qui
+          a le focus.
+        choices:
+          choice-1: "?"
+          choice-2: "h"
+          choice-3: "q"
   - id: "lazygit-commits-panel"
     type: "concept"
     exercise_type: "multiple-choice"
     difficulty: "beginner"
     tools: ["lazygit"]
-    prompt: |-
-      Dans Lazygit, quel panneau consulter pour parcourir les commits déjà
-      enregistrés de la branche active ?
-    choices:
-      - "Commits"
-      - "Files"
-      - "Stash"
+    choices: ["choice-1", "choice-2", "choice-3"]
     answer:
-      primary: "Commits"
-    explanation: |-
-      Commits montre l’historique. Files montre les changements
-      en cours.
+      choice_id: "choice-1"
+    text:
+      en:
+        prompt: "Which Lazygit panel lets you browse the commits already recorded on the active branch?"
+        explanation: "Commits shows the history. Files shows the current changes."
+        choices:
+          choice-1: "Commits"
+          choice-2: "Files"
+          choice-3: "Stash"
+      fr:
+        prompt: |-
+          Dans Lazygit, quel panneau consulter pour parcourir les commits déjà
+          enregistrés de la branche active ?
+        explanation: |-
+          Commits montre l’historique. Files montre les changements
+          en cours.
+        choices:
+          choice-1: "Commits"
+          choice-2: "Files"
+          choice-3: "Stash"
   - id: "atuin-search-working-dir"
     type: "workflow"
     exercise_type: "simple-shell-sim"
     difficulty: "intermediate"
     tools: ["atuin"]
-    prompt: |-
-      Recherche les commandes make enregistrées exactement dans
-      /atelier/api. Garde l’historique des autres dossiers hors des
-      résultats.
     answer:
+      scope: "shared"
       primary: "atuin search --cwd /atelier/api make"
       accepted: ["atuin search -c /atelier/api make"]
-    explanation: |-
-      --cwd filtre le répertoire enregistré de chaque commande.
+    text:
+      en:
+        prompt: "Find make commands recorded in /atelier/api specifically. Exclude history entries from other directories."
+        explanation: "--cwd filters by the directory recorded for each command."
+      fr:
+        prompt: |-
+          Recherche les commandes make enregistrées exactement dans
+          /atelier/api. Garde l’historique des autres dossiers hors des
+          résultats.
+        explanation: "--cwd filtre le répertoire enregistré de chaque commande."
   - id: "atuin-search-date-window"
     type: "workflow"
     exercise_type: "simple-shell-sim"
     difficulty: "intermediate"
     tools: ["atuin"]
-    prompt: |-
-      Avec Atuin 18, retrouve les commandes docker après le 1er mars 2025
-      et avant le 3 mars 2025, dates interprétées dans le fuseau
-      configuré.
     answer:
+      scope: "shared"
       primary: "atuin search --after 2025-03-01 --before 2025-03-03 docker"
       accepted: ["atuin search -a 2025-03-01 -b 2025-03-03 docker"]
-    explanation: |-
-      --after pose la borne inférieure et --before la borne
-      supérieure.
+    text:
+      en:
+        prompt: >-
+          With Atuin 18, find docker commands run after March 1, 2025 and before March 3, 2025. Interpret
+          the dates in the configured time zone.
+        explanation: "--after sets the lower bound and --before sets the upper bound."
+      fr:
+        prompt: |-
+          Avec Atuin 18, retrouve les commandes docker après le 1er mars 2025
+          et avant le 3 mars 2025, dates interprétées dans le fuseau
+          configuré.
+        explanation: |-
+          --after pose la borne inférieure et --before la borne
+          supérieure.
   - id: "atuin-open-interactive-query"
     type: "workflow"
     exercise_type: "simple-shell-sim"
     difficulty: "intermediate"
     tools: ["atuin"]
-    prompt: |-
-      Ouvre la recherche interactive d’Atuin avec kubectl déjà saisi, pour
-      affiner le motif dans l’interface.
     answer:
+      scope: "shared"
       primary: "atuin search -i kubectl"
       accepted: ["atuin search --interactive kubectl"]
-    explanation: |-
-      -i ouvre le sélecteur. Le texte en argument initialise le
-      motif.
+    text:
+      en:
+        prompt: >-
+          Open Atuin’s interactive search with kubectl already entered so you can refine the query in the
+          interface.
+        explanation: "-i opens the picker. The text passed as an argument sets the initial query."
+      fr:
+        prompt: |-
+          Ouvre la recherche interactive d’Atuin avec kubectl déjà saisi, pour
+          affiner le motif dans l’interface.
+        explanation: |-
+          -i ouvre le sélecteur. Le texte en argument initialise le
+          motif.
   - id: "atuin-exclude-one-exit-code"
     type: "workflow"
     exercise_type: "simple-shell-sim"
     difficulty: "intermediate"
     tools: ["atuin"]
-    prompt: |-
-      Recherche les commandes rsync en écartant celles qui ont renvoyé 23.
-      Conserve les autres codes, succès ou échec.
     answer:
+      scope: "shared"
       primary: "atuin search --exclude-exit 23 rsync"
-    explanation: |-
-      --exclude-exit retire le code indiqué. --exit
-      sélectionnerait précisément ce code.
+    text:
+      en:
+        prompt: >-
+          Find rsync commands, excluding those that returned 23. Include all other codes for both success
+          and failure.
+        explanation: "--exclude-exit excludes the specified exit code. --exit selects entries with that exact code."
+      fr:
+        prompt: |-
+          Recherche les commandes rsync en écartant celles qui ont renvoyé 23.
+          Conserve les autres codes, succès ou échec.
+        explanation: |-
+          --exclude-exit retire le code indiqué. --exit
+          sélectionnerait précisément ce code.
   - id: "lazygit-staged-vs-unstaged"
     type: "concept"
     exercise_type: "multiple-choice"
     difficulty: "intermediate"
     tools: ["lazygit"]
-    prompt: |-
-      Une capture Lazygit montre config.yml dans Staged et notes.md dans
-      Unstaged. Tu valides l’index tel quel. Quel fichier part dans le
-      commit ?
-    choices:
-      - "notes.md"
-      - "Les deux fichiers."
-      - "config.yml"
+    choices: ["choice-1", "choice-2", "choice-3"]
     answer:
-      primary: "config.yml"
-    explanation: |-
-      Seule la version préparée dans l’index entre dans ce
-      commit.
+      choice_id: "choice-3"
+    text:
+      en:
+        prompt: >-
+          A Lazygit screenshot shows config.yml under Staged and notes.md under Unstaged. You commit what
+          is currently staged. Which file goes into the commit?
+        explanation: "Only the staged version is included in this commit."
+        choices:
+          choice-1: "notes.md"
+          choice-2: "Both files."
+          choice-3: "config.yml"
+      fr:
+        prompt: |-
+          Une capture Lazygit montre config.yml dans Staged et notes.md dans
+          Unstaged. Tu valides l’index tel quel. Quel fichier part dans le
+          commit ?
+        explanation: |-
+          Seule la version préparée dans l’index entre dans ce
+          commit.
+        choices:
+          choice-1: "notes.md"
+          choice-2: "Les deux fichiers."
+          choice-3: "config.yml"
   - id: "lazygit-enter-line-staging"
     type: "concept"
     exercise_type: "multiple-choice"
     difficulty: "intermediate"
     tools: ["lazygit"]
-    prompt: |-
-      Dans Files, tu as sélectionné un fichier modifié non indexé. Avec
-      les raccourcis Lazygit par défaut, quelle touche ouvre la vue pour
-      choisir les lignes à indexer ?
-    choices:
-      - "Espace"
-      - "Échap"
-      - "Entrée"
+    choices: ["choice-1", "choice-2", "choice-3"]
     answer:
-      primary: "Entrée"
-    explanation: |-
-      Entrée ouvre la sélection par lignes. Depuis la liste de
-      fichiers, Espace agit sur le fichier entier.
+      choice_id: "choice-3"
+    text:
+      en:
+        prompt: >-
+          In Files, you selected a modified file that is unstaged. With Lazygit’s default shortcuts, which
+          key opens the view for choosing individual lines to stage?
+        explanation: "Enter opens the line selection view. In the file list, Space acts on the entire file."
+        choices:
+          choice-1: "Space"
+          choice-2: "Esc"
+          choice-3: "Enter"
+      fr:
+        prompt: |-
+          Dans Files, tu as sélectionné un fichier modifié non indexé. Avec
+          les raccourcis Lazygit par défaut, quelle touche ouvre la vue pour
+          choisir les lignes à indexer ?
+        explanation: |-
+          Entrée ouvre la sélection par lignes. Depuis la liste de
+          fichiers, Espace agit sur le fichier entier.
+        choices:
+          choice-1: "Espace"
+          choice-2: "Échap"
+          choice-3: "Entrée"
   - id: "lazygit-review-indexed-pane"
     type: "concept"
     exercise_type: "multiple-choice"
     difficulty: "intermediate"
     tools: ["lazygit"]
-    prompt: |-
-      La vue de diff Lazygit présente un côté Staged et un côté Unstaged
-      pour le même fichier. Lequel relire pour vérifier la version du
-      prochain commit ?
-    choices:
-      - "Staged"
-      - "Unstaged"
-      - "Les deux côtés sont inclus."
+    choices: ["choice-1", "choice-2", "choice-3"]
     answer:
-      primary: "Staged"
-    explanation: |-
-      Staged montre la différence entre HEAD et l’index. Unstaged
-      montre les retouches locales encore hors de l’index.
+      choice_id: "choice-1"
+    text:
+      en:
+        prompt: >-
+          Lazygit’s diff view shows a Staged side and an Unstaged side for the same file. Which should you
+          review to check the version that will go into the next commit?
+        explanation: >-
+          Staged shows the difference between HEAD and the index. Unstaged shows local edits that are
+          still outside the index.
+        choices:
+          choice-1: "Staged"
+          choice-2: "Unstaged"
+          choice-3: "Both sides are included."
+      fr:
+        prompt: |-
+          La vue de diff Lazygit présente un côté Staged et un côté Unstaged
+          pour le même fichier. Lequel relire pour vérifier la version du
+          prochain commit ?
+        explanation: |-
+          Staged montre la différence entre HEAD et l’index. Unstaged
+          montre les retouches locales encore hors de l’index.
+        choices:
+          choice-1: "Staged"
+          choice-2: "Unstaged"
+          choice-3: "Les deux côtés sont inclus."
   - id: "lazygit-find-local-branch"
     type: "concept"
     exercise_type: "multiple-choice"
     difficulty: "intermediate"
     tools: ["lazygit"]
-    prompt: |-
-      Une longue liste de branches locales est affichée dans Lazygit 0.66,
-      configuration standard. Quelle action trouve revue sans changer la
-      branche active ?
-    choices:
-      - "Valider le changement de branche sur revue."
-      - "Filtrer le panneau Branches et lire le résultat."
-      - "Ouvrir le filtre de chemins du journal des commits."
+    choices: ["choice-1", "choice-2", "choice-3"]
     answer:
-      primary: "Filtrer le panneau Branches et lire le résultat."
-    explanation: |-
-      Le filtre de la liste de branches réduit l’affichage.
-      Consulter une entrée ne nécessite aucun changement de
-      branche.
+      choice_id: "choice-2"
+    text:
+      en:
+        prompt: >-
+          Lazygit 0.66 shows a long list of local branches with its default configuration. How do you find
+          revue without changing the active branch?
+        explanation: "Filtering the branch list narrows the display. You can inspect an entry while staying on the same branch."
+        choices:
+          choice-1: "Switch to the revue branch and confirm."
+          choice-2: "Filter the Branches panel and read the result."
+          choice-3: "Open the path filter in the commit log."
+      fr:
+        prompt: |-
+          Une longue liste de branches locales est affichée dans Lazygit 0.66,
+          configuration standard. Quelle action trouve revue sans changer la
+          branche active ?
+        explanation: |-
+          Le filtre de la liste de branches réduit l’affichage.
+          Consulter une entrée ne nécessite aucun changement de
+          branche.
+        choices:
+          choice-1: "Valider le changement de branche sur revue."
+          choice-2: "Filtrer le panneau Branches et lire le résultat."
+          choice-3: "Ouvrir le filtre de chemins du journal des commits."
   - id: "lazygit-view-stash-safely"
     type: "concept"
     exercise_type: "multiple-choice"
     difficulty: "intermediate"
     tools: ["lazygit"]
-    prompt: |-
-      Dans Lazygit, tu veux lire le patch d’un stash sans toucher à
-      l’arbre ni à la pile. Que fais-tu ?
-    choices:
-      - "Appliquer le stash sur la branche actuelle."
-      - "Sélectionner l’entrée et lire son aperçu."
-      - "Extraire le stash et retirer son entrée de la pile."
+    choices: ["choice-1", "choice-2", "choice-3"]
     answer:
-      primary: "Sélectionner l’entrée et lire son aperçu."
-    explanation: |-
-      Le panneau de droite prévisualise l’entrée sélectionnée.
-      Appliquer ou extraire un stash modifie l’arbre de travail.
+      choice_id: "choice-2"
+    text:
+      en:
+        prompt: >-
+          In Lazygit, you want to read a stash’s patch without changing the working tree or the stash
+          list. What do you do?
+        explanation: "The right panel previews the selected entry. Applying or popping a stash changes the working tree."
+        choices:
+          choice-1: "Apply the stash on the current branch."
+          choice-2: "Select the entry and read its preview."
+          choice-3: "Pop the stash and remove its entry from the list."
+      fr:
+        prompt: |-
+          Dans Lazygit, tu veux lire le patch d’un stash sans toucher à
+          l’arbre ni à la pile. Que fais-tu ?
+        explanation: |-
+          Le panneau de droite prévisualise l’entrée sélectionnée.
+          Appliquer ou extraire un stash modifie l’arbre de travail.
+        choices:
+          choice-1: "Appliquer le stash sur la branche actuelle."
+          choice-2: "Sélectionner l’entrée et lire son aperçu."
+          choice-3: "Extraire le stash et retirer son entrée de la pile."
   - id: "atuin-cwd-period-failure"
     type: "workflow"
     exercise_type: "simple-shell-sim"
     difficulty: "advanced"
     tools: ["atuin"]
-    prompt: |-
-      Avec Atuin 18, retrouve les commandes deploy lancées dans
-      /atelier/api depuis le 1er mars 2025 selon le fuseau configuré, avec
-      le statut 2.
     answer:
+      scope: "shared"
       primary: "atuin search --cwd /atelier/api --after 2025-03-01 --exit 2 deploy"
       accepted: ["atuin search -c /atelier/api -a 2025-03-01 -e 2 deploy"]
-    explanation: |-
-      Les filtres se cumulent sur le dossier, la période et le
-      code de chaque entrée.
+    text:
+      en:
+        prompt: >-
+          With Atuin 18, find deploy commands run in /atelier/api since March 1, 2025 in the configured
+          time zone that returned status 2.
+        explanation: "The filters combine the recorded directory, time range, and exit status for each entry."
+      fr:
+        prompt: |-
+          Avec Atuin 18, retrouve les commandes deploy lancées dans
+          /atelier/api depuis le 1er mars 2025 selon le fuseau configuré, avec
+          le statut 2.
+        explanation: |-
+          Les filtres se cumulent sur le dossier, la période et le
+          code de chaque entrée.
   - id: "atuin-empty-directory-scope"
     type: "concept"
     exercise_type: "multiple-choice"
     difficulty: "advanced"
     tools: ["atuin"]
-    prompt: |-
-      Atuin a enregistré make dans /atelier/ui. Une recherche limitée à
-      /atelier/api ne renvoie rien. Quelle vérification directe permet de
-      retrouver cette entrée ?
-    choices:
-      - "Élargir la recherche ou la limiter à /atelier/ui."
-      - "Changer le code de sortie en zéro."
-      - "Réexécuter make depuis /atelier/api."
+    choices: ["choice-1", "choice-2", "choice-3"]
     answer:
-      primary: "Élargir la recherche ou la limiter à /atelier/ui."
-    explanation: |-
-      Le filtre porte sur le dossier au moment de l’exécution. Le
-      dossier courant n’altère pas l’entrée déjà enregistrée.
+      choice_id: "choice-1"
+    text:
+      en:
+        prompt: >-
+          Atuin recorded make in /atelier/ui. A search limited to /atelier/api returns nothing. What
+          direct check can find the entry?
+        explanation: >-
+          The filter uses the directory where the command ran. The shell’s current directory does not
+          affect a previously recorded entry.
+        choices:
+          choice-1: "Broaden the search or limit it to /atelier/ui."
+          choice-2: "Change the exit code filter to zero."
+          choice-3: "Run make again from /atelier/api."
+      fr:
+        prompt: |-
+          Atuin a enregistré make dans /atelier/ui. Une recherche limitée à
+          /atelier/api ne renvoie rien. Quelle vérification directe permet de
+          retrouver cette entrée ?
+        explanation: |-
+          Le filtre porte sur le dossier au moment de l’exécution. Le
+          dossier courant n’altère pas l’entrée déjà enregistrée.
+        choices:
+          choice-1: "Élargir la recherche ou la limiter à /atelier/ui."
+          choice-2: "Changer le code de sortie en zéro."
+          choice-3: "Réexécuter make depuis /atelier/api."
   - id: "atuin-shell-hook-gap"
     type: "concept"
     exercise_type: "multiple-choice"
     difficulty: "advanced"
     tools: ["atuin"]
-    prompt: |-
-      Une commande apparaît dans l’historique natif du shell.
-      L’intégration Atuin n’était pas chargée dans cette session et aucun
-      import n’a été fait. Que peut-on attendre de la base Atuin ?
-    choices:
-      - "Les deux historiques sont forcément identiques."
-      - "Atuin indexe automatiquement tout fichier d’historique natif."
-      - "Cette entrée peut manquer dans Atuin."
+    choices: ["choice-1", "choice-2", "choice-3"]
     answer:
-      primary: "Cette entrée peut manquer dans Atuin."
-    explanation: |-
-      L’intégration du shell enregistre les commandes dans une
-      base distincte. L’import est une opération séparée.
+      choice_id: "choice-3"
+    text:
+      en:
+        prompt: >-
+          A command appears in the shell’s native history. Atuin integration was inactive in that session
+          and no import was run. What can you expect to find in Atuin’s database?
+        explanation: "The shell integration records commands in a separate database. Importing history is a separate operation."
+        choices:
+          choice-1: "The two histories are always identical."
+          choice-2: "Atuin automatically indexes every native history file."
+          choice-3: "This entry may be missing from Atuin."
+      fr:
+        prompt: |-
+          Une commande apparaît dans l’historique natif du shell.
+          L’intégration Atuin n’était pas chargée dans cette session et aucun
+          import n’a été fait. Que peut-on attendre de la base Atuin ?
+        explanation: |-
+          L’intégration du shell enregistre les commandes dans une
+          base distincte. L’import est une opération séparée.
+        choices:
+          choice-1: "Les deux historiques sont forcément identiques."
+          choice-2: "Atuin indexe automatiquement tout fichier d’historique natif."
+          choice-3: "Cette entrée peut manquer dans Atuin."
   - id: "atuin-print-command-no-execute"
     type: "concept"
     exercise_type: "multiple-choice"
     difficulty: "advanced"
     tools: ["atuin"]
-    prompt: |-
-      atuin search --cmd-only affiche une ancienne commande de suppression
-      sur stdout. Le résultat est seulement affiché, sans évaluation par
-      le shell. Quel effet sur les fichiers ?
-    choices:
-      - "Aucun, la recherche affiche du texte."
-      - "La dernière suppression est exécutée à nouveau."
-      - "Les fichiers sont déplacés dans le cache d’Atuin."
+    choices: ["choice-1", "choice-2", "choice-3"]
     answer:
-      primary: "Aucun, la recherche affiche du texte."
-    explanation: |-
-      Afficher une entrée de l’historique restitue son texte. Il
-      faudrait une nouvelle exécution explicite pour agir sur les
-      fichiers.
+      choice_id: "choice-1"
+    text:
+      en:
+        prompt: >-
+          atuin search --cmd-only prints an old file deletion command to stdout. The shell only displays
+          the result without evaluating it. What happens to the files?
+        explanation: >-
+          Showing a history entry prints its text. Changing files would require explicitly running the
+          command again.
+        choices:
+          choice-1: "Nothing. The search displays text."
+          choice-2: "The last deletion is run again."
+          choice-3: "The files are moved to Atuin’s cache."
+      fr:
+        prompt: |-
+          atuin search --cmd-only affiche une ancienne commande de suppression
+          sur stdout. Le résultat est seulement affiché, sans évaluation par
+          le shell. Quel effet sur les fichiers ?
+        explanation: |-
+          Afficher une entrée de l’historique restitue son texte. Il
+          faudrait une nouvelle exécution explicite pour agir sur les
+          fichiers.
+        choices:
+          choice-1: "Aucun, la recherche affiche du texte."
+          choice-2: "La dernière suppression est exécutée à nouveau."
+          choice-3: "Les fichiers sont déplacés dans le cache d’Atuin."
   - id: "lazygit-two-states-one-file"
     type: "concept"
     exercise_type: "multiple-choice"
     difficulty: "advanced"
     tools: ["lazygit"]
-    prompt: |-
-      Dans la vue scindée de Lazygit, config.yml montre un changement de
-      port dans Staged et un changement de niveau de journal dans
-      Unstaged. Tu valides l’index tel quel. Qu’arrive-t-il au niveau de
-      journal ?
-    choices:
-      - "Il reste une modification locale non indexée."
-      - "Il entre dans le commit avec le port."
-      - "Il est effacé de l’arbre de travail."
+    choices: ["choice-1", "choice-2", "choice-3"]
     answer:
-      primary: "Il reste une modification locale non indexée."
-    explanation: |-
-      Le commit prend l’index, qui contient le port. La retouche
-      ultérieure reste dans le fichier de travail.
+      choice_id: "choice-1"
+    text:
+      en:
+        prompt: >-
+          In Lazygit’s split view, config.yml has a port change under Staged and a log level change under
+          Unstaged. You commit the index as it is. What happens to the log level change?
+        explanation: "The commit takes the index, which contains the port change. The later edit stays in the working file."
+        choices:
+          choice-1: "It remains an unstaged local change."
+          choice-2: "It is committed with the port change."
+          choice-3: "It is removed from the working tree."
+      fr:
+        prompt: |-
+          Dans la vue scindée de Lazygit, config.yml montre un changement de
+          port dans Staged et un changement de niveau de journal dans
+          Unstaged. Tu valides l’index tel quel. Qu’arrive-t-il au niveau de
+          journal ?
+        explanation: |-
+          Le commit prend l’index, qui contient le port. La retouche
+          ultérieure reste dans le fichier de travail.
+        choices:
+          choice-1: "Il reste une modification locale non indexée."
+          choice-2: "Il entre dans le commit avec le port."
+          choice-3: "Il est effacé de l’arbre de travail."
   - id: "lazygit-stage-only-fix-lines"
     type: "concept"
     exercise_type: "multiple-choice"
     difficulty: "advanced"
     tools: ["lazygit"]
-    prompt: |-
-      Dans un même diff Lazygit, une correction utile côtoie des retouches
-      de mise en forme. Tu veux les garder hors de l’index. Quelle action
-      convient ?
-    choices:
-      - "Indexe le fichier complet depuis Files."
-      - "Indexer seulement les lignes de la correction."
-      - "Ignore le fichier dans Git avant le commit."
+    choices: ["choice-1", "choice-2", "choice-3"]
     answer:
-      primary: "Indexer seulement les lignes de la correction."
-    explanation: |-
-      La sélection par lignes limite ce qui entre dans l’index.
-      Contrôle ensuite le patch préparé.
+      choice_id: "choice-2"
+    text:
+      en:
+        prompt: >-
+          In one Lazygit diff, a fix appears alongside formatting edits. You want to keep the formatting
+          edits out of the index. What should you do?
+        explanation: "Selecting individual lines limits what goes into the index. Review the staged patch afterward."
+        choices:
+          choice-1: "Stage the entire file from Files."
+          choice-2: "Stage only the lines that contain the fix."
+          choice-3: "Set Git to ignore the file before committing."
+      fr:
+        prompt: |-
+          Dans un même diff Lazygit, une correction utile côtoie des retouches
+          de mise en forme. Tu veux les garder hors de l’index. Quelle action
+          convient ?
+        explanation: |-
+          La sélection par lignes limite ce qui entre dans l’index.
+          Contrôle ensuite le patch préparé.
+        choices:
+          choice-1: "Indexe le fichier complet depuis Files."
+          choice-2: "Indexer seulement les lignes de la correction."
+          choice-3: "Ignore le fichier dans Git avant le commit."
   - id: "lazygit-conflict-current-side"
     type: "concept"
     exercise_type: "multiple-choice"
     difficulty: "advanced"
     tools: ["lazygit"]
-    prompt: |-
-      Pendant une fusion ordinaire dans Lazygit, le bloc Current montre la
-      correction validée sur ta branche. Incoming montre l’ancienne
-      valeur. Tu veux garder la correction. Quel bloc choisir ?
-    choices:
-      - "Incoming."
-      - "Les deux blocs ensemble."
-      - "Current."
+    choices: ["choice-1", "choice-2", "choice-3"]
     answer:
-      primary: "Current."
-    explanation: |-
-      Dans cette fusion, Current est le côté de la branche
-      active. Relis le bloc avant de marquer le conflit résolu.
+      choice_id: "choice-3"
+    text:
+      en:
+        prompt: >-
+          During a regular merge in Lazygit, the Current block shows the fix committed on your branch.
+          Incoming shows the old value. Which block do you choose to keep the fix?
+        explanation: >-
+          In this merge, Current is the active branch’s side. Review the block before marking the conflict
+          as resolved.
+        choices:
+          choice-1: "Incoming."
+          choice-2: "Both blocks together."
+          choice-3: "Current."
+      fr:
+        prompt: |-
+          Pendant une fusion ordinaire dans Lazygit, le bloc Current montre la
+          correction validée sur ta branche. Incoming montre l’ancienne
+          valeur. Tu veux garder la correction. Quel bloc choisir ?
+        explanation: |-
+          Dans cette fusion, Current est le côté de la branche
+          active. Relis le bloc avant de marquer le conflit résolu.
+        choices:
+          choice-1: "Incoming."
+          choice-2: "Les deux blocs ensemble."
+          choice-3: "Current."
   - id: "lazygit-read-upstream-divergence"
     type: "concept"
     exercise_type: "multiple-choice"
     difficulty: "advanced"
     tools: ["lazygit"]
-    prompt: |-
-      Une capture Lazygit indique que revue est en avance de 2 et en
-      retard de 1 sur son amont connu localement. Que signifie cette
-      divergence ?
-    choices:
-      - "Deux fichiers indexés et un fichier non suivi."
-      - "Trois commits déjà présents sur les deux côtés."
-      - "Deux propres à revue, un propre à l’amont."
+    choices: ["choice-1", "choice-2", "choice-3"]
     answer:
-      primary: "Deux propres à revue, un propre à l’amont."
-    explanation: |-
-      Les compteurs portent sur les commits accessibles d’un seul
-      côté. La référence locale peut être en retard sur le
-      serveur.
+      choice_id: "choice-3"
+    text:
+      en:
+        prompt: >-
+          A Lazygit screenshot shows that revue is 2 ahead and 1 behind its locally known upstream. What
+          does this divergence mean?
+        explanation: "The counts represent commits reachable from only one side. The local reference can be behind the server."
+        choices:
+          choice-1: "Two staged files and one untracked file."
+          choice-2: "Three commits already present on both sides."
+          choice-3: "Two commits unique to revue, one unique to upstream."
+      fr:
+        prompt: |-
+          Une capture Lazygit indique que revue est en avance de 2 et en
+          retard de 1 sur son amont connu localement. Que signifie cette
+          divergence ?
+        explanation: |-
+          Les compteurs portent sur les commits accessibles d’un seul
+          côté. La référence locale peut être en retard sur le
+          serveur.
+        choices:
+          choice-1: "Deux fichiers indexés et un fichier non suivi."
+          choice-2: "Trois commits déjà présents sur les deux côtés."
+          choice-3: "Deux propres à revue, un propre à l’amont."
   - id: "lazygit-detached-head-recovery"
     type: "concept"
     exercise_type: "multiple-choice"
     difficulty: "advanced"
     tools: ["lazygit"]
-    prompt: |-
-      Lazygit affiche HEAD détaché. Tu veux garder le commit courant pour
-      poursuivre ton travail. Quelle action lui donne un nom durable avant
-      de changer de point de départ ?
-    choices:
-      - "Créer une branche sur le commit courant."
-      - "Supprimer la référence au commit courant."
-      - "Appliquer le dernier stash."
+    choices: ["choice-1", "choice-2", "choice-3"]
     answer:
-      primary: "Créer une branche sur le commit courant."
-    explanation: |-
-      Une nouvelle branche garde une référence au commit courant.
-      Un HEAD détaché ne désigne pas une branche existante.
+      choice_id: "choice-1"
+    text:
+      en:
+        prompt: >-
+          Lazygit shows a detached HEAD. You want to keep the current commit so you can continue working
+          on it. How do you give it a persistent name before switching to a different starting point?
+        explanation: "A new branch keeps a reference to the current commit. A detached HEAD points to a commit directly."
+        choices:
+          choice-1: "Create a branch at the current commit."
+          choice-2: "Delete the reference to the current commit."
+          choice-3: "Apply the most recent stash."
+      fr:
+        prompt: |-
+          Lazygit affiche HEAD détaché. Tu veux garder le commit courant pour
+          poursuivre ton travail. Quelle action lui donne un nom durable avant
+          de changer de point de départ ?
+        explanation: |-
+          Une nouvelle branche garde une référence au commit courant.
+          Un HEAD détaché ne désigne pas une branche existante.
+        choices:
+          choice-1: "Créer une branche sur le commit courant."
+          choice-2: "Supprimer la référence au commit courant."
+          choice-3: "Appliquer le dernier stash."
   - id: "lazygit-stash-identify-content"
     type: "concept"
     exercise_type: "multiple-choice"
     difficulty: "advanced"
     tools: ["lazygit"]
-    prompt: |-
-      Trois stashes ont le même titre. Tu cherches celui qui modifie le
-      délai de service.yml, sans modifier ton arbre. Quelle méthode
-      convient ?
-    choices:
-      - "Parcourir les aperçus des trois entrées."
-      - "Appliquer chaque entrée pour vérifier le délai."
-      - "Extraire la première entrée de la pile."
+    choices: ["choice-1", "choice-2", "choice-3"]
     answer:
-      primary: "Parcourir les aperçus des trois entrées."
-    explanation: |-
-      Le diff de chaque entrée permet d’identifier le bon stash
-      sans l’appliquer ni le retirer.
+      choice_id: "choice-1"
+    text:
+      en:
+        prompt: >-
+          Three stashes have the same title. You need to find the one that changes the timeout in
+          service.yml without changing your working tree. What should you do?
+        explanation: "Each entry’s diff lets you identify the right stash without applying or removing it."
+        choices:
+          choice-1: "Read the previews of all three entries."
+          choice-2: "Apply each entry to check the timeout."
+          choice-3: "Pop the first entry from the stash list."
+      fr:
+        prompt: |-
+          Trois stashes ont le même titre. Tu cherches celui qui modifie le
+          délai de service.yml, sans modifier ton arbre. Quelle méthode
+          convient ?
+        explanation: |-
+          Le diff de chaque entrée permet d’identifier le bon stash
+          sans l’appliquer ni le retirer.
+        choices:
+          choice-1: "Parcourir les aperçus des trois entrées."
+          choice-2: "Appliquer chaque entrée pour vérifier le délai."
+          choice-3: "Extraire la première entrée de la pile."

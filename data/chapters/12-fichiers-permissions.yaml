@@ -1,714 +1,1129 @@
 id: "12-fichiers-permissions"
-title: "Fichiers et permissions"
-description: "Opérations courantes sur les fichiers et leurs droits d’accès."
 family: "unix-shell"
 learning_order: "independent"
+text:
+  en:
+    title: "Files and Permissions"
+    description: "Common file operations and access permissions."
+  fr:
+    title: "Fichiers et permissions"
+    description: "Opérations courantes sur les fichiers et leurs droits d’accès."
 items:
   - id: "copy-spaced-path"
     type: "workflow"
     exercise_type: "simple-shell-sim"
     difficulty: "beginner"
     tools: []
-    prompt: |-
-      Copie « rapport final.txt » dans archives/, qui existe et ne
-      contient pas encore ce fichier. Garde le même nom.
     answer:
-      primary: 'cp "rapport final.txt" archives/'
-      accepted: ["cp 'rapport final.txt' archives/", 'cp rapport\ final.txt archives/', 'cp "rapport final.txt" archives']
-    explanation: |-
-      cp conserve le fichier source. Les guillemets ou la barre
-      oblique inverse protègent l’espace dans son nom. Le dossier
-      de destination reçoit une copie sous le même nom.
+      scope: "shared"
+      primary: "cp \"rapport final.txt\" archives/"
+      accepted: ["cp 'rapport final.txt' archives/", "cp rapport\\ final.txt archives/", "cp \"rapport final.txt\" archives"]
+    text:
+      en:
+        prompt: >-
+          Copy “rapport final.txt” into archives/, which exists and does not already contain that file.
+          Keep the same filename.
+        explanation: >-
+          cp keeps the source file. Quotes or a backslash protect the space in the filename. The
+          destination directory receives a copy with the same name.
+      fr:
+        prompt: |-
+          Copie « rapport final.txt » dans archives/, qui existe et ne
+          contient pas encore ce fichier. Garde le même nom.
+        explanation: |-
+          cp conserve le fichier source. Les guillemets ou la barre
+          oblique inverse protègent l’espace dans son nom. Le dossier
+          de destination reçoit une copie sous le même nom.
   - id: "rename-file"
     type: "workflow"
     exercise_type: "simple-shell-sim"
     difficulty: "beginner"
     tools: []
-    prompt: |-
-      Renomme brouillon.txt en rapport.txt dans le répertoire courant.
-      Le nouveau nom est libre.
     answer:
+      scope: "shared"
       primary: "mv brouillon.txt rapport.txt"
-    explanation: |-
-      mv remplace le nom de la source par celui de la destination
-      dans ce dossier. Si la destination existait déjà, elle
-      pourrait être écrasée ou traitée comme un dossier cible.
+    text:
+      en:
+        prompt: "Rename brouillon.txt to rapport.txt in the current directory. The new name is unused."
+        explanation: >-
+          mv changes the source name to the destination name in that directory. If the destination already
+          existed, it could be overwritten or treated as a target directory.
+      fr:
+        prompt: |-
+          Renomme brouillon.txt en rapport.txt dans le répertoire courant.
+          Le nouveau nom est libre.
+        explanation: |-
+          mv remplace le nom de la source par celui de la destination
+          dans ce dossier. Si la destination existait déjà, elle
+          pourrait être écrasée ou traitée comme un dossier cible.
   - id: "remove-file"
     type: "workflow"
     exercise_type: "simple-shell-sim"
     difficulty: "beginner"
     tools: []
-    prompt: |-
-      Supprime uniquement le fichier temporaire essai.tmp
-      dans le répertoire courant.
     answer:
+      scope: "shared"
       primary: "rm essai.tmp"
       accepted: ["rm ./essai.tmp"]
-    explanation: |-
-      rm retire l’entrée désignée sans passer par la corbeille.
-      En indiquant le nom exact, tu évites de viser d’autres
-      fichiers avec un motif comme *.
+    text:
+      en:
+        prompt: "Remove only the temporary file essai.tmp from the current directory."
+        explanation: >-
+          rm removes the specified entry without sending it to the trash. Using the exact name avoids
+          targeting other files with a pattern such as *.
+      fr:
+        prompt: |-
+          Supprime uniquement le fichier temporaire essai.tmp
+          dans le répertoire courant.
+        explanation: |-
+          rm retire l’entrée désignée sans passer par la corbeille.
+          En indiquant le nom exact, tu évites de viser d’autres
+          fichiers avec un motif comme *.
   - id: "remove-empty-directory"
     type: "workflow"
     exercise_type: "simple-shell-sim"
     difficulty: "beginner"
     tools: []
-    prompt: |-
-      Supprime le dossier essais seulement s’il est vide.
     answer:
+      scope: "shared"
       primary: "rmdir essais"
       accepted: ["rmdir essais/"]
-    explanation: |-
-      rmdir refuse un dossier non vide, même s’il ne contient que
-      des fichiers cachés. Il ne parcourt pas son contenu.
+    text:
+      en:
+        prompt: "Remove the directory essais only if it is empty."
+        explanation: >-
+          rmdir refuses a nonempty directory, even if it contains only hidden files. It does not traverse
+          its contents.
+      fr:
+        prompt: "Supprime le dossier essais seulement s’il est vide."
+        explanation: |-
+          rmdir refuse un dossier non vide, même s’il ne contient que
+          des fichiers cachés. Il ne parcourt pas son contenu.
   - id: "list-permissions"
     type: "workflow"
     exercise_type: "simple-shell-sim"
     difficulty: "beginner"
     tools: []
-    prompt: |-
-      Affiche la fiche détaillée de rapport.txt avec ses permissions,
-      son propriétaire et son groupe.
     answer:
+      scope: "shared"
       primary: "ls -l rapport.txt"
-    explanation: |-
-      Le format long de ls indique le type puis les droits rwx du
-      propriétaire, du groupe et des autres. Les colonnes qui
-      suivent incluent le propriétaire et le groupe du fichier.
+    text:
+      en:
+        prompt: "Show a detailed listing of rapport.txt, including its permissions, owner, and group."
+        explanation: >-
+          The long format of ls shows the type followed by rwx permissions for the owner, group, and
+          others. Later columns include the owner and group of the file.
+      fr:
+        prompt: |-
+          Affiche la fiche détaillée de rapport.txt avec ses permissions,
+          son propriétaire et son groupe.
+        explanation: |-
+          Le format long de ls indique le type puis les droits rwx du
+          propriétaire, du groupe et des autres. Les colonnes qui
+          suivent incluent le propriétaire et le groupe du fichier.
   - id: "owner-execute"
     type: "workflow"
     exercise_type: "simple-shell-sim"
     difficulty: "intermediate"
     tools: []
-    prompt: |-
-      Tu possèdes le script lancer.sh. Ajoute le droit d’exécution
-      pour son propriétaire sans modifier les autres droits.
     answer:
+      scope: "shared"
       primary: "chmod u+x lancer.sh"
-    explanation: |-
-      u désigne le propriétaire du fichier et +x ajoute son droit
-      d’exécution. Un mode numérique imposerait un ensemble de
-      droits, alors qu’ici les autres bits doivent être conservés.
+    text:
+      en:
+        prompt: >-
+          You own the script lancer.sh. Add execute permission for its owner while preserving all other
+          permissions.
+        explanation: >-
+          u selects the file owner and +x adds execute permission. A numeric mode would set a whole set of
+          permissions, whereas this change preserves the other bits.
+      fr:
+        prompt: |-
+          Tu possèdes le script lancer.sh. Ajoute le droit d’exécution
+          pour son propriétaire sans modifier les autres droits.
+        explanation: |-
+          u désigne le propriétaire du fichier et +x ajoute son droit
+          d’exécution. Un mode numérique imposerait un ensemble de
+          droits, alors qu’ici les autres bits doivent être conservés.
   - id: "touch-new-file"
     type: "workflow"
     exercise_type: "simple-shell-sim"
     difficulty: "beginner"
     tools: []
-    prompt: |-
-      Dans le dossier courant, crée le fichier vide accueil.txt,
-      qui n’existe pas encore, avec l’utilitaire qui sert à régler
-      les dates des fichiers.
     answer:
+      scope: "shared"
       primary: "touch accueil.txt"
-      accepted:
-        - "touch ./accueil.txt"
-    explanation: |-
-      Sans l’option -c, touch crée le fichier s’il manque.
-      Sur un fichier existant, touch ajuste des dates et ne vide
-      pas le contenu.
+      accepted: ["touch ./accueil.txt"]
+    text:
+      en:
+        prompt: >-
+          In the current directory, use the tool for setting file timestamps to create the empty file
+          accueil.txt, which does not yet exist.
+        explanation: >-
+          Without -c, touch creates the file if it is missing. On an existing file, touch adjusts
+          timestamps and preserves its contents.
+      fr:
+        prompt: |-
+          Dans le dossier courant, crée le fichier vide accueil.txt,
+          qui n’existe pas encore, avec l’utilitaire qui sert à régler
+          les dates des fichiers.
+        explanation: |-
+          Sans l’option -c, touch crée le fichier s’il manque.
+          Sur un fichier existant, touch ajuste des dates et ne vide
+          pas le contenu.
   - id: "copy-backup-name"
     type: "workflow"
     exercise_type: "simple-shell-sim"
     difficulty: "beginner"
     tools: []
-    prompt: |-
-      Garde devis.txt en place et fais-en une copie nommée devis.bak
-      au même endroit. Le nom devis.bak est libre.
     answer:
+      scope: "shared"
       primary: "cp devis.txt devis.bak"
-      accepted:
-        - "cp ./devis.txt ./devis.bak"
-    explanation: |-
-      Avec deux noms de fichier, cp crée la copie sous le second.
-      Un déplacement ferait disparaître le nom devis.txt.
+      accepted: ["cp ./devis.txt ./devis.bak"]
+    text:
+      en:
+        prompt: >-
+          Keep devis.txt in place and make a copy named devis.bak in the same directory. The name
+          devis.bak is unused.
+        explanation: >-
+          With two filenames, cp creates a copy under the second one. Moving the file would remove the
+          name devis.txt.
+      fr:
+        prompt: |-
+          Garde devis.txt en place et fais-en une copie nommée devis.bak
+          au même endroit. Le nom devis.bak est libre.
+        explanation: |-
+          Avec deux noms de fichier, cp crée la copie sous le second.
+          Un déplacement ferait disparaître le nom devis.txt.
   - id: "read-owner-column"
     type: "concept"
     exercise_type: "free-answer"
     difficulty: "beginner"
     tools: []
-    prompt: |-
-      Quel compte possède le fichier de cette liste détaillée ?
-
-      -rw-r-----  1 nora studio  126  Jun 14 09:15 idee.txt
     answer:
+      scope: "shared"
       primary: "nora"
-    explanation: |-
-      Après le mode et le nombre de liens vient le compte
-      propriétaire, nora. La colonne suivante, studio, est le
-      groupe.
+    text:
+      en:
+        prompt: |-
+          Which account owns the file in this detailed listing?
+
+          -rw-r-----  1 nora studio  126  Jun 14 09:15 idee.txt
+        explanation: "The owner account, nora, follows the mode and link count. The next column, studio, is the group."
+      fr:
+        prompt: |-
+          Quel compte possède le fichier de cette liste détaillée ?
+
+          -rw-r-----  1 nora studio  126  Jun 14 09:15 idee.txt
+        explanation: |-
+          Après le mode et le nombre de liens vient le compte
+          propriétaire, nora. La colonne suivante, studio, est le
+          groupe.
   - id: "chmod-group-no-write"
     type: "workflow"
     exercise_type: "simple-shell-sim"
     difficulty: "beginner"
     tools: []
-    prompt: |-
-      Tu possèdes maquette.txt, un fichier ordinaire du groupe
-      design en mode 0664, dans un dossier traversable. Sans ACL
-      ni bit spécial, retire l’écriture au groupe seulement.
     answer:
+      scope: "shared"
       primary: "chmod g-w maquette.txt"
-      accepted:
-        - "chmod g-w ./maquette.txt"
-    explanation: |-
-      Le mode symbolique g-w enlève le bit d’écriture de la
-      classe groupe. Il laisse intacts les autres bits, y compris
-      l’écriture du propriétaire.
+      accepted: ["chmod g-w ./maquette.txt"]
+    text:
+      en:
+        prompt: >-
+          You own maquette.txt, a regular file in group design with mode 0664, in a directory you can
+          traverse. With no ACL or special bit involved, remove write permission for the group only.
+        explanation: >-
+          The symbolic mode g-w removes the group write bit. It preserves all other bits, including the
+          owner's write permission.
+      fr:
+        prompt: |-
+          Tu possèdes maquette.txt, un fichier ordinaire du groupe
+          design en mode 0664, dans un dossier traversable. Sans ACL
+          ni bit spécial, retire l’écriture au groupe seulement.
+        explanation: |-
+          Le mode symbolique g-w enlève le bit d’écriture de la
+          classe groupe. Il laisse intacts les autres bits, y compris
+          l’écriture du propriétaire.
   - id: "recognize-link-entry"
     type: "concept"
     exercise_type: "free-answer"
     difficulty: "beginner"
     tools: []
-    prompt: |-
-      Quel nom d’entrée désigne le lien symbolique dans cette liste ?
-
-      -rw-r--r--  1 lina doc  82  Jun 14 09:15 edition.txt
-      lrwxr-xr-x  1 lina doc  11  Jun 14 09:16 edition -> edition.txt
     answer:
+      scope: "shared"
       primary: "edition"
-    explanation: |-
-      Le premier caractère l indique un lien symbolique ; la
-      flèche montre sa cible. Le tiret initial indique un fichier
-      ordinaire.
+    text:
+      en:
+        prompt: |-
+          Which entry name identifies the symbolic link in this listing?
+
+          -rw-r--r--  1 lina doc  82  Jun 14 09:15 edition.txt
+          lrwxr-xr-x  1 lina doc  11  Jun 14 09:16 edition -> edition.txt
+        explanation: >-
+          A leading lowercase l indicates a symbolic link. The arrow shows its target. A leading dash
+          indicates a regular file.
+      fr:
+        prompt: |-
+          Quel nom d’entrée désigne le lien symbolique dans cette liste ?
+
+          -rw-r--r--  1 lina doc  82  Jun 14 09:15 edition.txt
+          lrwxr-xr-x  1 lina doc  11  Jun 14 09:16 edition -> edition.txt
+        explanation: |-
+          Le premier caractère l indique un lien symbolique ; la
+          flèche montre sa cible. Le tiret initial indique un fichier
+          ordinaire.
   - id: "copy-directory-tree"
     type: "workflow"
     exercise_type: "simple-shell-sim"
     difficulty: "intermediate"
     tools: []
-    prompt: |-
-      Le dossier modeles contient des sous-dossiers et fichiers
-      ordinaires, sans liens. Crée à côté une copie complète de
-      cette arborescence sous le nom livraison, encore libre.
     answer:
+      scope: "shared"
       primary: "cp -R modeles livraison"
-      accepted:
-        - "cp -R ./modeles ./livraison"
-    explanation: |-
-      -R copie le dossier avec tous ses descendants. Sans cette
-      option, cp ne copie pas une arborescence.
+      accepted: ["cp -R ./modeles ./livraison"]
+    text:
+      en:
+        prompt: >-
+          The directory modeles contains subdirectories and regular files, with no links. Make a complete
+          copy of this tree alongside it under the unused name livraison.
+        explanation: "-R copies the directory and all its descendants. Without this option, cp does not copy a directory tree."
+      fr:
+        prompt: |-
+          Le dossier modeles contient des sous-dossiers et fichiers
+          ordinaires, sans liens. Crée à côté une copie complète de
+          cette arborescence sous le nom livraison, encore libre.
+        explanation: |-
+          -R copie le dossier avec tous ses descendants. Sans cette
+          option, cp ne copie pas une arborescence.
   - id: "copy-confirm-overwrite"
     type: "workflow"
     exercise_type: "simple-shell-sim"
     difficulty: "intermediate"
     tools: []
-    prompt: |-
-      Copie index.txt dans depot, où un fichier ordinaire de même
-      nom existe déjà. La copie doit te demander confirmation
-      avant de le remplacer.
     answer:
+      scope: "shared"
       primary: "cp -i index.txt depot/index.txt"
-      accepted:
-        - "cp -i index.txt depot/"
-        - "cp -i index.txt depot"
-    explanation: |-
-      -i demande confirmation avant de remplacer le fichier.
-      Une option qui interdit tout écrasement ne te laisse pas
-      décider au moment de la copie.
+      accepted: ["cp -i index.txt depot/", "cp -i index.txt depot"]
+    text:
+      en:
+        prompt: >-
+          Copy index.txt into depot, which already contains a regular file of that name. Ask for
+          confirmation before replacing it.
+        explanation: >-
+          -i asks for confirmation before replacing the file. An option that always prevents overwriting
+          would give you no choice during the copy.
+      fr:
+        prompt: |-
+          Copie index.txt dans depot, où un fichier ordinaire de même
+          nom existe déjà. La copie doit te demander confirmation
+          avant de le remplacer.
+        explanation: |-
+          -i demande confirmation avant de remplacer le fichier.
+          Une option qui interdit tout écrasement ne te laisse pas
+          décider au moment de la copie.
   - id: "move-many-sources"
     type: "workflow"
     exercise_type: "simple-shell-sim"
     difficulty: "intermediate"
     tools: []
-    prompt: |-
-      Déplace rouge.txt et bleu.txt dans le dossier collecte, qui
-      existe et ne contient pas ces noms. Laisse vert.txt en place
-      et fais le déplacement en une commande.
     answer:
+      scope: "shared"
       primary: "mv rouge.txt bleu.txt collecte/"
-      accepted:
-        - "mv bleu.txt rouge.txt collecte/"
-        - "mv rouge.txt bleu.txt collecte"
-        - "mv bleu.txt rouge.txt collecte"
-    explanation: |-
-      Avec plusieurs sources, le dernier argument de mv doit être
-      un répertoire. Les deux noms explicites laissent vert.txt
-      hors de l’opération.
+      accepted: ["mv bleu.txt rouge.txt collecte/", "mv rouge.txt bleu.txt collecte", "mv bleu.txt rouge.txt collecte"]
+    text:
+      en:
+        prompt: >-
+          Move rouge.txt and bleu.txt into collecte, which exists and contains neither name. Leave
+          vert.txt in place and move the two files in one command.
+        explanation: >-
+          With multiple sources, the last argument to mv must be a directory. Listing the two names
+          explicitly leaves vert.txt outside the operation.
+      fr:
+        prompt: |-
+          Déplace rouge.txt et bleu.txt dans le dossier collecte, qui
+          existe et ne contient pas ces noms. Laisse vert.txt en place
+          et fais le déplacement en une commande.
+        explanation: |-
+          Avec plusieurs sources, le dernier argument de mv doit être
+          un répertoire. Les deux noms explicites laissent vert.txt
+          hors de l’opération.
   - id: "copy-preserve-times"
     type: "workflow"
     exercise_type: "simple-shell-sim"
     difficulty: "intermediate"
     tools: []
-    prompt: |-
-      Sur macOS, copie ton fichier ordinaire source.txt au même
-      endroit sous le nom libre copie.txt. Préserve sur la copie
-      les dates d’accès et de modification de la source.
     answer:
+      scope: "shared"
       primary: "cp -p source.txt copie.txt"
-      accepted:
-        - "cp -p ./source.txt ./copie.txt"
-    explanation: |-
-      L’option -p demande notamment de préserver les dates d’accès
-      et de modification. Une copie ordinaire ne garantit pas ces
-      dates sur le nouveau fichier.
+      accepted: ["cp -p ./source.txt ./copie.txt"]
+    text:
+      en:
+        prompt: >-
+          On macOS, copy your regular file source.txt to the same directory under the unused name
+          copie.txt. Preserve the source file's access and modification timestamps on the copy.
+        explanation: >-
+          Among other attributes, -p preserves access and modification times. An ordinary copy does not
+          guarantee those timestamps on the new file.
+      fr:
+        prompt: |-
+          Sur macOS, copie ton fichier ordinaire source.txt au même
+          endroit sous le nom libre copie.txt. Préserve sur la copie
+          les dates d’accès et de modification de la source.
+        explanation: |-
+          L’option -p demande notamment de préserver les dates d’accès
+          et de modification. Une copie ordinaire ne garantit pas ces
+          dates sur le nouveau fichier.
   - id: "link-relative-target"
     type: "workflow"
     exercise_type: "simple-shell-sim"
     difficulty: "intermediate"
     tools: []
-    prompt: |-
-      Depuis /atelier, crée le lien symbolique vues/fiche, nom
-      libre, vers /atelier/source/fiche.txt. Les deux dossiers
-      existent et ne sont pas des liens. Stocke le plus court
-      chemin relatif.
     answer:
+      scope: "shared"
       primary: "ln -s ../source/fiche.txt vues/fiche"
-      accepted:
-        - "ln -s ../source/fiche.txt ./vues/fiche"
-    explanation: |-
-      ln -s stocke le texte de la cible tel quel. Lors de l’accès,
-      ce chemin part de /atelier/vues, le dossier qui contient le
-      lien, et non du répertoire où la commande a été saisie.
+      accepted: ["ln -s ../source/fiche.txt ./vues/fiche"]
+    text:
+      en:
+        prompt: >-
+          From /atelier, create the symbolic link vues/fiche, an unused name, pointing to
+          /atelier/source/fiche.txt. Both directories exist and neither is a link. Store the shortest
+          relative path.
+        explanation: >-
+          ln -s stores the target text as given. When the link is accessed, the path is resolved from
+          /atelier/vues, the directory containing the link, regardless of where the command was entered.
+      fr:
+        prompt: |-
+          Depuis /atelier, crée le lien symbolique vues/fiche, nom
+          libre, vers /atelier/source/fiche.txt. Les deux dossiers
+          existent et ne sont pas des liens. Stocke le plus court
+          chemin relatif.
+        explanation: |-
+          ln -s stocke le texte de la cible tel quel. Lors de l’accès,
+          ce chemin part de /atelier/vues, le dossier qui contient le
+          lien, et non du répertoire où la commande a été saisie.
   - id: "readlink-stored-target"
     type: "workflow"
     exercise_type: "simple-shell-sim"
     difficulty: "intermediate"
     tools: []
-    prompt: |-
-      Sur macOS, raccourci est un lien symbolique. Affiche seulement
-      le chemin stocké dans ce lien, sans le convertir en chemin
-      absolu ni vérifier que la cible existe.
     answer:
+      scope: "shared"
       primary: "readlink raccourci"
-      accepted:
-        - "readlink ./raccourci"
-    explanation: |-
-      readlink sans option lit la chaîne stockée dans le lien.
-      Elle peut être relative ou désigner un fichier absent.
+      accepted: ["readlink ./raccourci"]
+    text:
+      en:
+        prompt: >-
+          On macOS, raccourci is a symbolic link. Display only the path stored in the link, without
+          resolving it to an absolute path or checking that its target exists.
+        explanation: >-
+          Without options, readlink displays the string stored in the link. It can be a relative path or
+          name a missing file.
+      fr:
+        prompt: |-
+          Sur macOS, raccourci est un lien symbolique. Affiche seulement
+          le chemin stocké dans ce lien, sans le convertir en chemin
+          absolu ni vérifier que la cible existe.
+        explanation: |-
+          readlink sans option lit la chaîne stockée dans le lien.
+          Elle peut être relative ou désigner un fichier absent.
   - id: "chmod-two-classes"
     type: "workflow"
     exercise_type: "simple-shell-sim"
     difficulty: "intermediate"
     tools: []
-    prompt: |-
-      Tu possèdes bilan.txt, fichier ordinaire du groupe équipe en
-      mode 0622, sans ACL ni bit spécial, dans un dossier traversable.
-      Ajoute la lecture au groupe et retire l’écriture aux autres
-      par deux changements ciblés en une commande.
     answer:
+      scope: "shared"
       primary: "chmod g+r,o-w bilan.txt"
-      accepted:
-        - "chmod o-w,g+r bilan.txt"
-    explanation: |-
-      Les clauses séparées par une virgule visent des classes
-      distinctes. Le groupe garde son droit d’écriture ; les
-      autres perdent uniquement le leur.
+      accepted: ["chmod o-w,g+r bilan.txt"]
+    text:
+      en:
+        prompt: >-
+          You own bilan.txt, a regular file in group équipe with mode 0622 and no ACL or special bits, in
+          a traversable directory. Add read permission for the group and remove write permission for
+          others, making two targeted changes in one command.
+        explanation: >-
+          Comma-separated clauses target different classes. The group keeps its write permission and
+          others lose only their write permission.
+      fr:
+        prompt: |-
+          Tu possèdes bilan.txt, fichier ordinaire du groupe équipe en
+          mode 0622, sans ACL ni bit spécial, dans un dossier traversable.
+          Ajoute la lecture au groupe et retire l’écriture aux autres
+          par deux changements ciblés en une commande.
+        explanation: |-
+          Les clauses séparées par une virgule visent des classes
+          distinctes. Le groupe garde son droit d’écriture ; les
+          autres perdent uniquement le leur.
   - id: "interpret-octal-mode"
     type: "concept"
     exercise_type: "free-answer"
     difficulty: "intermediate"
     tools: []
-    prompt: |-
-      Un fichier ordinaire est en mode 0651, sans ACL ni bit spécial.
-      Écris ses neuf caractères de permissions, sans le caractère
-      de type.
     answer:
+      scope: "shared"
       primary: "rw-r-x--x"
-    explanation: |-
-      6 donne lecture et écriture, 5 lecture et exécution,
-      et 1 exécution seule. L’ordre est propriétaire, groupe,
-      puis autres.
+    text:
+      en:
+        prompt: >-
+          A regular file has mode 0651, with no ACL or special bits. Write its nine permission characters,
+          omitting the file type character.
+        explanation: >-
+          6 grants read and write, 5 grants read and execute, and 1 grants execute only. The order is
+          owner, group, then others.
+      fr:
+        prompt: |-
+          Un fichier ordinaire est en mode 0651, sans ACL ni bit spécial.
+          Écris ses neuf caractères de permissions, sans le caractère
+          de type.
+        explanation: |-
+          6 donne lecture et écriture, 5 lecture et exécution,
+          et 1 exécution seule. L’ordre est propriétaire, groupe,
+          puis autres.
   - id: "missing-directory-search"
     type: "concept"
     exercise_type: "free-answer"
     difficulty: "intermediate"
     tools: []
-    prompt: |-
-      Nina appartient à doc. Le dossier /atelier/coffre (Lina:doc)
-      est en 0740, et note.txt dedans (Lina:doc) en 0640. Nina peut
-      traverser les autres parents ; ni ACL ni bit spécial. Quel
-      droit lui manque sur coffre pour lire note.txt par son chemin ?
     answer:
-      primary: "Exécution"
-      accepted:
-        - "x"
-        - "traversée"
-        - "execution"
-        - "exécution"
-    explanation: |-
-      Pour traverser un répertoire, il faut son droit d’exécution.
-      La lecture du dossier permet d’énumérer ses noms, mais ne
-      suffit pas pour atteindre le fichier qui s’y trouve.
+      scope: "localized"
+      accepted: ["x"]
+    text:
+      en:
+        prompt: >-
+          Nina belongs to doc. The directory /atelier/coffre (Lina:doc) has mode 0740 and note.txt inside
+          it (Lina:doc) has mode 0640. Nina can traverse the other parent directories. There are no ACLs
+          or special bits. Which permission does she lack on coffre to read note.txt by its path?
+        explanation: >-
+          Traversing a directory requires execute permission. Read permission on the directory lets Nina
+          list its entry names. Reaching the file also requires search permission.
+        answer:
+          primary: "Execute permission"
+          accepted: ["execute", "execution", "search", "search permission", "traverse", "traverse permission", "traversal"]
+      fr:
+        prompt: |-
+          Nina appartient à doc. Le dossier /atelier/coffre (Lina:doc)
+          est en 0740, et note.txt dedans (Lina:doc) en 0640. Nina peut
+          traverser les autres parents ; ni ACL ni bit spécial. Quel
+          droit lui manque sur coffre pour lire note.txt par son chemin ?
+        explanation: |-
+          Pour traverser un répertoire, il faut son droit d’exécution.
+          La lecture du dossier permet d’énumérer ses noms, mais ne
+          suffit pas pour atteindre le fichier qui s’y trouve.
+        answer:
+          primary: "Exécution"
+          accepted: ["traversée", "execution", "exécution"]
   - id: "remove-symlink-only"
     type: "concept"
     exercise_type: "multiple-choice"
     difficulty: "advanced"
     tools: []
-    prompt: |-
-      Dans un dossier dont tu es propriétaire (toi:doc, 0700), acces
-      est un lien vers le fichier ordinaire fiche.txt (toi:doc, 0644)
-      du même dossier, sans restriction supplémentaire. Si tu
-      supprimes acces sans barre oblique finale, que reste-t-il ?
-    choices:
-      - "Les deux noms disparaissent."
-      - "Seul fiche.txt disparaît."
-      - "Seul acces disparaît."
+    choices: ["choice-1", "choice-2", "choice-3"]
     answer:
-      primary: "Seul acces disparaît."
-    explanation: |-
-      La suppression vise l’entrée du lien symbolique. Le fichier
-      fiche.txt reste accessible par son propre nom, car ce chemin
-      n’a pas été supprimé.
+      choice_id: "choice-3"
+    text:
+      en:
+        prompt: >-
+          In a directory you own (toi:doc, 0700), acces is a link to the regular file fiche.txt (toi:doc,
+          0644) in the same directory, with no additional restrictions. If you remove acces without a
+          trailing slash, what remains?
+        explanation: >-
+          The operation removes the symbolic link entry. fiche.txt remains accessible by its own name
+          because that path was left in place.
+        choices:
+          choice-1: "Both names disappear."
+          choice-2: "Only fiche.txt disappears."
+          choice-3: "Only acces disappears."
+      fr:
+        prompt: |-
+          Dans un dossier dont tu es propriétaire (toi:doc, 0700), acces
+          est un lien vers le fichier ordinaire fiche.txt (toi:doc, 0644)
+          du même dossier, sans restriction supplémentaire. Si tu
+          supprimes acces sans barre oblique finale, que reste-t-il ?
+        explanation: |-
+          La suppression vise l’entrée du lien symbolique. Le fichier
+          fiche.txt reste accessible par son propre nom, car ce chemin
+          n’a pas été supprimé.
+        choices:
+          choice-1: "Les deux noms disparaissent."
+          choice-2: "Seul fiche.txt disparaît."
+          choice-3: "Seul acces disparaît."
   - id: "umask-file-and-directory"
     type: "concept"
     exercise_type: "free-answer"
     difficulty: "advanced"
     tools: []
-    prompt: |-
-      Sous Linux, un programme demande 0666 pour un fichier ordinaire
-      et 0777 pour un dossier neuf. Le masque vaut 0027, le parent
-      n’a ni ACL par défaut ni bit spécial. Donne les deux modes
-      obtenus, fichier puis dossier, trois chiffres séparés par un
-      espace.
     answer:
+      scope: "shared"
       primary: "640 750"
-    explanation: |-
-      Le masque retire des bits : mode demandé ET complément du
-      masque. On obtient 0640 pour le fichier et 0750 pour le
-      dossier. Ce n’est pas une soustraction octale.
+    text:
+      en:
+        prompt: >-
+          On Linux, a program requests mode 0666 for a regular file and 0777 for a new directory. The mask
+          is 0027, and the parent has no default ACL or special bits. Give the resulting modes for the
+          file and then the directory, as three digits each separated by a space.
+        explanation: >-
+          The mask clears bits. Compute the requested mode bitwise AND the complement of the mask to get
+          0640 for the file and 0750 for the directory. Octal subtraction would be a different operation.
+      fr:
+        prompt: |-
+          Sous Linux, un programme demande 0666 pour un fichier ordinaire
+          et 0777 pour un dossier neuf. Le masque vaut 0027, le parent
+          n’a ni ACL par défaut ni bit spécial. Donne les deux modes
+          obtenus, fichier puis dossier, trois chiffres séparés par un
+          espace.
+        explanation: |-
+          Le masque retire des bits : mode demandé ET complément du
+          masque. On obtient 0640 pour le fichier et 0750 pour le
+          dossier. Ce n’est pas une soustraction octale.
   - id: "unlink-vs-write"
     type: "concept"
     exercise_type: "multiple-choice"
     difficulty: "advanced"
     tools: []
-    prompt: |-
-      Sous Linux, tu possèdes depot (toi:doc, 0700) et peux
-      traverser ses parents. Tu n’es ni root ni membre de qa ;
-      essai.txt (Lina:qa, 0444) est un fichier ordinaire de depot.
-      Sans ACL, bit spécial ni autre restriction, lesquels de ces
-      actes sont permis : écrire en place ou supprimer le nom ?
-    choices:
-      - "Les deux gestes."
-      - "Modifier le contenu seulement."
-      - "Supprimer le nom seulement."
-      - "Aucun des deux gestes."
+    choices: ["choice-1", "choice-2", "choice-3", "choice-4"]
     answer:
-      primary: "Supprimer le nom seulement."
-    explanation: |-
-      Écrire en place nécessite l’écriture sur le fichier.
-      Supprimer son nom nécessite l’écriture et la traversée du
-      parent. Ici, seul le second geste est autorisé.
+      choice_id: "choice-3"
+    text:
+      en:
+        prompt: >-
+          On Linux, you own depot (toi:doc, 0700) and can traverse its parent directories. You are neither
+          root nor a member of qa. essai.txt (Lina:qa, 0444) is a regular file in depot. With no ACL,
+          special bits, or other restrictions, which actions are allowed, writing the file in place or
+          removing its name?
+        explanation: >-
+          Writing in place requires write permission on the file. Removing its name requires write and
+          search permissions on the parent. Here, only removal is allowed.
+        choices:
+          choice-1: "Both actions."
+          choice-2: "Only modifying the contents."
+          choice-3: "Only removing the name."
+          choice-4: "Neither action."
+      fr:
+        prompt: |-
+          Sous Linux, tu possèdes depot (toi:doc, 0700) et peux
+          traverser ses parents. Tu n’es ni root ni membre de qa ;
+          essai.txt (Lina:qa, 0444) est un fichier ordinaire de depot.
+          Sans ACL, bit spécial ni autre restriction, lesquels de ces
+          actes sont permis : écrire en place ou supprimer le nom ?
+        explanation: |-
+          Écrire en place nécessite l’écriture sur le fichier.
+          Supprimer son nom nécessite l’écriture et la traversée du
+          parent. Ici, seul le second geste est autorisé.
+        choices:
+          choice-1: "Les deux gestes."
+          choice-2: "Modifier le contenu seulement."
+          choice-3: "Supprimer le nom seulement."
+          choice-4: "Aucun des deux gestes."
   - id: "sticky-shared-directory"
     type: "concept"
     exercise_type: "multiple-choice"
     difficulty: "advanced"
     tools: []
-    prompt: |-
-      Sous Linux, tu n’es pas root. Dans /echange (root:doc, 1777),
-      mon.txt t’appartient et autre.txt appartient à Lina ; les deux
-      sont des fichiers ordinaires du groupe doc, en 0666. Sans ACL
-      ni autre restriction, quels fichiers peux-tu supprimer ?
-    choices:
-      - "Les deux fichiers."
-      - "Mon fichier seulement."
-      - "Aucun des deux fichiers."
+    choices: ["choice-1", "choice-2", "choice-3"]
     answer:
-      primary: "Mon fichier seulement."
-    explanation: |-
-      Dans un dossier avec sticky bit, les droits du parent ne
-      suffisent pas. Sans privilège, seuls le propriétaire du
-      fichier ou celui du dossier peuvent supprimer l’entrée.
+      choice_id: "choice-2"
+    text:
+      en:
+        prompt: >-
+          On Linux, you are not root. In /echange (root:doc, 1777), you own mon.txt and Lina owns
+          autre.txt. Both are regular files in group doc with mode 0666. With no ACL or other
+          restrictions, which files can you remove?
+        explanation: >-
+          In a directory with the sticky bit set, the parent's permissions alone are insufficient. Without
+          privilege, only the file owner or directory owner can remove the entry.
+        choices:
+          choice-1: "Both files."
+          choice-2: "Only my file."
+          choice-3: "Neither file."
+      fr:
+        prompt: |-
+          Sous Linux, tu n’es pas root. Dans /echange (root:doc, 1777),
+          mon.txt t’appartient et autre.txt appartient à Lina ; les deux
+          sont des fichiers ordinaires du groupe doc, en 0666. Sans ACL
+          ni autre restriction, quels fichiers peux-tu supprimer ?
+        explanation: |-
+          Dans un dossier avec sticky bit, les droits du parent ne
+          suffisent pas. Sans privilège, seuls le propriétaire du
+          fichier ou celui du dossier peuvent supprimer l’entrée.
+        choices:
+          choice-1: "Les deux fichiers."
+          choice-2: "Mon fichier seulement."
+          choice-3: "Aucun des deux fichiers."
   - id: "setgid-inherit-group"
     type: "concept"
     exercise_type: "free-answer"
     difficulty: "advanced"
     tools: []
-    prompt: |-
-      Sous Linux, Nora a pour groupe principal bleu et appartient
-      à atelier. Dans /projet (Lina:atelier, 2775), elle crée un
-      fichier ordinaire. Il n’y a ni ACL ni restriction supplémentaire.
-      Quel groupe possédera le nouveau fichier ?
     answer:
+      scope: "shared"
       primary: "atelier"
-    explanation: |-
-      Sous Linux, le bit setgid du répertoire fait hériter son
-      groupe aux nouvelles entrées. Le groupe du fichier est donc
-      atelier, même si le groupe principal de Nora est bleu.
+    text:
+      en:
+        prompt: >-
+          On Linux, Nora's primary group is bleu and she belongs to atelier. She creates a regular file in
+          /projet (Lina:atelier, 2775). There are no ACLs or additional restrictions. Which group will own
+          the new file?
+        explanation: >-
+          On Linux, the setgid bit on a directory makes new entries inherit that directory's group. The
+          new file therefore belongs to atelier, even though Nora's primary group is bleu.
+      fr:
+        prompt: |-
+          Sous Linux, Nora a pour groupe principal bleu et appartient
+          à atelier. Dans /projet (Lina:atelier, 2775), elle crée un
+          fichier ordinaire. Il n’y a ni ACL ni restriction supplémentaire.
+          Quel groupe possédera le nouveau fichier ?
+        explanation: |-
+          Sous Linux, le bit setgid du répertoire fait hériter son
+          groupe aux nouvelles entrées. Le groupe du fichier est donc
+          atelier, même si le groupe principal de Nora est bleu.
   - id: "move-relative-symlink"
     type: "concept"
     exercise_type: "free-answer"
     difficulty: "advanced"
     tools: []
-    prompt: |-
-      Le lien /atelier/vues/plan stocke ../source/plan.txt. Tu
-      déplaces le lien lui-même vers /atelier/archives/vues/plan,
-      nom libre sur le même volume. Les dossiers existent et ne sont
-      pas des liens. Quel chemin absolu ce lien tente-t-il d’ouvrir ?
     answer:
+      scope: "shared"
       primary: "/atelier/archives/source/plan.txt"
-    explanation: |-
-      Déplacer le lien ne réécrit pas le chemin stocké. Celui-ci
-      part maintenant de /atelier/archives/vues. Il remonte vers
-      archives avant de chercher source/plan.txt.
+    text:
+      en:
+        prompt: >-
+          The link /atelier/vues/plan stores ../source/plan.txt. You move the link itself to
+          /atelier/archives/vues/plan, an unused name on the same volume. The directories exist and are
+          not links. What absolute path does that link now try to open?
+        explanation: >-
+          Moving the link preserves the stored path. The path now starts from /atelier/archives/vues. It
+          moves up to archives, then looks for source/plan.txt.
+      fr:
+        prompt: |-
+          Le lien /atelier/vues/plan stocke ../source/plan.txt. Tu
+          déplaces le lien lui-même vers /atelier/archives/vues/plan,
+          nom libre sur le même volume. Les dossiers existent et ne sont
+          pas des liens. Quel chemin absolu ce lien tente-t-il d’ouvrir ?
+        explanation: |-
+          Déplacer le lien ne réécrit pas le chemin stocké. Celui-ci
+          part maintenant de /atelier/archives/vues. Il remonte vers
+          archives avant de chercher source/plan.txt.
   - id: "hardlink-after-replace"
     type: "concept"
     exercise_type: "multiple-choice"
     difficulty: "advanced"
     tools: []
-    prompt: |-
-      rapport et temoin sont deux liens physiques du même fichier
-      ordinaire. vue est un lien symbolique vers rapport. Un fichier
-      neuf au contenu différent remplace rapport par renommage sur
-      le même volume. Quels noms donnent encore l’ancien contenu ?
-    choices:
-      - "temoin et vue."
-      - "vue seulement."
-      - "temoin seulement."
-      - "Aucun des deux."
+    choices: ["choice-1", "choice-2", "choice-3", "choice-4"]
     answer:
-      primary: "temoin seulement."
-    explanation: |-
-      temoin désigne toujours l’inode d’origine. vue suit le nom
-      rapport, qui désigne maintenant le nouvel inode. Un
-      renommage de remplacement n’écrit pas dans l’ancien fichier.
+      choice_id: "choice-3"
+    text:
+      en:
+        prompt: >-
+          rapport and temoin are two hard links to the same regular file. vue is a symbolic link to
+          rapport. A new file with different contents replaces rapport by a rename on the same volume.
+          Which names still give the old contents?
+        explanation: >-
+          temoin still points to the original inode. vue follows the name rapport, which now points to the
+          new inode. Replacing a name by renaming does not write to the old file.
+        choices:
+          choice-1: "temoin and vue."
+          choice-2: "Only vue."
+          choice-3: "Only temoin."
+          choice-4: "Neither name."
+      fr:
+        prompt: |-
+          rapport et temoin sont deux liens physiques du même fichier
+          ordinaire. vue est un lien symbolique vers rapport. Un fichier
+          neuf au contenu différent remplace rapport par renommage sur
+          le même volume. Quels noms donnent encore l’ancien contenu ?
+        explanation: |-
+          temoin désigne toujours l’inode d’origine. vue suit le nom
+          rapport, qui désigne maintenant le nouvel inode. Un
+          renommage de remplacement n’écrit pas dans l’ancien fichier.
+        choices:
+          choice-1: "temoin et vue."
+          choice-2: "vue seulement."
+          choice-3: "temoin seulement."
+          choice-4: "Aucun des deux."
   - id: "chmod-conditional-search"
     type: "workflow"
     exercise_type: "simple-shell-sim"
     difficulty: "advanced"
     tools: []
-    prompt: |-
-      Tu possèdes toute l’arborescence depot, groupe doc, sans lien,
-      ACL ni bit spécial. Les dossiers sont en 0700, les documents
-      en 0640 et les scripts en 0740. En une commande récursive,
-      donne au groupe la traversée des dossiers et l’exécution des
-      seuls fichiers déjà exécutables, sans toucher aux autres bits.
     answer:
+      scope: "shared"
       primary: "chmod -R g+X depot"
-      accepted:
-        - "chmod -R g+X ./depot"
-    explanation: |-
-      X ajoute le droit aux dossiers et aux fichiers qui ont déjà
-      un bit d’exécution. Un x minuscule l’ajouterait aussi aux
-      documents.
+      accepted: ["chmod -R g+X ./depot"]
+    text:
+      en:
+        prompt: >-
+          You own the entire depot tree, in group doc, with no links, ACLs, or special bits. The
+          directories have mode 0700, documents 0640, and scripts 0740. In one recursive command, grant
+          the group search permission on directories and execute permission only on files that are already
+          executable. Preserve the other bits.
+        explanation: >-
+          X grants permission on directories and on files that already have an execute bit set. Lowercase
+          x would also grant execute permission on the documents.
+      fr:
+        prompt: |-
+          Tu possèdes toute l’arborescence depot, groupe doc, sans lien,
+          ACL ni bit spécial. Les dossiers sont en 0700, les documents
+          en 0640 et les scripts en 0740. En une commande récursive,
+          donne au groupe la traversée des dossiers et l’exécution des
+          seuls fichiers déjà exécutables, sans toucher aux autres bits.
+        explanation: |-
+          X ajoute le droit aux dossiers et aux fichiers qui ont déjà
+          un bit d’exécution. Un x minuscule l’ajouterait aussi aux
+          documents.
   - id: "copy-exact-destination-gnu"
     type: "workflow"
     exercise_type: "simple-shell-sim"
     difficulty: "advanced"
     tools: []
-    prompt: |-
-      Sous GNU/Linux, plan.txt est un fichier ordinaire et cible
-      est un dossier accessible, sans plan.txt dedans. Écris une
-      commande de copie qui traite cible comme le nom exact du
-      fichier à écrire et échoue si c’est un dossier.
     answer:
+      scope: "shared"
       primary: "cp -T plan.txt cible"
-      accepted:
-        - "cp --no-target-directory plan.txt cible"
-    explanation: |-
-      Avec -T, GNU cp ne traite pas le dernier opérande comme
-      un dossier de destination. Un fichier ordinaire ne peut
-      pas écraser un dossier : aucun fichier n’y est créé.
+      accepted: ["cp --no-target-directory plan.txt cible"]
+    text:
+      en:
+        prompt: >-
+          On GNU/Linux, plan.txt is a regular file and cible is an accessible directory that does not
+          contain plan.txt. Write a copy command that treats cible as the exact filename to write and
+          fails because it is a directory.
+        explanation: >-
+          With -T, GNU cp treats the last operand as the exact destination. A regular file cannot
+          overwrite a directory, so no file is created inside it.
+      fr:
+        prompt: |-
+          Sous GNU/Linux, plan.txt est un fichier ordinaire et cible
+          est un dossier accessible, sans plan.txt dedans. Écris une
+          commande de copie qui traite cible comme le nom exact du
+          fichier à écrire et échoue si c’est un dossier.
+        explanation: |-
+          Avec -T, GNU cp ne traite pas le dernier opérande comme
+          un dossier de destination. Un fichier ordinaire ne peut
+          pas écraser un dossier : aucun fichier n’y est créé.
   - id: "stat-mode-macos"
     type: "workflow"
     exercise_type: "simple-shell-sim"
     difficulty: "advanced"
     tools: []
-    prompt: |-
-      Tu portes un contrôle de GNU/Linux vers macOS. Avec l’outil
-      natif d’inspection des métadonnées, affiche uniquement le
-      mode octal du fichier ordinaire fiche.txt, sans le type ni
-      le nom, sur une ligne.
     answer:
+      scope: "shared"
       primary: "stat -f %OLp fiche.txt"
-      accepted:
-        - "stat -f '%OLp' fiche.txt"
-        - "stat -f \"%OLp\" fiche.txt"
-    explanation: |-
-      Sur macOS, -f choisit le format ; %OLp affiche en octal la
-      partie permissions du mode. GNU stat demande le format avec
-      -c et utilise %a pour les droits en octal.
+      accepted: ["stat -f '%OLp' fiche.txt", "stat -f \"%OLp\" fiche.txt"]
+    text:
+      en:
+        prompt: >-
+          You are porting a check from GNU/Linux to macOS. With the native metadata inspection tool,
+          display only the octal mode of the regular file fiche.txt on one line, omitting its type and
+          name.
+        explanation: >-
+          On macOS, -f selects the format and %OLp displays the permission part of the mode in octal. GNU
+          stat takes the format with -c and uses %a for octal permissions.
+      fr:
+        prompt: |-
+          Tu portes un contrôle de GNU/Linux vers macOS. Avec l’outil
+          natif d’inspection des métadonnées, affiche uniquement le
+          mode octal du fichier ordinaire fiche.txt, sans le type ni
+          le nom, sur une ligne.
+        explanation: |-
+          Sur macOS, -f choisit le format ; %OLp affiche en octal la
+          partie permissions du mode. GNU stat demande le format avec
+          -c et utilise %a pour les droits en octal.
   - id: "remove-tree-with-confirmation"
     type: "workflow"
     exercise_type: "simple-shell-sim"
     difficulty: "intermediate"
     tools: []
-    prompt: |-
-      Dans le dossier courant, tu as vérifié que cache-sortie et
-      tout son contenu sont jetables. Supprime uniquement cet
-      arbre et demande confirmation pendant le parcours.
     answer:
+      scope: "shared"
       primary: "rm -ri ./cache-sortie"
-      accepted:
-        - "rm -ir ./cache-sortie"
-        - "rm -r -i ./cache-sortie"
-        - "rm -R -i ./cache-sortie"
-        - "rm -ri cache-sortie"
-    explanation: |-
-      -r ou -R descend dans le dossier. -i demande confirmation
-      pendant le parcours. Une réponse négative peut laisser
-      une partie de l’arbre en place. Le chemin désigne un
-      seul arbre, sans motif qui pourrait élargir la sélection.
+      accepted: ["rm -ir ./cache-sortie", "rm -r -i ./cache-sortie", "rm -R -i ./cache-sortie", "rm -ri cache-sortie"]
+    text:
+      en:
+        prompt: >-
+          In the current directory, you have verified that cache-sortie and all its contents can be
+          discarded. Remove only this tree and prompt for confirmation while traversing it.
+        explanation: >-
+          -r or -R descends into the directory. -i asks for confirmation during the traversal. A negative
+          answer may leave part of the tree in place. The path identifies a single tree and uses no
+          pattern that could match additional entries.
+      fr:
+        prompt: |-
+          Dans le dossier courant, tu as vérifié que cache-sortie et
+          tout son contenu sont jetables. Supprime uniquement cet
+          arbre et demande confirmation pendant le parcours.
+        explanation: |-
+          -r ou -R descend dans le dossier. -i demande confirmation
+          pendant le parcours. Une réponse négative peut laisser
+          une partie de l’arbre en place. Le chemin désigne un
+          seul arbre, sans motif qui pourrait élargir la sélection.
   - id: "copy-tree-keep-symlinks"
     type: "workflow"
     exercise_type: "simple-shell-sim"
     difficulty: "intermediate"
     tools: []
-    prompt: |-
-      Copie config et ses descendants sous le nom libre
-      config-copie. Un lien symbolique dans config pointe hors
-      du dossier. Reproduis les liens en gardant le chemin
-      inscrit dans chacun, sans copier les fichiers ciblés.
     answer:
+      scope: "shared"
       primary: "cp -RP config config-copie"
-      accepted:
-        - "cp -PR config config-copie"
-        - "cp -R -P config config-copie"
-        - "cp -P -R config config-copie"
-    explanation: |-
-      -R copie l’arbre. Avec -P, les liens sources sont copiés
-      tels quels. GNU cp préserve déjà les liens avec -R seul
-      par défaut. POSIX laisse ce choix à l’implémentation si
-      aucune option de suivi n’est précisée.
+      accepted: ["cp -PR config config-copie", "cp -R -P config config-copie", "cp -P -R config config-copie"]
+    text:
+      en:
+        prompt: >-
+          Copy config and its descendants under the unused name config-copie. A symbolic link in config
+          points outside the directory. Reproduce the links with their stored paths, leaving the target
+          files out of the copy.
+        explanation: >-
+          -R copies the tree. With -P, source links are copied as links. GNU cp already preserves symbolic
+          links with -R alone by default. POSIX leaves the choice to the implementation if you omit the
+          link-following options.
+      fr:
+        prompt: |-
+          Copie config et ses descendants sous le nom libre
+          config-copie. Un lien symbolique dans config pointe hors
+          du dossier. Reproduis les liens en gardant le chemin
+          inscrit dans chacun, sans copier les fichiers ciblés.
+        explanation: |-
+          -R copie l’arbre. Avec -P, les liens sources sont copiés
+          tels quels. GNU cp préserve déjà les liens avec -R seul
+          par défaut. POSIX laisse ce choix à l’implémentation si
+          aucune option de suivi n’est précisée.
   - id: "chmod-exact-config-mode"
     type: "workflow"
     exercise_type: "simple-shell-sim"
     difficulty: "intermediate"
     tools: []
-    prompt: |-
-      Tu possèdes service.conf, un fichier ordinaire sans ACL
-      ni bit spécial. Règle ses droits pour que le propriétaire
-      puisse lire et écrire, le groupe lire, et les autres
-      n’aient aucun droit.
     answer:
+      scope: "shared"
       primary: "chmod 640 service.conf"
-      accepted:
-        - "chmod 0640 service.conf"
-        - "chmod u=rw,g=r,o= service.conf"
-    explanation: |-
-      6 vaut lecture et écriture, 4 vaut lecture, 0 retire
-      tous les droits de la classe. Un mode numérique fixe
-      les trois classes, comme les trois affectations avec =.
+      accepted: ["chmod 0640 service.conf", "chmod u=rw,g=r,o= service.conf"]
+    text:
+      en:
+        prompt: >-
+          You own service.conf, a regular file with no ACL or special bits. Set its permissions so the
+          owner can read and write, the group can read, and others have no access.
+        explanation: >-
+          6 means read and write, 4 means read, and 0 clears all permissions for that class. A numeric
+          mode sets all three classes, as do three assignments with =.
+      fr:
+        prompt: |-
+          Tu possèdes service.conf, un fichier ordinaire sans ACL
+          ni bit spécial. Règle ses droits pour que le propriétaire
+          puisse lire et écrire, le groupe lire, et les autres
+          n’aient aucun droit.
+        explanation: |-
+          6 vaut lecture et écriture, 4 vaut lecture, 0 retire
+          tous les droits de la classe. Un mode numérique fixe
+          les trois classes, comme les trois affectations avec =.
   - id: "mkdir-private-mode"
     type: "workflow"
     exercise_type: "simple-shell-sim"
     difficulty: "beginner"
     tools: []
-    prompt: |-
-      Crée le dossier prive dans le dossier courant. Dès sa
-      création, réserve au propriétaire la lecture, l’écriture
-      et la traversée. Le nom est libre et le parent n’a pas
-      d’ACL par défaut.
     answer:
+      scope: "shared"
       primary: "mkdir -m 700 prive"
-      accepted:
-        - "mkdir -m 0700 prive"
-        - "mkdir -m u=rwx,go= prive"
-    explanation: |-
-      -m fixe les droits à la création. 700 accorde les trois
-      droits au propriétaire et aucun au groupe ou aux autres.
+      accepted: ["mkdir -m 0700 prive", "mkdir -m u=rwx,go= prive"]
+    text:
+      en:
+        prompt: >-
+          Create the directory prive in the current directory. From the moment it is created, only the
+          owner should be able to read, write, and traverse it. The name is unused and the parent has no
+          default ACL.
+        explanation: >-
+          -m sets permissions at creation. 700 grants all three permissions to the owner and none to the
+          group or others.
+      fr:
+        prompt: |-
+          Crée le dossier prive dans le dossier courant. Dès sa
+          création, réserve au propriétaire la lecture, l’écriture
+          et la traversée. Le nom est libre et le parent n’a pas
+          d’ACL par défaut.
+        explanation: |-
+          -m fixe les droits à la création. 700 accorde les trois
+          droits au propriétaire et aucun au groupe ou aux autres.
   - id: "du-directory-kib"
     type: "workflow"
     exercise_type: "simple-shell-sim"
     difficulty: "intermediate"
     tools: []
-    prompt: |-
-      Avant de libérer de la place, affiche sur une seule ligne
-      l’espace occupé sur disque par archives et son contenu.
-      Exprime le total en Kio.
     answer:
+      scope: "shared"
       primary: "du -sk archives"
-      accepted:
-        - "du -ks archives"
-        - "du -s -k archives"
-        - "du -k -s archives"
-    explanation: |-
-      du estime l’espace disque occupé par l’arbre. -s résume
-      le total et -k utilise des unités de 1 024 octets.
+      accepted: ["du -ks archives", "du -s -k archives", "du -k -s archives"]
+    text:
+      en:
+        prompt: >-
+          Before freeing space, display on one line the disk space used by archives and its contents.
+          Express the total in KiB.
+        explanation: "du estimates disk space used by the tree. -s reports the total and -k uses units of 1,024 bytes."
+      fr:
+        prompt: |-
+          Avant de libérer de la place, affiche sur une seule ligne
+          l’espace occupé sur disque par archives et son contenu.
+          Exprime le total en Kio.
+        explanation: |-
+          du estime l’espace disque occupé par l’arbre. -s résume
+          le total et -k utilise des unités de 1 024 octets.
   - id: "df-target-filesystem-kib"
     type: "workflow"
     exercise_type: "simple-shell-sim"
     difficulty: "intermediate"
     tools: []
-    prompt: |-
-      Avant une copie vers /mnt/backup/exports, affiche l’espace
-      disponible sur le système de fichiers de ce chemin
-      existant. Demande la présentation POSIX et des unités
-      de 1 024 octets.
     answer:
+      scope: "shared"
       primary: "df -Pk /mnt/backup/exports"
-      accepted:
-        - "df -kP /mnt/backup/exports"
-        - "df -P -k /mnt/backup/exports"
-        - "df -k -P /mnt/backup/exports"
-    explanation: |-
-      df prend le chemin comme repère pour choisir le système
-      de fichiers. -P fixe la présentation POSIX et -k règle
-      les unités. En locale C, Available indique l’espace libre.
+      accepted: ["df -kP /mnt/backup/exports", "df -P -k /mnt/backup/exports", "df -k -P /mnt/backup/exports"]
+    text:
+      en:
+        prompt: >-
+          Before copying files to /mnt/backup/exports, display the space available on the filesystem of
+          that existing path. Use the POSIX output format and units of 1,024 bytes.
+        explanation: >-
+          df uses the path to select the filesystem. -P selects the POSIX output format and -k sets the
+          units. In the C locale, Available shows the free space.
+      fr:
+        prompt: |-
+          Avant une copie vers /mnt/backup/exports, affiche l’espace
+          disponible sur le système de fichiers de ce chemin
+          existant. Demande la présentation POSIX et des unités
+          de 1 024 octets.
+        explanation: |-
+          df prend le chemin comme repère pour choisir le système
+          de fichiers. -P fixe la présentation POSIX et -k règle
+          les unités. En locale C, Available indique l’espace libre.
   - id: "move-cross-filesystem-interrupted"
     type: "concept"
     exercise_type: "multiple-choice"
     difficulty: "advanced"
     tools: []
-    prompt: |-
-      Tu interromps mv pendant le déplacement d’une archive
-      vers un nom libre sur un autre système de fichiers.
-      Pourquoi vérifier les deux chemins avant de recommencer ?
-    choices:
-      - "Le renommage est atomique entre les deux volumes."
-      - "Une copie et une suppression sont deux étapes distinctes."
-      - "La source est toujours supprimée avant la copie."
+    choices: ["choice-1", "choice-2", "choice-3"]
     answer:
-      primary: "Une copie et une suppression sont deux étapes distinctes."
-    explanation: |-
-      Entre deux systèmes de fichiers, mv peut copier puis
-      supprimer la source après réussite de la copie. Après
-      une interruption, vérifie la présence et l’intégrité des
-      fichiers avant de choisir comment reprendre.
+      choice_id: "choice-2"
+    text:
+      en:
+        prompt: >-
+          You interrupt mv while moving an archive to an unused name on another filesystem. Why should you
+          check both paths before retrying?
+        explanation: >-
+          Across filesystems, mv can copy the file and then delete the source once the copy succeeds.
+          After an interruption, check both files for presence and integrity before deciding how to
+          resume.
+        choices:
+          choice-1: "The rename is atomic across the two volumes."
+          choice-2: "Copying and removing are separate steps."
+          choice-3: "The source is always removed before the copy."
+      fr:
+        prompt: |-
+          Tu interromps mv pendant le déplacement d’une archive
+          vers un nom libre sur un autre système de fichiers.
+          Pourquoi vérifier les deux chemins avant de recommencer ?
+        explanation: |-
+          Entre deux systèmes de fichiers, mv peut copier puis
+          supprimer la source après réussite de la copie. Après
+          une interruption, vérifie la présence et l’intégrité des
+          fichiers avant de choisir comment reprendre.
+        choices:
+          choice-1: "Le renommage est atomique entre les deux volumes."
+          choice-2: "Une copie et une suppression sont deux étapes distinctes."
+          choice-3: "La source est toujours supprimée avant la copie."
   - id: "mktemp-work-directory"
     type: "workflow"
     exercise_type: "simple-shell-sim"
     difficulty: "intermediate"
     tools: []
-    prompt: |-
-      Le dossier /tmp existe et tu peux y créer des entrées. Avec mktemp
-      GNU ou BSD/macOS, crée un dossier de travail de préfixe cli-drill.,
-      au nom imprévisible, et affiche son chemin.
     answer:
+      scope: "shared"
       primary: "mktemp -d /tmp/cli-drill.XXXXXX"
-    explanation: |-
-      mktemp remplace les X, crée le dossier avec -d puis écrit
-      son chemin. Le nom est réservé dès la création.
+    text:
+      en:
+        prompt: >-
+          The directory /tmp exists and you can create entries in it. With GNU or BSD/macOS mktemp, create
+          a working directory with the prefix cli-drill. and an unpredictable name, then display its path.
+        explanation: >-
+          mktemp replaces the X characters, creates the directory with -d, then prints its path. Creating
+          the directory reserves its name.
+      fr:
+        prompt: |-
+          Le dossier /tmp existe et tu peux y créer des entrées. Avec mktemp
+          GNU ou BSD/macOS, crée un dossier de travail de préfixe cli-drill.,
+          au nom imprévisible, et affiche son chemin.
+        explanation: |-
+          mktemp remplace les X, crée le dossier avec -d puis écrit
+          son chemin. Le nom est réservé dès la création.
   - id: "ls-compare-file-inodes"
     type: "workflow"
     exercise_type: "simple-shell-sim"
     difficulty: "intermediate"
     tools: []
-    prompt: |-
-      Avant une édition, compare les numéros d’inode de brouillon.txt et
-      note.txt, deux fichiers ordinaires du même système de fichiers.
     answer:
+      scope: "shared"
       primary: "ls -i brouillon.txt note.txt"
       accepted: ["ls -li brouillon.txt note.txt"]
-    explanation: |-
-      Sur le même système de fichiers, deux entrées de même
-      numéro d’inode désignent le même objet.
+    text:
+      en:
+        prompt: >-
+          Before editing, compare the inode numbers of brouillon.txt and note.txt, two regular files on
+          the same filesystem.
+        explanation: "On the same filesystem, two entries with the same inode number refer to the same object."
+      fr:
+        prompt: |-
+          Avant une édition, compare les numéros d’inode de brouillon.txt et
+          note.txt, deux fichiers ordinaires du même système de fichiers.
+        explanation: |-
+          Sur le même système de fichiers, deux entrées de même
+          numéro d’inode désignent le même objet.
   - id: "rename-destination-write"
     type: "concept"
     exercise_type: "multiple-choice"
     difficulty: "advanced"
     tools: []
-    prompt: |-
-      Nora possède un fichier ordinaire et ses dossiers source (0700) et
-      destination (0500) sur le même volume. Pas d’ACL ni de bit spécial.
-      Le nom cible est libre. Quel droit manque pour le déplacement ?
-    choices:
-      - "L’écriture dans le dossier de destination."
-      - "L’écriture dans le contenu du fichier."
-      - "La traversée du dossier de destination."
+    choices: ["choice-1", "choice-2", "choice-3"]
     answer:
-      primary: "L’écriture dans le dossier de destination."
-    explanation: |-
-      Créer l’entrée cible exige l’écriture dans son dossier. Le
-      mode 0500 permet déjà à Nora de le traverser.
+      choice_id: "choice-1"
+    text:
+      en:
+        prompt: >-
+          Nora owns a regular file and its source directory (0700) and destination directory (0500) on the
+          same volume. There are no ACLs or special bits. The target name is unused. What permission is
+          missing for the move?
+        explanation: >-
+          Creating the target entry requires write permission in the destination directory. Mode 0500
+          already lets Nora traverse it.
+        choices:
+          choice-1: "Write permission in the destination directory."
+          choice-2: "Write permission on the file contents."
+          choice-3: "Search permission on the destination directory."
+      fr:
+        prompt: |-
+          Nora possède un fichier ordinaire et ses dossiers source (0700) et
+          destination (0500) sur le même volume. Pas d’ACL ni de bit spécial.
+          Le nom cible est libre. Quel droit manque pour le déplacement ?
+        explanation: |-
+          Créer l’entrée cible exige l’écriture dans son dossier. Le
+          mode 0500 permet déjà à Nora de le traverser.
+        choices:
+          choice-1: "L’écriture dans le dossier de destination."
+          choice-2: "L’écriture dans le contenu du fichier."
+          choice-3: "La traversée du dossier de destination."
   - id: "mv-macos-no-clobber"
     type: "workflow"
     exercise_type: "simple-shell-sim"
     difficulty: "intermediate"
     tools: []
-    prompt: |-
-      Avec le mv natif de macOS, tente de renommer brouillon.txt en
-      rapport.txt sans invite. Si rapport.txt existe déjà comme fichier
-      ordinaire, garde les deux fichiers tels quels.
     answer:
+      scope: "shared"
       primary: "mv -n brouillon.txt rapport.txt"
-    explanation: |-
-      Avec -n, ce mv saute une destination existante sans invite.
-      Les statuts de sortie varient selon la variante de mv.
+    text:
+      en:
+        prompt: >-
+          With native macOS mv, try to rename brouillon.txt to rapport.txt without prompting. If
+          rapport.txt already exists as a regular file, leave both files as they are.
+        explanation: >-
+          With -n, this version of mv skips an existing destination without prompting. Exit statuses vary
+          between versions of mv.
+      fr:
+        prompt: |-
+          Avec le mv natif de macOS, tente de renommer brouillon.txt en
+          rapport.txt sans invite. Si rapport.txt existe déjà comme fichier
+          ordinaire, garde les deux fichiers tels quels.
+        explanation: |-
+          Avec -n, ce mv saute une destination existante sans invite.
+          Les statuts de sortie varient selon la variante de mv.

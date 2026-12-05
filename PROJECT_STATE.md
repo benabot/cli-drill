@@ -820,11 +820,19 @@ compilés en croisé pendant le lot 4. Leur recette native reste à faire.
 
 ## Préparation du lancement public
 
-Le corpus est en français et la CLI/TUI mêle des libellés français et
-anglais. Le logiciel n'a pas encore de réglage de langue. La
-[spécification P3](docs/SPEC.md#politique-linguistique-p3) fixe le
-comportement futur, avec choix EN/FR persistant, préférences existantes
-préservées et progression JSON v1 commune.
+Au 5 décembre 2026, le checkout local `feat/p3-i18n-tui` affiche les
+13 chapitres et 446 exercices en anglais ou en français selon la préférence
+enregistrée. La CLI, la TUI et la capture dédiée utilisent la même projection
+du corpus, avec progression JSON v1 commune. Le chantier P3.3 local et les
+relectures restantes sont suivis dans le [backlog](TODO.md#p33--corpus-pédagogique).
+Le correctif de rendu du lot 4 a été confirmé par le mainteneur dans Ghostty.
+Une recette physique partielle du nouveau corpus a ensuite confirmé le premier
+exercice et son feedback en anglais, le passage en français, la conservation
+de l'acquis entre langues, la correction française et le défilement après
+redimensionnement. La relecture éditoriale complète et les vérifications
+physiques des QCM et des trois réponses naturelles restent ouvertes. Le
+mainteneur a demandé d'arrêter cette campagne de manipulations manuelles.
+[Compte rendu du rendu Ghostty](docs/P3_LOT4_RENDERING_FIX.md).
 
 Le retrait fonctionnel du scan et de la génération appartient aux travaux
 P0 intégrés. Le nettoyage éditorial P4 reste à mener. Les distributions
@@ -839,10 +847,8 @@ CLI-Drill est en pré-release, sans utilisateurs externes. La
 exclut la garantie de rétrogradation. La mise à niveau doit préserver les
 préférences valides et le schéma JSON v1 de progression.
 
-Restent à instruire le format des ressources, le choix du schéma de
-préférences et sa prise en charge à la mise à niveau, la licence, les
-versions minimales et cibles de support, la forme du tap Homebrew, les
-contrôles bloquants de release et les modalités de lancement, avec bêta
+Restent à instruire la licence, les versions minimales et cibles de support,
+la forme du tap Homebrew, les contrôles bloquants de release et les modalités de lancement, avec bêta
 technique ou sortie publique unique.
 
 ## Validation et limites de preuve

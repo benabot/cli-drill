@@ -50,11 +50,11 @@ func TestTextTrainingSeparatesQuestionsInShortSessionAndRetry(t *testing.T) {
 			got := out.String()
 			rule := strings.Repeat("-", tc.cols)
 			for n := 2; n <= 6; n++ {
-				if want := fmt.Sprintf("\n%s\n\nExercice %d/6\n", rule, n); strings.Count(got, want) != 1 {
+				if want := fmt.Sprintf("\n%s\n\nExercise %d/6\n", rule, n); strings.Count(got, want) != 1 {
 					t.Fatalf("missing or repeated separator for question %d:\n%s", n, got)
 				}
 			}
-			for _, want := range []string{"Exercice 1/1", "Bonnes réponses : 5/6", "Bonnes réponses : 1/1"} {
+			for _, want := range []string{"Exercise 1/1", "Correct answers: 5/6", "Correct answers: 1/1"} {
 				if !strings.Contains(got, want) || strings.Contains(got, "\x1b") {
 					t.Fatalf("missing %q or unexpected ANSI:\n%s", want, got)
 				}
@@ -72,8 +72,8 @@ func TestShortTrainingContinuesAndReviewsOnlyErrors(t *testing.T) {
 	path := filepath.Join(t.TempDir(), "progress.json")
 	input := "pwd\nls\nls -a\ncd docs\nfaux\ncd /atelier\nr\ncd ..\nc\nmkdir essais\n"
 	output, err := runSessionCLI(path, input, "train")
-	for _, want := range []string{"Exercice 6/6", "Bilan du lot\nBonnes réponses : 5/6",
-		"Bilan de la reprise\nBonnes réponses : 1/1", "Exercice 1/6", "Acquis cumulés (historique) : 7"} {
+	for _, want := range []string{"Exercise 6/6", "Batch summary\nCorrect answers: 5/6",
+		"Review summary\nCorrect answers: 1/1", "Exercise 1/6", "Cumulative acquired (history): 7"} {
 		if err != nil || !strings.Contains(output, want) {
 			t.Fatalf("missing %q: %v\n%s", want, err, output)
 		}
@@ -84,7 +84,7 @@ func TestShortTrainingContinuesAndReviewsOnlyErrors(t *testing.T) {
 		t.Fatalf("unexpected progression: %#v (%v)", state, err)
 	}
 	resumed, err := runSessionCLI(path, "", "train")
-	if err != nil || !strings.Contains(resumed, "Exercice 1/5") || strings.Contains(resumed, "sans changer de dossier") {
+	if err != nil || !strings.Contains(resumed, "Exercise 1/5") || strings.Contains(resumed, "sans changer de dossier") {
 		t.Fatalf("unexpected restart: %v\n%s", err, resumed)
 	}
 }
@@ -101,7 +101,7 @@ func TestGitDefaultRespectsExistingPreferences(t *testing.T) {
 	}
 	trainingPath := filepath.Join(t.TempDir(), "progress.json")
 	out, err = runSessionCLI(trainingPath, "", "train", "10-workflows-dotfiles", "--all")
-	if err != nil || !strings.Contains(out, "Exercice 1/10") {
+	if err != nil || !strings.Contains(out, "Exercise 1/10") {
 		t.Fatalf("Git chapter not available with fresh defaults: %v\n%s", err, out)
 	}
 	if _, err := runPreferencesCLI(t, "prefs", "--disable", "git"); err != nil {
@@ -153,7 +153,7 @@ func TestAllAcquiredOffersReviewWithoutChangingProgress(t *testing.T) {
 	}
 	for _, tc := range []struct{ mode, want string }{
 		{"learn", "all exercises in this filter are acquired. Choose review with --mode review"},
-		{"review", "Exercice 1/6"},
+		{"review", "Exercise 1/6"},
 	} {
 		out, err := runSessionCLI(path, "", "train", ch.ID, "--mode", tc.mode)
 		if err != nil || !strings.Contains(out, tc.want) {

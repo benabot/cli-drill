@@ -36,10 +36,10 @@ func TestCaptureAcceptsHorizontalArrowsForCursorExercises(t *testing.T) {
 			input := "\x1b[1;5D\x1b\x1b[D\x1b[1;1:3D" + tc.right + tc.left + "\n" + tc.right + "\n" + tc.left + "\x1b"
 			var out bytes.Buffer
 			err := runTraining(Options{In: strings.NewReader(input), Out: &out, ProgressPath: path}, ch)
-			if err != nil || !strings.Contains(out.String(), "Recu: ←\nCorrect.") ||
-				!strings.Contains(out.String(), "Recu: →\nCorrect.") ||
-				!strings.Contains(out.String(), "Session interrompue.") ||
-				!strings.Contains(out.String(), "Bonnes réponses : 2/2") {
+			if err != nil || !strings.Contains(out.String(), "Received: ←\nCorrect.") ||
+				!strings.Contains(out.String(), "Received: →\nCorrect.") ||
+				!strings.Contains(out.String(), "Session interrupted.") ||
+				!strings.Contains(out.String(), "Correct answers: 2/2") {
 				t.Fatalf("unexpected capture: %v\n%s", err, &out)
 			}
 			state, err := progress.Load(path)
@@ -81,8 +81,8 @@ func TestCaptureLabelsPreserveCorrection(t *testing.T) {
 	if err != nil || strings.Count(out.String(), "Correct.") != 3 {
 		t.Fatalf("wrong correction: %v\n%s", err, &out)
 	}
-	for _, label := range []string{"DEL (Retour arrière)", "Ctrl+_", "Tab (Ctrl+I)"} {
-		if !strings.Contains(out.String(), "Recu: "+label+"\n") {
+	for _, label := range []string{"DEL (Backspace)", "Ctrl+_", "Tab (Ctrl+I)"} {
+		if !strings.Contains(out.String(), "Received: "+label+"\n") {
 			t.Errorf("missing capture label %q in %q", label, &out)
 		}
 	}
@@ -99,9 +99,9 @@ func TestMixedTrainingStopsOnTextEscapeOrEOF(t *testing.T) {
 			path := filepath.Join(t.TempDir(), "progress.json")
 			var out bytes.Buffer
 			err := runTraining(Options{In: strings.NewReader("x\n" + lastInput), Out: &out, ProgressPath: path}, ch)
-			if err != nil || strings.Contains(out.String(), "r Revoir mes erreurs") ||
+			if err != nil || strings.Contains(out.String(), "r Review mistakes") ||
 				strings.Contains(out.String(), "Chapitre termine.") ||
-				!strings.Contains(out.String(), "Bonnes réponses : 0/1") {
+				!strings.Contains(out.String(), "Correct answers: 0/1") {
 				t.Fatalf("unexpected interrupted session: %v\n%s", err, &out)
 			}
 			state, loadErr := progress.Load(path)

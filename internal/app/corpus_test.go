@@ -21,7 +21,7 @@ func TestDefaultTrainingUsesUnixFoundationsWithoutExecutingAnswers(t *testing.T)
 	dir := useTemporaryTrainingDirectory(t)
 	path := filepath.Join(dir, "progress.json")
 	output, err := runSessionCLI(path, "pwd\nls\nls -a\ncd docs\ncd ..\ncd /atelier\nc\nmkdir essais\ncat 'notes de cours.txt'\ncd ~\nman ls\nls -lt livraisons\nman -k checksum\n", "train")
-	if err != nil || !strings.Contains(output, "Premiers pas Unix") || strings.Count(output, "Correct.") != 12 {
+	if err != nil || !strings.Contains(output, "Unix first steps") || strings.Count(output, "Correct.") != 12 {
 		t.Fatalf("default training failed: %v\n%s", err, output)
 	}
 	state, err := progress.Load(path)
@@ -69,7 +69,7 @@ func TestWave3MixedTrainingRecordsKeysAndText(t *testing.T) {
 	input := strings.NewReader("\x04\ngit \x1b[Dswitch |sauvegarde\ngit switch |sauvegarde\n\x1f\n")
 	err = runTraining(Options{In: input, Out: &out, ProgressPath: path}, ch)
 	if err != nil || strings.Count(out.String(), "Correct.") != 3 ||
-		!strings.Contains(out.String(), "Bilan du lot\nBonnes réponses : 3/3") ||
+		!strings.Contains(out.String(), "Batch summary\nCorrect answers: 3/3") ||
 		strings.Contains(out.String(), "Chapitre termine.") {
 		t.Fatalf("mixed session: %v\n%s", err, out.String())
 	}
@@ -92,7 +92,7 @@ func TestUnixStreamsRecordWithoutRunningRedirections(t *testing.T) {
 	writeAppTestFileContent(t, filepath.Join("docs", "fichier.txt"), "documentation\n")
 
 	output, err := runSessionCLI(path, "ls docs > inventaire.txt\ncat note.txt > journal.txt\n", "train", "11-flux-shell", "--mode", "learn")
-	if err != nil || !strings.Contains(output, "Bilan du lot\nBonnes réponses : 1/2") {
+	if err != nil || !strings.Contains(output, "Batch summary\nCorrect answers: 1/2") {
 		t.Fatalf("stream training: %v\n%s", err, output)
 	}
 	state := assertRecordingScore(t, path, "11-flux-shell", 2, 1, "11-flux-shell/redirect-output")
@@ -111,20 +111,20 @@ func TestTextTrainingPlainOutputSeparatesQuestionAndFeedback(t *testing.T) {
 	args := []string{"train", "11-flux-shell", "--difficulty", "advanced", "--all"}
 	const solution = "ls docs absent > bilan.log 2>&1"
 	question, err := runSessionCLI(path, "", args...)
-	if err != nil || !strings.Contains(question, "Exercice 1/13\n\nListe le dossier docs") ||
-		!strings.HasSuffix(question, "\n\nRéponse\n> ") || strings.Contains(question, solution) ||
-		strings.Contains(question, "Explication") || strings.Contains(question, "\x1b") {
+	if err != nil || !strings.Contains(question, "Exercise 1/13\n\nList the directory docs") ||
+		!strings.HasSuffix(question, "\n\nAnswer\n> ") || strings.Contains(question, solution) ||
+		strings.Contains(question, "Explanation") || strings.Contains(question, "\x1b") {
 		t.Fatalf("unexpected unanswered exercise: %v\n%s", err, question)
 	}
 	for _, tc := range []struct{ answer, feedback, score string }{
-		{solution, "Correct.\n\nExplication", "Bonnes réponses : 1/1"},
-		{"ls docs absent 2>&1 > bilan.log", "Incorrect answer.\nExpected answer: " + solution + "\n\nExplication", "Bonnes réponses : 0/1"},
+		{solution, "Correct.\n\nExplanation", "Correct answers: 1/1"},
+		{"ls docs absent 2>&1 > bilan.log", "Incorrect answer.\nExpected answer: " + solution + "\n\nExplanation", "Correct answers: 0/1"},
 	} {
 		// EOF after the answer stops the run before the next question.
 		output, err := runSessionCLI(path, tc.answer, args...)
 		if err != nil || !strings.HasPrefix(output, question+"\n"+tc.feedback+"\n") ||
-			!strings.Contains(output, "Le shell redirige d’abord") ||
-			!strings.Contains(output, "Bilan du lot\n"+tc.score+"\n") ||
+			!strings.Contains(output, "The shell first redirects") ||
+			!strings.Contains(output, "Batch summary\n"+tc.score+"\n") ||
 			strings.Contains(output, "\x1b") {
 			t.Fatalf("unexpected feedback: %v\n%s", err, output)
 		}
@@ -150,12 +150,21 @@ func useTemporaryTrainingDirectory(t *testing.T) string {
 }
 
 func TestCurrentTextCorpusPreservesRetiredProgress(t *testing.T) {
+	for _, language := range []string{"en", "fr"} {
+		t.Run(language, func(t *testing.T) { checkCurrentTextCorpusProgress(t, language) })
+	}
+}
+
+func checkCurrentTextCorpusProgress(t *testing.T, language string) {
+	t.Helper()
 	isolateChapterHome(t)
 	chapters, err := chapter.LoadFS(data.Chapters(), "*.yaml")
 	if err != nil {
 		t.Fatal(err)
 	}
+	chapters = chapter.InLanguage(chapters, language)
 	prefs := defaultPreferences()
+	prefs.Language = language
 	prefs.EnabledTools = chapter.AvailableTools(chapters)
 	dataJSON, err := json.Marshal(prefs)
 	if err != nil {

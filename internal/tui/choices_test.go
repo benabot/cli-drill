@@ -177,8 +177,8 @@ func TestMultipleChoiceTransitionsResetSelectionAndPreserveText(t *testing.T) {
 	m = press(t, m, tea.KeyEnter)
 	m = press(t, m, tea.KeyEnter)
 	for range 3 {
-		assertContains(t, m.View(), "Réponse")
-		assertNotContains(t, m.View(), "Choix")
+		assertContains(t, m.View(), "Answer")
+		assertNotContains(t, m.View(), "Choices")
 		m = press(t, m, tea.KeyRunes, []rune("pwd")...)
 		m = press(t, m, tea.KeyEnter)
 		if m.answerState != answerCorrect {
@@ -294,8 +294,8 @@ func choiceTestOptions(ch chapter.Chapter, path string) Options {
 	return Options{
 		Chapters:     chapters,
 		ProgressPath: path,
-		LoadPreferences: func() ([]string, chapter.Difficulty, error) {
-			return chapter.AvailableTools(chapters), ch.Items[0].Difficulty, nil
+		LoadPreferences: func() ([]string, chapter.Difficulty, string, error) {
+			return chapter.AvailableTools(chapters), ch.Items[0].Difficulty, "", nil
 		},
 	}
 }

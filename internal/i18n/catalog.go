@@ -34,7 +34,7 @@ func (c Catalog) Home() HomeText {
 			Browse:        ActionText{"Parcourir les chapitres", "Choisir un chapitre et consulter ses exercices."},
 			Shortcuts:     ActionText{"Raccourcis clavier", "Pratiquer les raccourcis avec la capture réelle des touches."},
 			Progress:      ActionText{"Ma progression", "Consulter la progression enregistrée sur cet appareil."},
-			Preferences:   ActionText{"Préférences", "Choisir les modules CLI et la difficulté par défaut."},
+			Preferences:   ActionText{"Préférences", "Choisir les modules CLI, la difficulté par défaut et la langue."},
 			Quit:          ActionText{"Quitter", "Fermer cli-drill."},
 		}
 	}
@@ -43,7 +43,7 @@ func (c Catalog) Home() HomeText {
 		Browse:        ActionText{"Browse chapters", "Choose a chapter and inspect its exercises."},
 		Shortcuts:     ActionText{"Keyboard shortcuts", "Practise keyboard shortcuts with real key capture."},
 		Progress:      ActionText{"My progress", "Review local training progress."},
-		Preferences:   ActionText{"Preferences", "Choose CLI modules and a default difficulty."},
+		Preferences:   ActionText{"Preferences", "Choose CLI modules, a default difficulty and a language."},
 		Quit:          ActionText{"Quit", "Close cli-drill."},
 	}
 }

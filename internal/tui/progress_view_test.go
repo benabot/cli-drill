@@ -16,12 +16,12 @@ func TestProgressViewWithNoHistory(t *testing.T) {
 	m = press(t, m, tea.KeyEnter)
 	view := m.View()
 	for _, label := range []string{
-		"Progression actuelle", "Niveau : Débutant",
-		"Acquis : 0 sur 1 exercice éligible", "[------------]",
-		"Selon le niveau et les modules activés",
-		"Historique global", "Exercices acquis au total : 0", "Chapitres pratiqués : 0",
-		"Les acquis restent dans l’historique après désactivation d’un module.",
-		"Échap Retour",
+		"Current progress", "Difficulty: Beginner",
+		"Acquired: 0 of 1 eligible exercise", "[------------]",
+		"Based on difficulty and enabled modules",
+		"Overall history", "Total acquired exercises: 0", "Chapters practised: 0",
+		"Acquired exercises remain in history after disabling a module.",
+		"esc back",
 	} {
 		assertContains(t, view, label)
 	}
@@ -46,11 +46,11 @@ func TestProgressAndChapterViewsFitAfterResize(t *testing.T) {
 			m.openDetail(i, chapter.AllExercises)
 			view := m.View()
 			assertContains(t, strings.Join(strings.Fields(view), " "), ch.Description)
-			for _, heading := range []string{"Chapitre", "Ma séance", "Ma progression"} {
+			for _, heading := range []string{"Chapter", "My session", "My progress"} {
 				assertContains(t, view, heading)
 			}
 			if !ch.Guided() {
-				assertContains(t, view, "Mode : Apprendre (ordre aléatoire)")
+				assertContains(t, view, "Mode: Learn (random order)")
 				m = press(t, m, tea.KeyRunes, 'm')
 				if m.detailMode != chapter.ModeReview {
 					t.Fatal("m did not offer review on an independent chapter")

@@ -49,8 +49,6 @@ const (
 	answerIncorrect
 )
 
-const homeTagline = "Learn the terminal by doing."
-
 var homeASCIIBanner = []string{
 	"   ____ _     ___               _      _ _ _",
 	"  / ___| |   |_ _|           __| |_ __(_) | |",
@@ -92,19 +90,21 @@ func homeItems(messages i18n.Catalog) []list.Item {
 }
 
 type Options struct {
-	In                 io.Reader
-	Out                io.Writer
-	Chapters           []chapter.Chapter
-	Messages           i18n.Catalog
-	ProgressPath       string
-	LoadPreferences    func() ([]string, chapter.Difficulty, error)
-	SavePreferences    func([]string, chapter.Difficulty) error
+	In           io.Reader
+	Out          io.Writer
+	Chapters     []chapter.Chapter
+	Messages     i18n.Catalog
+	ProgressPath string
+	// LoadPreferences returns the stored language; an empty string preserves an absent choice.
+	LoadPreferences    func() ([]string, chapter.Difficulty, string, error)
+	SavePreferences    func([]string, chapter.Difficulty, string) error
 	CaptureUnavailable bool
 }
 
 type Result struct {
 	CaptureChapter chapter.Chapter
 	AllExercises   bool
+	Language       string
 }
 
 // Keep the clipboard's raw text until it passes the same checks as terminal paste.
@@ -173,7 +173,8 @@ type model struct {
 	chapters           []chapter.Chapter
 	progress           progress.Progress
 	progressPath       string
-	progressError      string
+	progressError      error
+	progressSaveError  bool
 	chapterIndex       int
 	itemIndex          int
 	choiceIndex        int
@@ -198,7 +199,8 @@ type model struct {
 }
 
 func RunWithOptions(opts Options) (Result, error) {
-	var options []tea.ProgramOption
+	// Keep resize reflow and old TUI frames out of the shell's normal buffer.
+	options := []tea.ProgramOption{tea.WithAltScreen()}
 	initial := newModel(opts)
 	if opts.In != nil {
 		options = append(options, tea.WithInput(opts.In))
@@ -235,7 +237,7 @@ func newModel(opts Options) model {
 		BorderForeground(lipgloss.Color("177"))
 
 	home := list.New(homeItems(opts.Messages), delegate, 80, 24)
-	home.Title = "Actions"
+	home.Title = opts.Messages.UI().Actions
 	home.SetShowStatusBar(false)
 	home.SetFilteringEnabled(false)
 	home.SetShowHelp(false)
@@ -254,6 +256,7 @@ func newModel(opts Options) model {
 		Foreground(secondary).BorderForeground(accent)
 	chapterList := list.New(nil, chapterDelegate, 80, 20)
 	chapterList.SetShowTitle(false)
+	chapterList.FilterInput.Prompt = opts.Messages.UI().FilterPrompt
 	chapterList.SetShowStatusBar(false)
 	chapterList.SetShowHelp(false)
 
@@ -264,6 +267,7 @@ func newModel(opts Options) model {
 	preferences := newPreferencesScreen(opts, delegate)
 	return model{
 		screen:             screenHome,
+		result:             Result{Language: opts.Messages.Language()},
 		messages:           opts.Messages,
 		home:               home,
 		chapterList:        chapterList,
@@ -289,7 +293,7 @@ func (m model) Update(msg tea.Msg) (tea.Model, tea.Cmd) {
 			return m, nil
 		}
 		if msg.err != nil {
-			m.input.Err = msg.err
+			m.input.Err = fmt.Errorf("%s: %w", m.messages.UI().ClipboardFailed, msg.err)
 			return m, nil
 		}
 		return m.Update(tea.KeyMsg{Type: tea.KeyRunes, Runes: []rune(msg.text), Paste: true})
@@ -343,7 +347,7 @@ func (m model) Update(msg tea.Msg) (tea.Model, tea.Cmd) {
 		}
 		if m.screen == screenTraining {
 			if m.answerState == answerPending && !m.isMultipleChoice() && msg.Type == tea.KeyRunes && strings.ContainsAny(string(msg.Runes), "\r\n") {
-				m.input.Err = errors.New("Paste rejected: enter the answer on a single line.")
+				m.input.Err = errors.New(m.messages.PasteRejected())
 				return m, nil
 			}
 			switch msg.String() {
@@ -447,11 +451,11 @@ func (m model) viewBody() string {
 	case screenTrainingSummary:
 		view = m.trainingSummaryView()
 	}
-	if m.progressError != "" {
-		view += "\n\n" + newTUIStyles().Warning.Render(m.progressError)
+	if m.progressError != nil {
+		view += "\n\n" + newTUIStyles().Warning.Render(m.messages.ProgressProblem(m.progressSaveError, m.progressError))
 	}
 	if m.preferencesError != nil {
-		view += "\n\n" + newTUIStyles().Warning.Render(fmt.Sprintf("Preferences unavailable. Using defaults. %v", m.preferencesError))
+		view += "\n\n" + newTUIStyles().Warning.Render(m.messages.Diagnostic(i18n.PreferencesUnavailable, "", "")+" "+m.preferencesError.Error())
 	}
 	if m.showHelp {
 		view += "\n\n" + m.helpView()
@@ -471,7 +475,7 @@ func (m model) handleEnter() (tea.Model, tea.Cmd) {
 			m.openChapters(false)
 			i := m.filter.FirstTextChapter(m.chapters)
 			if i < 0 {
-				m.browserNotice = fmt.Sprintf("No eligible text exercises at %s difficulty.\nCheck enabled CLI modules or open a chapter to choose another level.", m.filter.Difficulty)
+				m.browserNotice = m.messages.NoTextExercises(string(m.filter.Difficulty))
 				return m, nil
 			}
 			m.chapterList.Select(i)
@@ -603,15 +607,20 @@ func (m model) answerOrAdvance() model {
 	} else if m.input.Err != nil || strings.Trim(answered, " \r\n") == "" {
 		return m
 	}
-	correct := current.MatchAnswer(answered)
+	var correct bool
+	if m.isMultipleChoice() {
+		correct = current.MatchChoice(m.choiceIndex)
+	} else {
+		correct = current.MatchAnswer(answered)
+	}
 	recorded, err := progress.RecordAnswer(m.progressPath, m.session.ID, current.ID, correct)
 	if err != nil {
-		m.progressError = "Progress could not be saved: " + err.Error()
+		m.progressError, m.progressSaveError = err, true
 		m.scrollOffset = m.page().lastOffset()
 		return m
 	}
 	m.progress = recorded
-	m.progressError = ""
+	m.progressError = nil
 	m.scrollOffset = 0
 	m.summary.Record(*current, answered, correct)
 	if correct {
@@ -651,7 +660,7 @@ func (m model) homeHeader() string {
 	if m.height > 0 && m.height < 22 {
 		bannerWidth = 1
 	}
-	lines := []string{renderHomeBanner(bannerWidth, styles), styles.Subtitle.Render(homeTagline)}
+	lines := []string{renderHomeBanner(bannerWidth, styles), styles.Subtitle.Render(m.messages.UI().Tagline)}
 	if m.height == 0 || m.height >= 20 {
 		lines = append(lines, m.separator())
 	}
@@ -674,7 +683,7 @@ func homeBannerWidth() int {
 }
 
 func (m model) chaptersView() string {
-	view := m.chaptersHeader() + "\n" + m.chapterList.View()
+	view := m.chaptersHeader() + "\n" + m.chapterBrowserView()
 	if m.browserNotice != "" {
 		view += "\n" + newTUIStyles().Warning.Render(m.browserNotice)
 	}
@@ -689,7 +698,7 @@ func (m model) chaptersHeader() string {
 	}
 	return strings.Join([]string{
 		styles.ScreenTitle.Render(title),
-		styles.Subtitle.Render(fmt.Sprintf("Niveau par défaut : %s", m.filter.Difficulty)),
+		styles.Subtitle.Render(m.messages.CLI().DefaultDifficulty + ": " + string(m.filter.Difficulty)),
 	}, "\n")
 }
 
@@ -701,61 +710,50 @@ func (m model) chapterDetailView() string {
 	styles := newTUIStyles()
 	current := m.currentChapter()
 	if current == nil {
-		return "Aucun chapitre sélectionné."
+		return m.messages.UI().NoChapter
 	}
 	score := m.progress.ChapterScores[current.ID]
 	filter := m.detailFilter()
 	eligible := filter.EligibleItems(*current, m.detailScope)
 	acquired := chapter.AcquiredCount(current.ID, eligible, m.progress.CompletedExercises)
 	heading := styles.Info.Bold(true)
-	order := "Mode : Apprendre (ordre aléatoire) · m Changer"
-	if m.detailMode == chapter.ModeReview {
-		order = "Mode : Réviser (ordre aléatoire) · m Changer"
-	} else if current.Guided() {
-		order = "Mode : Apprendre (ordre du chapitre) · m Changer"
-	}
+	order := m.messages.SessionMode(m.detailMode == chapter.ModeReview, current.Guided())
 	planned := filter.VisitItems(*current, m.detailScope, m.detailMode, m.detailAll, m.progress.CompletedExercises)
-	format := "Lot court · a Parcours intégral"
-	if len(planned) > 0 {
-		format = fmt.Sprintf("Taille du lot : %d · a Parcours intégral", min(chapter.BatchSize, len(planned)))
-	}
-	if m.detailAll {
-		format = fmt.Sprintf("Parcours intégral (%d) · a Lot court", len(planned))
-	}
+	format := m.messages.SessionFormat(m.detailAll, len(planned), chapter.BatchSize)
 	lines := []string{
 		styles.ScreenTitle.Render(current.Title),
-		heading.Render("Ma séance"),
-		"Niveau : " + sessionLevelLabel(filter.Difficulty) + " · d Changer",
+		heading.Render(m.messages.UI().Session),
+		m.messages.DifficultyLine(string(filter.Difficulty), true),
 		order,
 		format,
-		fmt.Sprintf("Exercices éligibles : %d", len(eligible)),
+		m.messages.EligibleCount(len(eligible)),
 	}
 	prepared := *current
 	prepared.Items = planned
 	switch {
 	case len(eligible) == 0:
-		lines = append(lines, styles.Warning.Render("Aucun exercice éligible à ce niveau."))
+		lines = append(lines, styles.Warning.Render(m.messages.UI().NoEligible))
 		if groups := filter.MissingModuleGroups(*current, m.detailScope); len(groups) > 0 {
 			lines = append(lines,
-				"Modules à activer (un groupe suffit) : "+strings.Join(groups, " ou "),
-				"Depuis l’accueil, ouvre Preferences (p), active les modules avec Entrée puis enregistre avec s.")
+				m.messages.ModulesToEnable(groups),
+				m.messages.UI().ModulesHelp)
 		}
 	case len(planned) == 0:
-		lines = append(lines, styles.Info.Render("Tous les exercices de ce filtre sont acquis. Choisis Réviser avec m, ou le parcours intégral avec a."))
+		lines = append(lines, styles.Info.Render(m.messages.UI().AllAcquired))
 	case prepared.HasKeyExercises():
-		lines = append(lines, styles.Info.Render("Capture réelle des raccourcis dans un mode dédié."))
+		lines = append(lines, styles.Info.Render(m.messages.UI().CaptureMode))
 		if m.captureUnavailable {
 			lines = append(lines, styles.Warning.Render(m.messages.CaptureUnavailable()))
 		}
 	}
 	lines = append(lines,
-		styles.Muted.Render(sessionLevelCounts(*current, m.detailScope, filter)),
+		styles.Muted.Render(sessionLevelCounts(*current, m.detailScope, filter, m.messages)),
 		"",
-		heading.Render("Ma progression"),
-		eligibleAcquiredLabel(acquired, len(eligible)),
-		fmt.Sprintf("Score historique : %d/%d (bonnes réponses / tentatives)", score.Correct, score.Attempts),
+		heading.Render(m.messages.UI().Progress),
+		m.messages.Acquired(acquired, len(eligible)),
+		m.messages.HistoricalScore(score.Correct, score.Attempts),
 		"",
-		heading.Render("Chapitre")+fmt.Sprintf(" · Exercices au total : %d", len(current.Items)),
+		heading.Render(m.messages.ChapterTotal(len(current.Items))),
 		styles.Subtitle.Render(current.Description),
 	)
 	return strings.Join(lines, "\n")
@@ -765,11 +763,11 @@ func (m model) trainingView() string {
 	styles := newTUIStyles()
 	current := m.currentItem()
 	if current == nil {
-		return "Aucun exercice disponible."
+		return m.messages.UI().NoExercise
 	}
 	lines := []string{
 		styles.ScreenTitle.Render(m.session.Title),
-		styles.Muted.Render(fmt.Sprintf("Exercice %d/%d", m.itemIndex+1, len(m.session.Items))),
+		styles.Muted.Render(m.messages.ExercisePosition(m.itemIndex+1, len(m.session.Items))),
 	}
 	if m.height == 0 || m.height >= 20 {
 		lines = append(lines, m.separator())
@@ -784,10 +782,10 @@ func (m model) trainingView() string {
 			lines = append(lines, styles.Warning.Render(m.input.Err.Error()))
 		}
 	}
-	lines = append(lines, styles.Muted.Render("Question"), current.Prompt)
+	lines = append(lines, styles.Muted.Render(m.messages.UI().Question), current.Prompt)
 	if m.answerState == answerPending {
 		if m.isMultipleChoice() {
-			lines = append(lines, "", styles.Muted.Render("Choix"))
+			lines = append(lines, "", styles.Muted.Render(m.messages.UI().Choices))
 			for i, choice := range current.Choices {
 				if i == m.choiceIndex {
 					lines = append(lines, styles.Info.Render("> "+choice))
@@ -802,53 +800,47 @@ func (m model) trainingView() string {
 	if m.isMultipleChoice() {
 		answer = current.Choices[m.choiceIndex]
 	}
-	lines = append(lines, "", styles.Muted.Render("Réponse"), m.answerLine("> ", answer))
+	lines = append(lines, "", styles.Muted.Render(m.messages.UI().Answer), m.answerLine("> ", answer))
 	if m.answerState == answerIncorrect {
 		lines = append(lines, m.answerLine(m.messages.ExpectedAnswerLabel()+" ", current.Answer.Primary))
 	}
 	if current.Explanation != "" {
-		lines = append(lines, styles.Muted.Render("Explication"), current.Explanation)
+		lines = append(lines, styles.Muted.Render(m.messages.UI().Explanation), current.Explanation)
 	}
 	return strings.Join(lines, "\n")
 }
 
 func (m model) trainingSummaryView() string {
 	styles := newTUIStyles()
-	title := "Entraînement"
+	title := m.messages.UI().Training
 	if current := m.currentChapter(); current != nil {
 		title = current.Title
 	}
-	heading := "Bilan du lot"
-	if m.reviewing {
-		heading = "Bilan de la reprise"
-	}
+	heading := m.messages.SummaryTitle(m.reviewing)
 	lines := []string{
 		styles.ScreenTitle.Render(heading),
 		styles.Subtitle.Render(title),
 		m.separator(),
 		"",
-		fmt.Sprintf("Bonnes réponses : %d/%d", m.summary.Correct, m.summary.Total),
-		fmt.Sprintf("Exercices réalisés : %d", m.summary.Total),
-		fmt.Sprintf("Erreurs : %d", len(m.summary.Missed)),
-		fmt.Sprintf("Acquis cumulés (historique) : %d", len(m.progress.CompletedExercises)),
+		m.messages.SummaryCounts(m.summary.Correct, m.summary.Total, len(m.summary.Missed), len(m.progress.CompletedExercises)),
 	}
 	if m.reviewing {
-		lines = append(lines, fmt.Sprintf("Lot initial : %d/%d bonnes réponses", m.firstSummary.Correct, m.firstSummary.Total))
+		lines = append(lines, m.messages.InitialBatch(m.firstSummary.Correct, m.firstSummary.Total))
 	}
 	if len(m.summary.Missed) == 0 {
 		return strings.Join(lines, "\n")
 	}
 
-	lines = append(lines, "", styles.Warning.Render("À revoir"))
+	lines = append(lines, "", styles.Warning.Render(m.messages.UI().ToReview))
 	for i, missed := range m.summary.Missed {
 		if i == 3 {
-			lines = append(lines, fmt.Sprintf("Autres réponses à revoir : %d", len(m.summary.Missed)-i))
+			lines = append(lines, m.messages.MoreToReview(len(m.summary.Missed)-i))
 			break
 		}
 		lines = append(lines,
 			missed.Item.Prompt,
 			styles.Muted.Render(m.answerLine(m.messages.ExpectedAnswerLabel()+" ", missed.Item.Answer.Primary)),
-			styles.Muted.Render(m.answerLine("Ta réponse : ", valueOrFallback(missed.Answered, "(vide)"))),
+			styles.Muted.Render(m.answerLine(m.messages.UI().YourAnswer, valueOrFallback(missed.Answered, m.messages.UI().EmptyAnswer))),
 		)
 	}
 	return strings.Join(lines, "\n")
@@ -859,11 +851,11 @@ func (m model) statsView() string {
 	acquired, total := m.filter.ActiveCounts(m.chapters, m.progress.CompletedExercises)
 	heading := styles.Info.Bold(true)
 	lines := []string{
-		styles.ScreenTitle.Render("Ma progression"),
+		styles.ScreenTitle.Render(m.messages.UI().Progress),
 		"",
-		heading.Render("Progression actuelle"),
-		"Niveau : " + sessionLevelLabel(m.filter.Difficulty),
-		eligibleAcquiredLabel(acquired, total),
+		heading.Render(m.messages.UI().CurrentProgress),
+		m.messages.DifficultyLine(string(m.filter.Difficulty), false),
+		m.messages.Acquired(acquired, total),
 	}
 	if total > 0 {
 		const barWidth = 12
@@ -874,52 +866,33 @@ func (m model) statsView() string {
 		lines = append(lines, styles.Muted.Render("["+strings.Repeat("#", filled)+strings.Repeat("-", barWidth-filled)+"]"))
 	}
 	lines = append(lines,
-		styles.Muted.Render("Selon le niveau et les modules activés"),
+		styles.Muted.Render(m.messages.UI().BasedOnFilters),
 		"",
-		heading.Render("Historique global"),
-		fmt.Sprintf("Exercices acquis au total : %d", len(m.progress.CompletedExercises)),
-		fmt.Sprintf("Chapitres pratiqués : %d", m.progress.ChaptersWithAttempts()),
-		styles.Muted.Render("Les acquis restent dans l’historique après désactivation d’un module."),
+		heading.Render(m.messages.UI().GlobalHistory),
+		m.messages.HistoryTotals(len(m.progress.CompletedExercises), m.progress.ChaptersWithAttempts()),
+		styles.Muted.Render(m.messages.UI().HistoryRetained),
 	)
 	return strings.Join(lines, "\n")
 }
 
-func eligibleAcquiredLabel(acquired, total int) string {
-	unit := "exercices éligibles"
-	if total == 1 {
-		unit = "exercice éligible"
-	}
-	return fmt.Sprintf("Acquis : %d sur %d %s", acquired, total, unit)
-}
-
 func (m model) helpView() string {
-	styles := newTUIStyles()
-	return strings.Join([]string{
-		styles.ScreenTitle.Render("Help"),
-		"enter select/start",
-		"j/k or arrows move in lists",
-		"/ search in chapters",
-		"PgUp/PgDn read long content",
-		"esc back",
-		"g home",
-		"q quit",
-	}, "\n")
+	return newTUIStyles().ScreenTitle.Render(m.messages.UI().Help) + "\n" + m.messages.UI().HelpBody
 }
 
 func (m model) footer() string {
 	if m.screen == screenPreferences {
 		return m.preferences.footerText()
 	}
-	text := footerText(m.footerContext())
+	text := footerText(m.footerContext(), m.messages)
 	if m.screen == screenChapterDetail {
-		text += " · d Niveau · m Mode · a Format"
+		text += " · " + m.messages.UI().DetailFooter
 	}
 	if m.screen == screenTrainingSummary {
 		if len(m.summary.Missed) > 0 {
-			text = "r Revoir mes erreurs · " + text
+			text = m.messages.UI().Review + " · " + text
 		}
 		if m.visit.HasNext() {
-			text = "c Continuer · " + text
+			text = m.messages.UI().Continue + " · " + text
 		}
 	}
 	return text
@@ -970,44 +943,45 @@ func (m model) footerContext() footerContext {
 	}
 }
 
-func footerText(context footerContext) string {
+func footerText(context footerContext, messages i18n.Catalog) string {
+	text := messages.Navigation()
 	switch context {
 	case footerHome:
-		return "enter select · j/k · p preferences · esc back · g home · h help · q quit"
+		return text.Home
 	case footerPreferences:
-		return "↑/↓ j/k · enter change · s save · esc back"
+		return text.Preferences
 	case footerReadOnly:
-		return "Échap Retour · g Accueil · h Aide · q Quitter"
+		return text.ReadOnly
 	case footerFilterInput:
-		return "type to filter · enter apply · esc cancel · ctrl+c quit"
+		return text.FilterInput
 	case footerFilteredList:
-		return "enter select · / search · j/k move · esc clear filter · g home · h help · q quit"
+		return text.FilteredList
 	case footerChapterDetail:
-		return "Entrée Démarrer · Échap Chapitres · g Accueil · h Aide · q Quitter"
+		return text.ChapterDetail
 	case footerKeySequenceDetail:
-		return "Entrée Capturer · Échap Chapitres · g Accueil · h Aide · q Quitter"
+		return text.CaptureDetail
 	case footerTextInput:
-		return "enter submit · esc chapter · ctrl+c quit"
+		return text.TextInput
 	case footerChoiceInput:
-		return "↑/↓ j/k move · enter submit · esc chapter · ctrl+c quit"
+		return text.ChoiceInput
 	case footerTextFeedback:
-		return "enter next · esc chapter · ctrl+c quit"
+		return text.Feedback
 	case footerTrainingSummary:
-		return "Échap Chapitre · g Accueil · q Terminer"
+		return text.Summary
 	default:
-		return "enter select · / search · j/k move · esc back · g home · h help · q quit"
+		return text.Navigation
 	}
 }
 
-func loadProgress(path string) (progress.Progress, string) {
+func loadProgress(path string) (progress.Progress, error) {
 	if path == "" {
-		return progress.Default(), ""
+		return progress.Default(), nil
 	}
 	localProgress, err := progress.Load(path)
 	if err != nil {
-		return progress.Default(), "Progress could not be loaded: " + err.Error()
+		return progress.Default(), err
 	}
-	return localProgress, ""
+	return localProgress, nil
 }
 
 func valueOrFallback(value, fallback string) string {
@@ -1015,4 +989,20 @@ func valueOrFallback(value, fallback string) string {
 		return fallback
 	}
 	return value
+}
+
+// Bubbles v0.21.0 hardcodes its empty-state sentence. Keep its filtering and
+// navigation, rendering only the empty state and editable prompt ourselves.
+func (m model) chapterBrowserView() string {
+	if len(m.chapterList.VisibleItems()) > 0 {
+		return m.chapterList.View()
+	}
+	empty := m.messages.UI().NoMatches
+	if len(m.chapterList.Items()) == 0 {
+		empty = m.messages.UI().NoChapters
+	}
+	if m.chapterList.FilterState() == list.Filtering {
+		return m.chapterList.FilterInput.View() + "\n\n" + empty
+	}
+	return empty
 }

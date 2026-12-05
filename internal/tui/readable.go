@@ -62,7 +62,7 @@ func (m model) page() readablePage {
 	var input string
 	if m.screen == screenTraining && m.currentItem() != nil && !m.isMultipleChoice() && m.answerState == answerPending {
 		input = m.wrap(m.input.View())
-		bottom = styles.Muted.Render("Réponse") + "\n" + input + "\n" + bottom
+		bottom = styles.Muted.Render(m.messages.UI().Answer) + "\n" + input + "\n" + bottom
 	}
 	if m.height > 0 && lipgloss.Height(bottom) >= m.height {
 		// Keep a row for the content even when the normal footer fills the window.
@@ -150,13 +150,13 @@ func (m *model) focusChoice() {
 func (m *model) resize(width, height int) {
 	m.width, m.height, m.scrollOffset = width, height, 0
 	width = m.contentWidth()
-	homeFooterRows := lipgloss.Height(m.wrapActions(footerText(footerHome)))
+	homeFooterRows := lipgloss.Height(m.wrapActions(footerText(footerHome, m.messages)))
 	homeHeaderRows := lipgloss.Height(m.wrap(m.homeHeader()))
 	m.home.SetSize(width, max(3, height-homeHeaderRows-homeFooterRows-2))
 	// Reserve the title, level, filter field, and the tallest list footer.
-	chapterFooterRows := max(lipgloss.Height(m.wrapActions(footerText(footerNavigation))),
-		lipgloss.Height(m.wrapActions(footerText(footerFilteredList))),
-		lipgloss.Height(m.wrapActions(footerText(footerFilterInput))))
+	chapterFooterRows := max(lipgloss.Height(m.wrapActions(footerText(footerNavigation, m.messages))),
+		lipgloss.Height(m.wrapActions(footerText(footerFilteredList, m.messages))),
+		lipgloss.Height(m.wrapActions(footerText(footerFilterInput, m.messages))))
 	m.chapterList.SetSize(width, max(3, height-lipgloss.Height(m.wrap(m.chaptersHeader()))-chapterFooterRows-2))
 	m.input.Width = max(1, width-lipgloss.Width(m.input.Prompt)-1)
 	m.preferences.resize(width, height)

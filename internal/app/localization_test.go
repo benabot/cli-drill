@@ -66,7 +66,12 @@ func TestEffectiveLanguageReachesCLIAndTUI(t *testing.T) {
 			}
 			marker := filepath.Join(t.TempDir(), "command-must-not-run")
 			out := run(fmt.Sprintf("touch %q\nq\n", marker), "train", "embedded")
-			if !strings.Contains(out, tc.feedback) || !strings.Contains(out, "Bonnes réponses : 0/1") {
+			if !strings.Contains(out, tc.feedback) || !strings.Contains(out, func() string {
+				if tc.home == "Commencer" {
+					return "Bonnes réponses : 0/1"
+				}
+				return "Correct answers: 0/1"
+			}()) {
 				t.Fatalf("CLI correction: %q", out)
 			}
 			if _, err := os.Stat(marker); !os.IsNotExist(err) {

@@ -6,24 +6,27 @@ import (
 	"strings"
 
 	"github.com/benabot/cli-drill/internal/chapter"
+	"github.com/benabot/cli-drill/internal/i18n"
 	"github.com/charmbracelet/bubbles/list"
 	tea "github.com/charmbracelet/bubbletea"
 	"github.com/charmbracelet/lipgloss"
 )
 
 type preferencesScreen struct {
-	list          list.Model
-	load          func() ([]string, chapter.Difficulty, error)
-	save          func([]string, chapter.Difficulty) error
-	available     []string
-	enabled       []string
-	savedTools    []string
-	difficulty    chapter.Difficulty
-	savedLevel    chapter.Difficulty
-	loadError     error
-	saveError     error
-	saved         bool
-	width, height int
+	list                    list.Model
+	load                    func() ([]string, chapter.Difficulty, string, error)
+	save                    func([]string, chapter.Difficulty, string) error
+	available               []string
+	enabled                 []string
+	savedTools              []string
+	difficulty              chapter.Difficulty
+	savedLevel              chapter.Difficulty
+	loadError               error
+	saveError               error
+	saved                   bool
+	language, savedLanguage string
+	messages                i18n.Catalog
+	width, height           int
 }
 
 func newPreferencesScreen(opts Options, delegate list.DefaultDelegate) preferencesScreen {
@@ -37,32 +40,35 @@ func newPreferencesScreen(opts Options, delegate list.DefaultDelegate) preferenc
 	return preferencesScreen{
 		list: menu, load: opts.LoadPreferences, save: opts.SavePreferences,
 		available: chapter.AvailableTools(opts.Chapters), width: 76, height: 24,
+		messages: opts.Messages,
 	}
 }
 
 func (p *preferencesScreen) open() {
-	p.enabled, p.difficulty = nil, chapter.DifficultyBeginner
+	p.enabled, p.difficulty, p.language = nil, chapter.DifficultyBeginner, p.messages.Language()
 	p.loadError, p.saveError, p.saved = nil, nil, false
 	if p.load != nil {
-		p.enabled, p.difficulty, p.loadError = p.load()
+		p.enabled, p.difficulty, p.language, p.loadError = p.load()
 	}
-	p.savedTools, p.savedLevel = slices.Clone(p.enabled), p.difficulty
+	p.savedTools, p.savedLevel, p.savedLanguage = slices.Clone(p.enabled), p.difficulty, p.language
 	p.refreshItems()
 	p.resize(p.width, p.height)
 	p.list.ResetSelected()
 }
 
 func (p *preferencesScreen) refreshItems() {
-	items := []list.Item{listItem{title: "Default difficulty: " + string(p.difficulty)}}
+	text := p.messages.CLI()
+	items := []list.Item{listItem{title: text.DefaultDifficulty + ": " + string(p.difficulty)}}
 	for _, tool := range p.available {
-		status := "disabled"
+		status := text.Disabled
 		if slices.Contains(p.enabled, tool) {
-			status = "enabled"
+			status = text.Enabled
 		}
 		items = append(items, listItem{title: tool + ": " + status})
 	}
+	items = append(items, listItem{title: p.messages.LanguageChoice(p.language)})
 	for _, tool := range chapter.UnavailableTools(p.available, p.enabled) {
-		items = append(items, listItem{title: fmt.Sprintf("%q: removed from corpus (choice kept)", tool)})
+		items = append(items, listItem{title: fmt.Sprintf("%q: %s", tool, p.messages.Preferences().Removed)})
 	}
 	p.list.SetItems(items)
 }
@@ -72,7 +78,7 @@ func (p preferencesScreen) editable() bool {
 }
 
 func (p preferencesScreen) dirty() bool {
-	if p.difficulty != p.savedLevel || len(p.enabled) != len(p.savedTools) {
+	if p.language != p.savedLanguage || p.difficulty != p.savedLevel || len(p.enabled) != len(p.savedTools) {
 		return true
 	}
 	for _, tool := range p.enabled {
@@ -91,7 +97,13 @@ func (p *preferencesScreen) changeSelected() {
 	switch {
 	case index == 0:
 		p.difficulty = nextDifficulty(p.difficulty)
-	case index <= len(p.available):
+	case index == len(p.available)+1:
+		if p.language == "fr" {
+			p.language = "en"
+		} else {
+			p.language = "fr"
+		}
+	case index > 0 && index <= len(p.available):
 		tool := p.available[index-1]
 		if i := slices.Index(p.enabled, tool); i >= 0 {
 			p.enabled = slices.Delete(slices.Clone(p.enabled), i, i+1)
@@ -110,9 +122,9 @@ func (p *preferencesScreen) saveDraft() {
 	if !p.editable() || !p.dirty() {
 		return
 	}
-	p.saveError = p.save(p.enabled, p.difficulty)
+	p.saveError = p.save(p.enabled, p.difficulty, p.language)
 	if p.saveError == nil {
-		p.savedTools, p.savedLevel = slices.Clone(p.enabled), p.difficulty
+		p.savedTools, p.savedLevel, p.savedLanguage = slices.Clone(p.enabled), p.difficulty, p.language
 		p.saved = true
 	}
 	p.resize(p.width, p.height)
@@ -120,25 +132,26 @@ func (p *preferencesScreen) saveDraft() {
 
 func (p preferencesScreen) notes() string {
 	styles := newTUIStyles()
-	status := "No unsaved changes."
+	text := p.messages.Preferences()
+	status := text.NoChanges
 	switch {
 	case p.loadError != nil:
-		status = styles.Warning.Render(fmt.Sprintf("Preferences unavailable; showing defaults. %v", p.loadError))
+		status = styles.Warning.Render(text.LoadFailed + " " + p.loadError.Error())
 	case p.saveError != nil:
-		status = styles.Warning.Render(fmt.Sprintf("Unsaved changes. Could not save: %v", p.saveError))
+		status = styles.Warning.Render(text.SaveFailed + p.saveError.Error())
 	case p.saved:
-		status = styles.Info.Render("Preferences saved.")
+		status = styles.Info.Render(p.messages.CLI().PreferencesSaved)
 	case p.dirty():
-		status = styles.Info.Render("Unsaved changes. Esc discards.")
+		status = styles.Info.Render(text.Unsaved)
 	}
-	return p.wrap("For future sessions. Modules need no installation.\n" + status)
+	return p.wrap(text.Details + "\n" + status)
 }
 
 func (p preferencesScreen) footerText() string {
 	if !p.editable() {
-		return "↑/↓ j/k · esc back"
+		return p.messages.Preferences().ReadOnlyFooter
 	}
-	return footerText(footerPreferences)
+	return footerText(footerPreferences, p.messages)
 }
 
 func (p preferencesScreen) wrap(text string) string {
@@ -172,6 +185,9 @@ func (m model) updatePreferences(msg tea.KeyMsg) (tea.Model, tea.Cmd) {
 		m.preferences.changeSelected()
 	case "s":
 		m.preferences.saveDraft()
+		if m.preferences.saved && m.preferences.saveError == nil {
+			m.applyLanguage(m.preferences.language)
+		}
 		if m.preferences.saveError != nil {
 			m.scrollOffset = m.page().lastOffset()
 		}
@@ -189,4 +205,20 @@ func (m model) preferencesView() string {
 		m.preferences.list.View(),
 		m.preferences.notes(),
 	}, "\n")
+}
+
+// applyLanguage is only called from the preferences screen after a successful save.
+func (m *model) applyLanguage(language string) {
+	m.messages = i18n.New(language)
+	m.result.Language = m.messages.Language()
+	m.chapters = chapter.InLanguage(m.chapters, m.result.Language)
+	index := m.home.Index()
+	m.home.SetItems(homeItems(m.messages))
+	m.home.Select(index)
+	m.home.Title = m.messages.UI().Actions
+	m.chapterList.FilterInput.Prompt = m.messages.UI().FilterPrompt
+	m.preferences.messages = m.messages
+	m.preferences.list.Title = m.messages.Home().Preferences.Title
+	m.preferences.refreshItems()
+	m.resize(m.width, m.height)
 }

@@ -121,10 +121,10 @@ items:
 	if strings.Count(got, "Correct.") != 2 {
 		t.Fatalf("expected two key sequence answers to be correct, got:\n%s", got)
 	}
-	if !strings.Contains(got, "Recu: L") || !strings.Contains(got, "Pas encore.") {
+	if !strings.Contains(got, "Received: L") || !strings.Contains(got, "Not yet.") {
 		t.Fatalf("expected bare L to be rejected, got:\n%s", got)
 	}
-	if !strings.Contains(got, "Bonnes réponses : 2/3") || !strings.Contains(got, "Erreurs : 1") {
+	if !strings.Contains(got, "Correct answers: 2/3") || !strings.Contains(got, "Errors: 1") {
 		t.Fatalf("expected chapter summary with one missed exercise, got:\n%s", got)
 	}
 }
@@ -187,7 +187,7 @@ items:
 	}
 
 	got := out.String()
-	if !strings.Contains(got, "Recu: Ctrl+A") || strings.Count(got, "Correct.") != 2 || strings.Contains(got, "Hidden advanced prompt.") {
+	if !strings.Contains(got, "Received: Ctrl+A") || strings.Count(got, "Correct.") != 2 || strings.Contains(got, "Hidden advanced prompt.") {
 		t.Fatalf("expected TUI intent to run CLI key-sequence training, got:\n%s", got)
 	}
 	if calls != 2 {
@@ -213,7 +213,7 @@ func TestRenderKeySequenceQuestion(t *testing.T) {
 
 	for _, want := range []string{
 		"Shortcuts",
-		"Progression: 1/3",
+		"Progress: 1/3",
 		"Press Ctrl+A.",
 		"Waiting for key...",
 		"h help · Esc quit",
@@ -233,7 +233,7 @@ func TestRenderKeySequenceQuestionUsesStableVerticalLayout(t *testing.T) {
 	})
 	want := strings.Join([]string{
 		"Raccourcis terminal",
-		"Progression: 2/8",
+		"Progress: 2/8",
 		"",
 		"Appuie sur le raccourci pour aller à la fin de la ligne.",
 		"",
@@ -290,7 +290,7 @@ func TestRenderKeySequenceQuestionStyledKeepsReadableText(t *testing.T) {
 		Style:  keySequenceStyle{Color: true},
 	})
 
-	for _, want := range []string{"Shortcuts", "Progression: 1/3", "Press Ctrl+A.", "h help · Esc quit"} {
+	for _, want := range []string{"Shortcuts", "Progress: 1/3", "Press Ctrl+A.", "h help · Esc quit"} {
 		if !strings.Contains(got, want) {
 			t.Fatalf("styled render should preserve readable text %q, got:\n%s", want, got)
 		}
@@ -396,7 +396,7 @@ func TestRenderKeySequenceFeedbackCorrect(t *testing.T) {
 	})
 
 	for _, want := range []string{
-		"Recu: Ctrl+A",
+		"Received: Ctrl+A",
 		"Correct.",
 		"Ctrl+A moves to line start.",
 		"Enter next · Esc quit",
@@ -419,8 +419,8 @@ func TestRenderKeySequenceFeedbackIncorrect(t *testing.T) {
 	})
 
 	for _, want := range []string{
-		"Recu: Ctrl+L",
-		"Pas encore.",
+		"Received: Ctrl+L",
+		"Not yet.",
 		"Enter next · r retry · s solution · Esc quit",
 	} {
 		if !strings.Contains(got, want) {
@@ -478,13 +478,13 @@ items:
 	}
 
 	got := out.String()
-	if strings.Count(got, "Progression: 1/1\n\nPress Ctrl+L.") != 2 {
+	if strings.Count(got, "Progress: 1/1\n\nPress Ctrl+L.") != 2 {
 		t.Fatalf("expected retry to render the same exercise twice, got:\n%s", got)
 	}
-	if !strings.Contains(got, "Recu: L") || !strings.Contains(got, "Pas encore.") {
+	if !strings.Contains(got, "Received: L") || !strings.Contains(got, "Not yet.") {
 		t.Fatalf("expected first attempt to be wrong, got:\n%s", got)
 	}
-	if !strings.Contains(got, "Recu: Ctrl+L") || !strings.Contains(got, "Correct.") {
+	if !strings.Contains(got, "Received: Ctrl+L") || !strings.Contains(got, "Correct.") {
 		t.Fatalf("expected retry attempt to be correct, got:\n%s", got)
 	}
 }
@@ -524,7 +524,7 @@ items:
 	if !strings.Contains(got, "h hide help · Esc quit") {
 		t.Fatalf("expected help footer to advertise h hide help, got:\n%s", got)
 	}
-	if !strings.Contains(got, "Recu: Ctrl+A") || !strings.Contains(got, "Correct.") {
+	if !strings.Contains(got, "Received: Ctrl+A") || !strings.Contains(got, "Correct.") {
 		t.Fatalf("expected answer after help to be accepted, got:\n%s", got)
 	}
 }
@@ -564,7 +564,7 @@ items:
 	if !strings.Contains(got, "h hide help · Esc quit") || !strings.Contains(got, "h help · Esc quit") {
 		t.Fatalf("expected help toggle footers, got:\n%s", got)
 	}
-	if !strings.Contains(got, "Recu: Ctrl+A") || !strings.Contains(got, "Correct.") {
+	if !strings.Contains(got, "Received: Ctrl+A") || !strings.Contains(got, "Correct.") {
 		t.Fatalf("expected answer after help toggle to be accepted, got:\n%s", got)
 	}
 }
@@ -601,13 +601,13 @@ items:
 	if !strings.Contains(got, "Help: press the requested shortcut.") {
 		t.Fatalf("expected help text, got:\n%s", got)
 	}
-	if strings.Contains(got, "Recu: Enter") || strings.Contains(got, "Pas encore.") {
+	if strings.Contains(got, "Received: Enter") || strings.Contains(got, "Not yet.") {
 		t.Fatalf("enter while capture help is visible should be ignored, got:\n%s", got)
 	}
-	if !strings.Contains(got, "Recu: Ctrl+A") || !strings.Contains(got, "Correct.") {
+	if !strings.Contains(got, "Received: Ctrl+A") || !strings.Contains(got, "Correct.") {
 		t.Fatalf("expected answer after ignored enter to be accepted, got:\n%s", got)
 	}
-	if !strings.Contains(got, "Bonnes réponses : 1/1") || !strings.Contains(got, "Erreurs : 0") {
+	if !strings.Contains(got, "Correct answers: 1/1") || !strings.Contains(got, "Errors: 0") {
 		t.Fatalf("help and ignored enter should not add review items, got:\n%s", got)
 	}
 }
@@ -641,10 +641,10 @@ items:
 	}
 
 	got := out.String()
-	if strings.Contains(got, "Recu: h") || strings.Contains(got, "Pas encore.") {
+	if strings.Contains(got, "Received: h") || strings.Contains(got, "Not yet.") {
 		t.Fatalf("h help should not be recorded as a wrong answer, got:\n%s", got)
 	}
-	if !strings.Contains(got, "Bonnes réponses : 1/1") || !strings.Contains(got, "Erreurs : 0") {
+	if !strings.Contains(got, "Correct answers: 1/1") || !strings.Contains(got, "Errors: 0") {
 		t.Fatalf("h help should not add the exercise to review, got:\n%s", got)
 	}
 }
@@ -684,7 +684,7 @@ items:
 	}
 
 	got := out.String()
-	secondQuestion := strings.LastIndex(got, "Progression: 2/2")
+	secondQuestion := strings.LastIndex(got, "Progress: 2/2")
 	if secondQuestion == -1 {
 		t.Fatalf("expected second question render, got:\n%s", got)
 	}
@@ -729,10 +729,10 @@ items:
 	}
 
 	got := out.String()
-	if strings.Count(got, "Progression: 1/1\n\nPress Ctrl+A.") != 1 {
+	if strings.Count(got, "Progress: 1/1\n\nPress Ctrl+A.") != 1 {
 		t.Fatalf("correct retry command should not re-render the exercise, got:\n%s", got)
 	}
-	if strings.Contains(got, "Recu: r") || strings.Contains(got, "r retry") {
+	if strings.Contains(got, "Received: r") || strings.Contains(got, "r retry") {
 		t.Fatalf("correct retry command should only keep the next/quit footer, got:\n%s", got)
 	}
 }
@@ -766,7 +766,7 @@ items:
 	}
 
 	got := out.String()
-	if strings.Contains(got, "Solution:") || strings.Contains(got, "Recu: s") || strings.Contains(got, "s solution") {
+	if strings.Contains(got, "Solution:") || strings.Contains(got, "Received: s") || strings.Contains(got, "s solution") {
 		t.Fatalf("correct solution command should only keep the next/quit footer, got:\n%s", got)
 	}
 }
@@ -844,13 +844,13 @@ items:
 	}
 
 	got := out.String()
-	if !strings.Contains(got, "Bonnes réponses : 1/2") || !strings.Contains(got, "Erreurs : 1") {
+	if !strings.Contains(got, "Correct answers: 1/2") || !strings.Contains(got, "Errors: 1") {
 		t.Fatalf("expected initial summary with one missed exercise, got:\n%s", got)
 	}
-	if strings.Count(got, "Progression: 1/1\n\nPress Ctrl+A.") != 1 {
+	if strings.Count(got, "Progress: 1/1\n\nPress Ctrl+A.") != 1 {
 		t.Fatalf("expected review pass to include only missed Ctrl+A exercise, got:\n%s", got)
 	}
-	if !strings.Contains(got, "Bonnes réponses : 1/1") || !strings.Contains(got, "Erreurs : 0") {
+	if !strings.Contains(got, "Correct answers: 1/1") || !strings.Contains(got, "Errors: 0") {
 		t.Fatalf("expected review summary to clear missed exercise, got:\n%s", got)
 	}
 }
@@ -900,7 +900,7 @@ items:
 			}
 
 			got := out.String()
-			if !strings.Contains(got, "Session interrompue.") {
+			if !strings.Contains(got, "Session interrupted.") {
 				t.Fatalf("expected clean interruption message, got:\n%s", got)
 			}
 			if strings.Contains(got, "2/2") || strings.Contains(got, "Correct.") {

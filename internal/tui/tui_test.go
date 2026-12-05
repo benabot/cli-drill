@@ -20,7 +20,7 @@ func TestHomeBannerAndTrainingTagline(t *testing.T) {
 
 	assertContains(t, view, "cli-drill")
 	assertContains(t, view, "____ _     ___")
-	assertContains(t, view, homeTagline)
+	assertContains(t, view, m.messages.UI().Tagline)
 	assertContains(t, view, "Start training")
 	assertContains(t, view, "Browse chapters")
 	assertContains(t, view, "Choose a chapter and inspect its exercises.")
@@ -33,7 +33,7 @@ func TestHomeUsesOnlyCentralizedFooter(t *testing.T) {
 	m := newTestModel(t, Options{})
 
 	view := m.View()
-	wantFooter := footerText(footerHome)
+	wantFooter := footerText(footerHome, m.messages)
 
 	if count := strings.Count(view, wantFooter); count != 1 {
 		t.Fatalf("centralized footer count = %d, want 1\nview:\n%s", count, view)
@@ -63,7 +63,7 @@ func TestChaptersKeepDescriptionInDetailAndShowCompactMetadata(t *testing.T) {
 	m = press(t, m, tea.KeyEnter)
 
 	view := m.View()
-	wantFooter := footerText(footerNavigation)
+	wantFooter := footerText(footerNavigation, m.messages)
 
 	assertContains(t, view, "│ Raccourcis terminal")
 	assertContains(t, view, "Eligible exercises: 1/1 · 01-raccourcis-terminal")
@@ -127,7 +127,7 @@ func TestNavigationHomeChaptersDetailBackHome(t *testing.T) {
 	m = press(t, m, tea.KeyEnter)
 	assertScreen(t, m, screenChapterDetail)
 	assertContains(t, m.View(), "Raccourcis terminal")
-	assertContains(t, m.View(), "Exercices au total : 1")
+	assertContains(t, m.View(), "Total exercises: 1")
 
 	m = press(t, m, tea.KeyEsc)
 	assertScreen(t, m, screenChapters)
@@ -158,7 +158,7 @@ func TestChapterDetailShowsCLIOnlyGuidanceForKeySequence(t *testing.T) {
 	view := m.View()
 
 	assertScreen(t, m, screenChapterDetail)
-	assertContains(t, view, "Capture réelle des raccourcis dans un mode dédié.")
+	assertContains(t, view, "Live shortcut capture in a dedicated mode.")
 	assertNotContains(t, strings.ToLower(view), "run cli-drill again")
 }
 
@@ -168,7 +168,7 @@ func TestChapterDetailKeySequenceFooterOffersRunInCLI(t *testing.T) {
 	m = press(t, m, tea.KeyEnter)
 	m = press(t, m, tea.KeyEnter)
 
-	assertContains(t, m.View(), "Entrée Capturer · Échap Chapitres · g Accueil · h Aide · q Quitter")
+	assertContains(t, m.View(), "enter capture · esc chapters · g home · h help · q quit")
 }
 
 func TestChapterDetailDoesNotStartBubbleTrainingForKeySequence(t *testing.T) {
@@ -180,7 +180,7 @@ func TestChapterDetailDoesNotStartBubbleTrainingForKeySequence(t *testing.T) {
 	m = press(t, m, tea.KeyEnter)
 
 	assertScreen(t, m, screenChapterDetail)
-	assertContains(t, m.View(), "mode dédié")
+	assertContains(t, m.View(), "dedicated mode")
 }
 
 func TestChapterDetailKeySequenceEnterReturnsCLITrainIntent(t *testing.T) {
@@ -297,23 +297,23 @@ func TestTrainingTextInputCtrlCQuits(t *testing.T) {
 func TestTrainingSummaryShowsMissedAnswersAndOffersRetry(t *testing.T) {
 	m := newTrainingModel(t)
 	assertNotContains(t, m.View(), "Ctrl+A")
-	assertNotContains(t, m.View(), "Explication")
+	assertNotContains(t, m.View(), "Explanation")
 	m.input.SetValue("Ctrl+L")
 	m = press(t, m, tea.KeyEnter)
 	assertContains(t, m.View(), "Incorrect answer.")
 	assertContains(t, m.View(), "Expected answer: Ctrl+A")
-	assertContains(t, m.View(), "Explication")
+	assertContains(t, m.View(), "Explanation")
 	assertContains(t, m.View(), "Ctrl+A place le curseur au debut.")
 	m = press(t, m, tea.KeyEnter)
 
 	assertScreen(t, m, screenTrainingSummary)
 	view := m.View()
-	assertContains(t, view, "Bonnes réponses : 0/1")
-	assertContains(t, view, "À revoir")
+	assertContains(t, view, "Correct answers: 0/1")
+	assertContains(t, view, "To review")
 	assertContains(t, view, "Aller au debut de ligne")
 	assertContains(t, view, "Expected answer: Ctrl+A")
-	assertContains(t, view, "Ta réponse : Ctrl+L")
-	assertContains(t, view, "r Revoir mes erreurs")
+	assertContains(t, view, "Your answer: Ctrl+L")
+	assertContains(t, view, "r Review mistakes")
 
 	m = press(t, m, tea.KeyEnter)
 	assertScreen(t, m, screenTraining)
@@ -327,8 +327,8 @@ func TestTrainingShowsSummaryWithoutMissedAnswers(t *testing.T) {
 
 	assertScreen(t, m, screenTrainingSummary)
 	view := m.View()
-	assertNotContains(t, view, "À revoir")
-	assertNotContains(t, view, "r Revoir mes erreurs")
+	assertNotContains(t, view, "To review")
+	assertNotContains(t, view, "r Review mistakes")
 }
 
 func TestTrainingSummaryEscReturnsToChapterDetail(t *testing.T) {
@@ -367,9 +367,9 @@ func TestFooterHintsAreContextual(t *testing.T) {
 	m = press(t, m, tea.KeyEnter)
 	m = press(t, m, tea.KeyEnter)
 
-	assertContains(t, m.View(), "Entrée Démarrer")
-	assertContains(t, m.View(), "Échap Chapitres")
-	assertContains(t, m.View(), "g Accueil")
+	assertContains(t, m.View(), "enter start")
+	assertContains(t, m.View(), "esc chapters")
+	assertContains(t, m.View(), "g home")
 }
 
 func TestBackAndQuitKeys(t *testing.T) {

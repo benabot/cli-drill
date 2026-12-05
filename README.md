@@ -32,7 +32,7 @@ Depuis un checkout de `dev`, avec Go (le module déclare Go 1.23) :
 go run ./cmd/cli-drill
 ```
 
-Le binaire embarque le corpus. L’entraînement fonctionne hors ligne. La TUI
+Le binaire embarque le corpus en anglais et en français. L’entraînement fonctionne hors ligne. La TUI
 demande un terminal en entrée et en sortie. Pour un terminal sans TUI, utiliser
 `go run ./cmd/cli-drill train`.
 
@@ -73,7 +73,9 @@ Git essentiel est actif en l’absence de fichier de préférences. Activer
 les autres modules depuis **Preferences** dans la TUI, ou avec
 `go run ./cmd/cli-drill prefs --enable fd`. Les modules pédagogiques
 ne nécessitent aucune installation. Les choix enregistrés priment sur les
-valeurs initiales.
+valeurs initiales. L’anglais est la langue initiale. Pour passer en français,
+utiliser `go run ./cmd/cli-drill prefs --language fr` ou choisir la langue
+dans Preferences puis enregistrer avec `s`.
 
 Chaque réponse soumise enrichit la progression locale JSON v1. Apprendre
 repart des acquis après une interruption. L’ordre et le curseur d’une visite
@@ -127,9 +129,10 @@ Saved preferences take precedence. Progress is stored in local JSON v1.
 Use `--progress` for a separate file and one writer per file. Acquired exercises
 carry over to the next Learn visit. The visit cursor is kept in memory.
 
-The current corpus and some interface labels are in French. See the
-[project state](PROJECT_STATE.md) and the [P2.6 acceptance report](docs/P26_FINAL_ACCEPTANCE.md)
-for tested environments and remaining checks.
+English is the default. Choose French in Preferences and save with `s`, or
+run `go run ./cmd/cli-drill prefs --language fr`. The interface and lessons
+use the saved language. See the [project state](PROJECT_STATE.md) for
+validation status.
 
 <a id="development"></a>
 <a id="developper-et-contribuer"></a>

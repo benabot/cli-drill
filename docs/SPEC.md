@@ -12,7 +12,9 @@ La [décision P2](DECISIONS.md#2026-11-08--p20--evolution-pedagogique)
 remplace les exclusions de l'aléatoire et des préférences pédagogiques minimales.
 La base `dev` à `91efab0` intègre le corpus de P2.5 et la clôture de P2.6.
 La [politique linguistique P3](#politique-linguistique-p3) est décidée.
-La localisation reste à réaliser.
+La localisation de l'interface et du corpus est implémentée dans le checkout
+local P3 ; sa relecture éditoriale et sa validation bilingue complète restent
+à terminer selon l'[état du projet](../PROJECT_STATE.md#préparation-du-lancement-public).
 
 ## 1. Vision et public
 

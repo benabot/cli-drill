@@ -37,8 +37,8 @@ func TestModernExpansionFits80ColumnsBeforeAndAfterSubmission(t *testing.T) {
 				m := newModel(Options{
 					Chapters:     []chapter.Chapter{selected},
 					ProgressPath: filepath.Join(t.TempDir(), "progress.json"),
-					LoadPreferences: func() ([]string, chapter.Difficulty, error) {
-						return item.Tools, item.Difficulty, nil
+					LoadPreferences: func() ([]string, chapter.Difficulty, string, error) {
+						return item.Tools, item.Difficulty, "", nil
 					},
 				})
 				updated, _ := m.Update(tea.WindowSizeMsg{Width: 80, Height: 24})

@@ -16,8 +16,8 @@ func TestPreferencesDraftCancelAndExplicitSave(t *testing.T) {
 	difficulty := chapter.DifficultyBeginner
 	saves := 0
 	opts := preferenceTestOptions()
-	opts.LoadPreferences = func() ([]string, chapter.Difficulty, error) { return enabled, difficulty, nil }
-	opts.SavePreferences = func(tools []string, level chapter.Difficulty) error {
+	opts.LoadPreferences = func() ([]string, chapter.Difficulty, string, error) { return enabled, difficulty, "", nil }
+	opts.SavePreferences = func(tools []string, level chapter.Difficulty, language string) error {
 		saves++
 		enabled, difficulty = slices.Clone(tools), level
 		return nil
@@ -69,11 +69,11 @@ func TestPreferencesDraftCancelAndExplicitSave(t *testing.T) {
 
 func TestPreferencesFailuresRemainVisible(t *testing.T) {
 	opts := preferenceTestOptions()
-	opts.LoadPreferences = func() ([]string, chapter.Difficulty, error) {
-		return nil, chapter.DifficultyBeginner, nil
+	opts.LoadPreferences = func() ([]string, chapter.Difficulty, string, error) {
+		return nil, chapter.DifficultyBeginner, "", nil
 	}
 	attempts := 0
-	opts.SavePreferences = func([]string, chapter.Difficulty) error {
+	opts.SavePreferences = func([]string, chapter.Difficulty, string) error {
 		attempts++
 		return errors.New("permission denied")
 	}
@@ -87,8 +87,8 @@ func TestPreferencesFailuresRemainVisible(t *testing.T) {
 	m = openTestPreferences(t, m)
 	assertContains(t, m.View(), "Default difficulty: beginner")
 
-	opts.LoadPreferences = func() ([]string, chapter.Difficulty, error) {
-		return nil, chapter.DifficultyBeginner, errors.New("unsupported version")
+	opts.LoadPreferences = func() ([]string, chapter.Difficulty, string, error) {
+		return nil, chapter.DifficultyBeginner, "", errors.New("unsupported version")
 	}
 	m = openTestPreferences(t, newTestModel(t, opts))
 	assertContains(t, m.View(), "showing defaults")
@@ -108,8 +108,8 @@ func TestPreferencesFailuresRemainVisible(t *testing.T) {
 func TestPreferencesFitTerminalAndPaginate(t *testing.T) {
 	opts := preferenceTestOptions()
 	opts.Chapters[0].Items[0].Tools = []string{"a", "b", "c", "d", "e", "f", "g", "h", "i", "j", "k", "l"}
-	opts.LoadPreferences = func() ([]string, chapter.Difficulty, error) {
-		return []string{"retired-cli"}, chapter.DifficultyBeginner, nil
+	opts.LoadPreferences = func() ([]string, chapter.Difficulty, string, error) {
+		return []string{"retired-cli"}, chapter.DifficultyBeginner, "", nil
 	}
 	m := newTestModel(t, opts)
 	updated, _ := m.Update(tea.WindowSizeMsg{Width: 48, Height: 18})

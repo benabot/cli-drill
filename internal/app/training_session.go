@@ -28,7 +28,7 @@ func runTraining(opts Options, selected chapter.Chapter) error {
 
 func runTrainingFrom(opts Options, selected chapter.Chapter, state progress.Progress) error {
 	if len(selected.Items) == 0 {
-		return fmt.Errorf("chapter %s has no exercises", selected.ID)
+		return errors.New(opts.Messages.EmptyChapter(selected.ID))
 	}
 	hasKeys := selected.HasKeyExercises()
 	if hasKeys && !canCaptureKeys(opts) {
@@ -45,7 +45,7 @@ func runTrainingFrom(opts Options, selected chapter.Chapter, state progress.Prog
 			return err
 		}
 		if first.Total > 0 {
-			view.summary("Bilan du lot", first, len(state.CompletedExercises))
+			view.summary(opts.Messages.SummaryTitle(false), first, len(state.CompletedExercises))
 		}
 		if first.interrupted {
 			return nil
@@ -68,8 +68,8 @@ func runTrainingFrom(opts Options, selected chapter.Chapter, state progress.Prog
 					return err
 				}
 				if latest.Total > 0 {
-					view.summary("Bilan de la reprise", latest, len(state.CompletedExercises))
-					_, _ = fmt.Fprintf(opts.Out, "Lot initial : %d/%d bonnes réponses\n", first.Correct, first.Total)
+					view.summary(opts.Messages.SummaryTitle(true), latest, len(state.CompletedExercises))
+					_, _ = fmt.Fprintln(opts.Out, opts.Messages.InitialBatch(first.Correct, first.Total))
 				}
 				if latest.interrupted {
 					return nil
@@ -127,7 +127,7 @@ func runTrainingPass(opts Options, reader *bufio.Reader, view textTrainingView, 
 				return pass, err
 			}
 			if aborted {
-				_, _ = fmt.Fprintln(opts.Out, "\nSession interrompue.")
+				_, _ = fmt.Fprintln(opts.Out, "\n"+opts.Messages.SessionInterrupted())
 				pass.interrupted = true
 				return pass, nil
 			}
@@ -156,12 +156,12 @@ func runTrainingPass(opts Options, reader *bufio.Reader, view textTrainingView, 
 func readBatchAction(opts Options, reader *bufio.Reader, raw, canContinue, canRetry bool) (string, error) {
 	var actions []string
 	if canContinue {
-		actions = append(actions, "c Continuer")
+		actions = append(actions, opts.Messages.UI().Continue)
 	}
 	if canRetry {
-		actions = append(actions, "r Revoir mes erreurs")
+		actions = append(actions, opts.Messages.UI().Review)
 	}
-	actions = append(actions, "q Terminer")
+	actions = append(actions, opts.Messages.UI().Finish)
 	_, _ = fmt.Fprintln(opts.Out, strings.Join(actions, " · "))
 	for {
 		var input string

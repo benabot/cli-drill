@@ -1,862 +1,1264 @@
 id: "14-recherche-texte-unix"
-title: "Recherche et traitement de texte Unix"
-description: "Cherche dans les fichiers et les arborescences, transforme des lignes et prépare des relevés avec grep, find, sed et awk."
 family: "unix-shell"
 learning_order: "guided"
+text:
+  en:
+    title: "Unix Search and Text Processing"
+    description: "Search files and directory trees, transform lines, and prepare reports with grep, find, sed, and awk."
+  fr:
+    title: "Recherche et traitement de texte Unix"
+    description: >-
+      Cherche dans les fichiers et les arborescences, transforme des lignes et prépare des relevés
+      avec grep, find, sed et awk.
 items:
   - id: "grep-single-log"
     type: "workflow"
     exercise_type: "simple-shell-sim"
     difficulty: "beginner"
     tools: []
-    prompt: |-
-      Dans api.log, affiche avec grep les lignes contenant timeout, en
-      respectant la casse.
     answer:
+      scope: "shared"
       primary: "grep timeout api.log"
-      accepted:
-        - "grep 'timeout' api.log"
-        - "grep -F timeout api.log"
-    explanation: |-
-      grep affiche chaque ligne contenant le motif. Sans option
-      d’insensibilité à la casse, Timeout et timeout sont
-      distincts.
+      accepted: ["grep 'timeout' api.log", "grep -F timeout api.log"]
+    text:
+      en:
+        prompt: "Use grep to display the lines in api.log that contain timeout, matching case."
+        explanation: >-
+          grep displays each line containing the pattern. Without a case-insensitive option, Timeout and
+          timeout are distinct.
+      fr:
+        prompt: |-
+          Dans api.log, affiche avec grep les lignes contenant timeout, en
+          respectant la casse.
+        explanation: |-
+          grep affiche chaque ligne contenant le motif. Sans option
+          d’insensibilité à la casse, Timeout et timeout sont
+          distincts.
   - id: "grep-two-deploy-logs"
     type: "workflow"
     exercise_type: "simple-shell-sim"
     difficulty: "beginner"
     tools: []
-    prompt: |-
-      Cherche rollback dans lundi.log et mardi.log avec un seul appel à
-      grep, dans cet ordre. La sortie doit indiquer la provenance de chaque
-      ligne retenue.
     answer:
+      scope: "shared"
       primary: "grep rollback lundi.log mardi.log"
-      accepted:
-        - "grep 'rollback' lundi.log mardi.log"
-        - "grep -F rollback lundi.log mardi.log"
-    explanation: |-
-      Avec plusieurs fichiers en argument, grep préfixe les
-      lignes par leur nom de fichier. Le contenu de chaque
-      fichier est examiné séparément.
+      accepted: ["grep 'rollback' lundi.log mardi.log", "grep -F rollback lundi.log mardi.log"]
+    text:
+      en:
+        prompt: >-
+          Search lundi.log and mardi.log for rollback in that order with one invocation of grep. The
+          output must show which file each matching line came from.
+        explanation: >-
+          With multiple file arguments, grep prefixes each line with its filename. It searches each file
+          separately.
+      fr:
+        prompt: |-
+          Cherche rollback dans lundi.log et mardi.log avec un seul appel à
+          grep, dans cet ordre. La sortie doit indiquer la provenance de chaque
+          ligne retenue.
+        explanation: |-
+          Avec plusieurs fichiers en argument, grep préfixe les
+          lignes par leur nom de fichier. Le contenu de chaque
+          fichier est examiné séparément.
   - id: "grep-ignore-case"
     type: "workflow"
     exercise_type: "simple-shell-sim"
     difficulty: "beginner"
     tools: []
-    prompt: |-
-      Dans deploiement.log, affiche avec grep les lignes contenant failed,
-      qu’il soit écrit en majuscules ou en minuscules.
     answer:
+      scope: "shared"
       primary: "grep -i failed deploiement.log"
-      accepted:
-        - "grep -i 'failed' deploiement.log"
-        - "grep -Fi failed deploiement.log"
-    explanation: |-
-      L’option -i neutralise la casse pour la comparaison. La
-      ligne affichée garde sa graphie d’origine.
+      accepted: ["grep -i 'failed' deploiement.log", "grep -Fi failed deploiement.log"]
+    text:
+      en:
+        prompt: "Use grep to display lines in deploiement.log that contain failed regardless of case."
+        explanation: "-i ignores case during comparison. The displayed line retains its original spelling and capitalization."
+      fr:
+        prompt: |-
+          Dans deploiement.log, affiche avec grep les lignes contenant failed,
+          qu’il soit écrit en majuscules ou en minuscules.
+        explanation: |-
+          L’option -i neutralise la casse pour la comparaison. La
+          ligne affichée garde sa graphie d’origine.
   - id: "grep-invert-healthchecks"
     type: "workflow"
     exercise_type: "simple-shell-sim"
     difficulty: "beginner"
     tools: []
-    prompt: |-
-      Dans requetes.log, garde avec grep les lignes qui ne contiennent pas
-      /health, afin de lire les autres requêtes.
     answer:
+      scope: "shared"
       primary: "grep -v /health requetes.log"
-      accepted:
-        - "grep -v '/health' requetes.log"
-        - "grep -Fv /health requetes.log"
-    explanation: |-
-      L’option -v retient les lignes qui ne correspondent pas au
-      motif. La recherche de /health porte sur la ligne entière.
+      accepted: ["grep -v '/health' requetes.log", "grep -Fv /health requetes.log"]
+    text:
+      en:
+        prompt: >-
+          Use grep to keep the lines in requetes.log that do not contain /health so you can read the other
+          requests.
+        explanation: "-v keeps lines that do not match the pattern. The search for /health checks the entire line."
+      fr:
+        prompt: |-
+          Dans requetes.log, garde avec grep les lignes qui ne contiennent pas
+          /health, afin de lire les autres requêtes.
+        explanation: |-
+          L’option -v retient les lignes qui ne correspondent pas au
+          motif. La recherche de /health porte sur la ligne entière.
   - id: "grep-count-per-file"
     type: "workflow"
     exercise_type: "simple-shell-sim"
     difficulty: "beginner"
     tools: []
-    prompt: |-
-      Avec grep seul, affiche le nombre de lignes contenant RETRY dans
-      avant.log puis dans apres.log, avec le nom de chaque fichier. Une
-      ligne qui contient deux fois RETRY doit compter pour une.
     answer:
+      scope: "shared"
       primary: "grep -c RETRY avant.log apres.log"
-      accepted:
-        - "grep -c 'RETRY' avant.log apres.log"
-        - "grep -Fc RETRY avant.log apres.log"
-    explanation: |-
-      L’option -c compte les lignes retenues, même quand une
-      ligne contient plusieurs occurrences. Avec plusieurs
-      fichiers, grep produit un compte pour chacun.
+      accepted: ["grep -c 'RETRY' avant.log apres.log", "grep -Fc RETRY avant.log apres.log"]
+    text:
+      en:
+        prompt: >-
+          Using only grep, display the number of lines containing RETRY in avant.log, then in apres.log,
+          along with each filename. A line containing RETRY twice should count once.
+        explanation: >-
+          -c counts matching lines, including a line with several occurrences only once. With multiple
+          files, grep reports a count for each.
+      fr:
+        prompt: |-
+          Avec grep seul, affiche le nombre de lignes contenant RETRY dans
+          avant.log puis dans apres.log, avec le nom de chaque fichier. Une
+          ligne qui contient deux fois RETRY doit compter pour une.
+        explanation: |-
+          L’option -c compte les lignes retenues, même quand une
+          ligne contient plusieurs occurrences. Avec plusieurs
+          fichiers, grep produit un compte pour chacun.
   - id: "find-root-inventory"
     type: "workflow"
     exercise_type: "simple-shell-sim"
     difficulty: "beginner"
     tools: []
-    prompt: |-
-      Depuis le parent de modules, affiche avec find le chemin de modules
-      et de toutes les entrées qu’il contient, y compris dans les
-      sous-dossiers. Garde des chemins relatifs.
     answer:
+      scope: "shared"
       primary: "find modules -print"
-      accepted:
-        - "find modules"
-        - "find 'modules' -print"
-    explanation: |-
-      Le chemin fourni fixe le point de départ. Sans autre
-      filtre, find peut afficher ce chemin puis les chemins des
-      entrées rencontrées, sans changer de dossier.
+      accepted: ["find modules", "find 'modules' -print"]
+    text:
+      en:
+        prompt: >-
+          From the parent of modules, use find to display the path of modules itself and every entry it
+          contains, including entries in subdirectories. Keep the paths relative.
+        explanation: >-
+          The supplied path is the starting point. Without another filter, find can display that path and
+          the paths of entries it encounters without changing directories.
+      fr:
+        prompt: |-
+          Depuis le parent de modules, affiche avec find le chemin de modules
+          et de toutes les entrées qu’il contient, y compris dans les
+          sous-dossiers. Garde des chemins relatifs.
+        explanation: |-
+          Le chemin fourni fixe le point de départ. Sans autre
+          filtre, find peut afficher ce chemin puis les chemins des
+          entrées rencontrées, sans changer de dossier.
   - id: "find-name-config-pattern"
     type: "workflow"
     exercise_type: "simple-shell-sim"
     difficulty: "beginner"
     tools: []
-    prompt: |-
-      Dans conf, retrouve avec find toutes les entrées dont le nom se
-      termine par .ini. Le dossier courant contient déjà local.ini. Le
-      motif doit parvenir intact à find.
     answer:
+      scope: "shared"
       primary: "find conf -name '*.ini'"
-      accepted:
-        - "find conf -name '*.ini' -print"
-        - "find conf -name \"*.ini\""
-    explanation: |-
-      Les guillemets empêchent le shell de développer le motif
-      dans le dossier courant. find compare le motif au dernier
-      composant de chaque chemin.
+      accepted: ["find conf -name '*.ini' -print", "find conf -name \"*.ini\""]
+    text:
+      en:
+        prompt: >-
+          Use find to locate every entry under conf whose name ends in .ini. The current directory already
+          contains local.ini. Pass the pattern intact to find.
+        explanation: >-
+          Quotes prevent the shell from expanding the pattern in the current directory. find matches the
+          pattern against the final component of each path.
+      fr:
+        prompt: |-
+          Dans conf, retrouve avec find toutes les entrées dont le nom se
+          termine par .ini. Le dossier courant contient déjà local.ini. Le
+          motif doit parvenir intact à find.
+        explanation: |-
+          Les guillemets empêchent le shell de développer le motif
+          dans le dossier courant. find compare le motif au dernier
+          composant de chaque chemin.
   - id: "find-regular-files"
     type: "workflow"
     exercise_type: "simple-shell-sim"
     difficulty: "beginner"
     tools: []
-    prompt: |-
-      Parcours depot et ses sous-dossiers avec find. Affiche uniquement les
-      fichiers ordinaires. Le dossier contient aussi des sous-dossiers et
-      des liens symboliques.
     answer:
+      scope: "shared"
       primary: "find depot -type f"
-      accepted:
-        - "find depot -type f -print"
-        - "find \"depot\" -type f"
-    explanation: |-
-      Le type f sélectionne les fichiers ordinaires. Sans option
-      de suivi, find examine un lien lui-même et le distingue
-      d’un fichier ordinaire.
+      accepted: ["find depot -type f -print", "find \"depot\" -type f"]
+    text:
+      en:
+        prompt: >-
+          Use find to traverse depot and its subdirectories. Display only regular files. The directory
+          also contains subdirectories and symbolic links.
+        explanation: >-
+          Type f selects regular files. Without a link-following option, find examines each link itself
+          and distinguishes it from a regular file.
+      fr:
+        prompt: |-
+          Parcours depot et ses sous-dossiers avec find. Affiche uniquement les
+          fichiers ordinaires. Le dossier contient aussi des sous-dossiers et
+          des liens symboliques.
+        explanation: |-
+          Le type f sélectionne les fichiers ordinaires. Sans option
+          de suivi, find examine un lien lui-même et le distingue
+          d’un fichier ordinaire.
   - id: "sed-first-change-per-line"
     type: "workflow"
     exercise_type: "simple-shell-sim"
     difficulty: "beginner"
     tools: []
-    prompt: |-
-      Avec sed, affiche messages.txt en remplaçant seulement le premier
-      TEMP de chaque ligne par PRET. Laisse le fichier intact.
     answer:
+      scope: "shared"
       primary: "sed 's/TEMP/PRET/' messages.txt"
-      accepted:
-        - "sed \"s/TEMP/PRET/\" messages.txt"
-        - "sed -e 's/TEMP/PRET/' messages.txt"
-    explanation: |-
-      Sans le drapeau g, la substitution remplace la première
-      occurrence de chaque ligne. sed écrit les lignes sur la
-      sortie standard.
+      accepted: ["sed \"s/TEMP/PRET/\" messages.txt", "sed -e 's/TEMP/PRET/' messages.txt"]
+    text:
+      en:
+        prompt: >-
+          Use sed to display messages.txt with only the first TEMP on each line replaced by PRET. Leave
+          the file unchanged.
+        explanation: >-
+          Without the g flag, the substitution replaces the first occurrence on each line. sed writes the
+          lines to standard output.
+      fr:
+        prompt: |-
+          Avec sed, affiche messages.txt en remplaçant seulement le premier
+          TEMP de chaque ligne par PRET. Laisse le fichier intact.
+        explanation: |-
+          Sans le drapeau g, la substitution remplace la première
+          occurrence de chaque ligne. sed écrit les lignes sur la
+          sortie standard.
   - id: "sed-show-line-number"
     type: "workflow"
     exercise_type: "simple-shell-sim"
     difficulty: "beginner"
     tools: []
-    prompt: |-
-      Le diagnostic signale la ligne 17 de deploiement.log. Avec sed,
-      affiche seulement cette ligne.
     answer:
+      scope: "shared"
       primary: "sed -n '17p' deploiement.log"
-      accepted:
-        - "sed -n \"17p\" deploiement.log"
-        - "sed -n -e '17p' deploiement.log"
-    explanation: |-
-      L’adresse 17 désigne la dix-septième ligne. -n désactive
-      l’affichage automatique et p affiche la ligne sélectionnée.
+      accepted: ["sed -n \"17p\" deploiement.log", "sed -n -e '17p' deploiement.log"]
+    text:
+      en:
+        prompt: "A diagnostic points to line 17 in deploiement.log. Use sed to display only that line."
+        explanation: "Address 17 selects the seventeenth line. -n disables automatic printing, and p prints the selected line."
+      fr:
+        prompt: |-
+          Le diagnostic signale la ligne 17 de deploiement.log. Avec sed,
+          affiche seulement cette ligne.
+        explanation: |-
+          L’adresse 17 désigne la dix-septième ligne. -n désactive
+          l’affichage automatique et p affiche la ligne sélectionnée.
   - id: "sed-remove-header"
     type: "workflow"
     exercise_type: "simple-shell-sim"
     difficulty: "beginner"
     tools: []
-    prompt: |-
-      Avec sed, affiche import.txt sans sa ligne d’en-tête, qui occupe
-      exactement la première ligne. Garde le fichier intact.
     answer:
+      scope: "shared"
       primary: "sed '1d' import.txt"
-      accepted:
-        - "sed \"1d\" import.txt"
-        - "sed -e '1d' import.txt"
-    explanation: |-
-      L’adresse 1 désigne l’en-tête. La commande d abandonne
-      cette ligne avant l’affichage automatique. Les autres
-      lignes ressortent inchangées.
+      accepted: ["sed \"1d\" import.txt", "sed -e '1d' import.txt"]
+    text:
+      en:
+        prompt: >-
+          Use sed to display import.txt without its header, which occupies exactly the first line. Leave
+          the file unchanged.
+        explanation: >-
+          Address 1 selects the header. The d command discards that line before automatic printing. All
+          other lines are printed unchanged.
+      fr:
+        prompt: |-
+          Avec sed, affiche import.txt sans sa ligne d’en-tête, qui occupe
+          exactement la première ligne. Garde le fichier intact.
+        explanation: |-
+          L’adresse 1 désigne l’en-tête. La commande d abandonne
+          cette ligne avant l’affichage automatique. Les autres
+          lignes ressortent inchangées.
   - id: "awk-first-whitespace-field"
     type: "workflow"
     exercise_type: "simple-shell-sim"
     difficulty: "beginner"
     tools: []
-    prompt: |-
-      Dans machines.txt, chaque ligne commence par un nom de machine, suivi
-      de plusieurs espaces ou tabulations puis de son état. Affiche
-      uniquement le nom de chaque machine avec awk.
     answer:
+      scope: "shared"
       primary: "awk '{ print $1 }' machines.txt"
-      accepted:
-        - "awk '{print $1}' machines.txt"
-    explanation: |-
-      Par défaut, awk découpe les champs sur des suites de
-      blancs. $1 désigne le premier champ et $0 désigne la ligne
-      entière.
+      accepted: ["awk '{print $1}' machines.txt"]
+    text:
+      en:
+        prompt: >-
+          In machines.txt, each line starts with a machine name followed by several spaces or tabs and
+          then its state. Use awk to display only the name of each machine.
+        explanation: "By default, awk splits fields on runs of whitespace. $1 is the first field and $0 is the entire line."
+      fr:
+        prompt: |-
+          Dans machines.txt, chaque ligne commence par un nom de machine, suivi
+          de plusieurs espaces ou tabulations puis de son état. Affiche
+          uniquement le nom de chaque machine avec awk.
+        explanation: |-
+          Par défaut, awk découpe les champs sur des suites de
+          blancs. $1 désigne le premier champ et $0 désigne la ligne
+          entière.
   - id: "awk-delimited-reordered-fields"
     type: "workflow"
     exercise_type: "simple-shell-sim"
     difficulty: "beginner"
     tools: []
-    prompt: |-
-      Avec awk, lis services.txt, dont les lignes suivent le format
-      nom:port:équipe. Affiche l’équipe puis le nom sur chaque ligne,
-      séparés par un espace.
     answer:
+      scope: "shared"
       primary: "awk -F ':' '{ print $3, $1 }' services.txt"
-      accepted:
-        - "awk -F: '{print $3, $1}' services.txt"
-        - "awk -F: '{ print $3, $1 }' services.txt"
-    explanation: |-
-      L’option -F choisit le séparateur d’entrée. Dans print, la
-      virgule sépare les valeurs en sortie par un espace, par
-      défaut.
+      accepted: ["awk -F: '{print $3, $1}' services.txt", "awk -F: '{ print $3, $1 }' services.txt"]
+    text:
+      en:
+        prompt: >-
+          Use awk to read services.txt, whose lines follow the format nom:port:équipe. On each line, print
+          the team followed by the name, separated by a space.
+        explanation: "-F sets the input field separator. In print, a comma separates output values with a space by default."
+      fr:
+        prompt: |-
+          Avec awk, lis services.txt, dont les lignes suivent le format
+          nom:port:équipe. Affiche l’équipe puis le nom sur chaque ligne,
+          séparés par un espace.
+        explanation: |-
+          L’option -F choisit le séparateur d’entrée. Dans print, la
+          virgule sépare les valeurs en sortie par un espace, par
+          défaut.
   - id: "awk-last-variable-field"
     type: "workflow"
     exercise_type: "simple-shell-sim"
     difficulty: "beginner"
     tools: []
-    prompt: |-
-      Dans mesures.txt, les champs sont séparés par des blancs. Chaque
-      ligne a au moins un champ et le dernier porte l’unité, mais sa
-      position varie. Affiche seulement cette unité avec awk.
     answer:
+      scope: "shared"
       primary: "awk '{ print $NF }' mesures.txt"
-      accepted:
-        - "awk '{print $NF}' mesures.txt"
-    explanation: |-
-      NF donne le nombre de champs de la ligne. $NF accède au
-      champ de ce rang et affiche donc sa valeur.
+      accepted: ["awk '{print $NF}' mesures.txt"]
+    text:
+      en:
+        prompt: >-
+          In mesures.txt, fields are separated by whitespace. Each line contains at least one field. The
+          unit is in the last field, and its position varies. Use awk to display only that unit.
+        explanation: >-
+          NF gives the number of fields on the current line. $NF accesses the field at that position,
+          yielding the last field's value.
+      fr:
+        prompt: |-
+          Dans mesures.txt, les champs sont séparés par des blancs. Chaque
+          ligne a au moins un champ et le dernier porte l’unité, mais sa
+          position varie. Affiche seulement cette unité avec awk.
+        explanation: |-
+          NF donne le nombre de champs de la ligne. $NF accède au
+          champ de ce rang et affiche donc sa valeur.
   - id: "grep-fixed-release"
     type: "workflow"
     exercise_type: "simple-shell-sim"
     difficulty: "intermediate"
     tools: []
-    prompt: |-
-      Avec grep, cherche le fragment v1.2 dans versions.log en mode chaîne
-      fixe. Le fichier contient aussi v1x2.
     answer:
+      scope: "shared"
       primary: "grep -F 'v1.2' versions.log"
-      accepted:
-        - "grep -F v1.2 versions.log"
-        - "grep -F \"v1.2\" versions.log"
-    explanation: |-
-      En mode chaîne fixe, le point désigne un point littéral.
-      Les guillemets protègent du shell et le mode de recherche
-      fixe l’interprétation par grep.
+      accepted: ["grep -F v1.2 versions.log", "grep -F \"v1.2\" versions.log"]
+    text:
+      en:
+        prompt: "Use grep in fixed-string mode to search for v1.2 in versions.log. The file also contains v1x2."
+        explanation: >-
+          In fixed-string mode, a dot matches a literal dot. Quoting protects the pattern from the shell,
+          while fixed-string mode controls how grep interprets it.
+      fr:
+        prompt: |-
+          Avec grep, cherche le fragment v1.2 dans versions.log en mode chaîne
+          fixe. Le fichier contient aussi v1x2.
+        explanation: |-
+          En mode chaîne fixe, le point désigne un point littéral.
+          Les guillemets protègent du shell et le mode de recherche
+          fixe l’interprétation par grep.
   - id: "grep-line-number-config"
     type: "workflow"
     exercise_type: "simple-shell-sim"
     difficulty: "intermediate"
     tools: []
-    prompt: |-
-      Avec grep, affiche le texte et le numéro des lignes contenant
-      keepalive dans serveur.conf pour pouvoir les retrouver dans
-      l’éditeur.
     answer:
+      scope: "shared"
       primary: "grep -n keepalive serveur.conf"
-      accepted:
-        - "grep -n 'keepalive' serveur.conf"
-        - "grep -Fn keepalive serveur.conf"
-    explanation: |-
-      L’option -n préfixe chaque ligne retenue par son numéro
-      dans le fichier. La numérotation commence à 1.
+      accepted: ["grep -n 'keepalive' serveur.conf", "grep -Fn keepalive serveur.conf"]
+    text:
+      en:
+        prompt: >-
+          Use grep to display the text and line numbers of lines containing keepalive in serveur.conf so
+          you can find them in your editor.
+        explanation: "-n prefixes each matching line with its line number in the file. Numbering starts at 1."
+      fr:
+        prompt: |-
+          Avec grep, affiche le texte et le numéro des lignes contenant
+          keepalive dans serveur.conf pour pouvoir les retrouver dans
+          l’éditeur.
+        explanation: |-
+          L’option -n préfixe chaque ligne retenue par son numéro
+          dans le fichier. La numérotation commence à 1.
   - id: "grep-bre-numbered-tag"
     type: "workflow"
     exercise_type: "simple-shell-sim"
     difficulty: "intermediate"
     tools: []
-    prompt: |-
-      Avec grep en expressions régulières de base, affiche les lignes de
-      tickets.log qui commencent par T puis un seul chiffre et un
-      deux-points. La locale C est active.
     answer:
+      scope: "shared"
       primary: "grep '^T[0-9]:' tickets.log"
-      accepted:
-        - "grep '^T[[:digit:]]:' tickets.log"
-        - "grep \"^T[0-9]:\" tickets.log"
-    explanation: |-
-      L’ancre ^ impose le début de ligne. La classe reconnaît un
-      chiffre avant le deux-points. Les guillemets préservent le
-      motif jusqu’à grep.
+      accepted: ["grep '^T[[:digit:]]:' tickets.log", "grep \"^T[0-9]:\" tickets.log"]
+    text:
+      en:
+        prompt: >-
+          Use grep with basic regular expressions to display lines in tickets.log that begin with T, then
+          exactly one digit and a colon. The C locale is active.
+        explanation: >-
+          The ^ anchor requires the match to start at the beginning of the line. The character class
+          matches one digit before the colon. Quoting preserves the pattern until grep receives it.
+      fr:
+        prompt: |-
+          Avec grep en expressions régulières de base, affiche les lignes de
+          tickets.log qui commencent par T puis un seul chiffre et un
+          deux-points. La locale C est active.
+        explanation: |-
+          L’ancre ^ impose le début de ligne. La classe reconnaît un
+          chiffre avant le deux-points. Les guillemets préservent le
+          motif jusqu’à grep.
   - id: "grep-ere-service-alternation"
     type: "workflow"
     exercise_type: "simple-shell-sim"
     difficulty: "intermediate"
     tools: []
-    prompt: |-
-      Dans application.log, affiche avec leurs numéros les lignes
-      commençant par ERROR api: ou ERROR worker:. Utilise un seul motif
-      étendu.
     answer:
+      scope: "shared"
       primary: "grep -nE '^ERROR (api|worker):' application.log"
-      accepted:
-        - "grep -En '^ERROR (api|worker):' application.log"
-        - "grep -n -E '^ERROR (api|worker):' application.log"
-    explanation: |-
-      En ERE, les parenthèses groupent les deux services et la
-      barre verticale les met en alternative. Le préfixe et le
-      deux-points s’appliquent aux deux branches.
+      accepted: ["grep -En '^ERROR (api|worker):' application.log", "grep -n -E '^ERROR (api|worker):' application.log"]
+    text:
+      en:
+        prompt: >-
+          In application.log, display the lines that start with ERROR api: or ERROR worker:, including
+          their line numbers. Use a single extended regular expression.
+        explanation: >-
+          In an extended regular expression, parentheses group the two services and the pipe separates the
+          alternatives. The prefix and colon apply to both alternatives.
+      fr:
+        prompt: |-
+          Dans application.log, affiche avec leurs numéros les lignes
+          commençant par ERROR api: ou ERROR worker:. Utilise un seul motif
+          étendu.
+        explanation: |-
+          En ERE, les parenthèses groupent les deux services et la
+          barre verticale les met en alternative. Le préfixe et le
+          deux-points s’appliquent aux deux branches.
   - id: "grep-context-after-failure"
     type: "workflow"
     exercise_type: "simple-shell-sim"
     difficulty: "intermediate"
     tools: []
-    prompt: |-
-      Avec GNU grep ou le grep natif de macOS, affiche les lignes de
-      panne.log contenant PANIC et les deux lignes qui suivent chacune. Le
-      contexte avant l’incident ne t’intéresse pas.
     answer:
+      scope: "shared"
       primary: "grep -A 2 PANIC panne.log"
-      accepted:
-        - "grep -A2 PANIC panne.log"
-        - "grep -A 2 'PANIC' panne.log"
-    explanation: |-
-      L’option -A ajoute le contexte qui suit la correspondance.
-      Les plages qui se recouvrent partagent leurs lignes dans la
-      sortie.
+      accepted: ["grep -A2 PANIC panne.log", "grep -A 2 'PANIC' panne.log"]
+    text:
+      en:
+        prompt: >-
+          With GNU grep or native macOS grep, display the lines in panne.log containing PANIC and the two
+          lines after each match. Omit the context before the incident.
+        explanation: "-A adds context after the match. Overlapping ranges share lines in the output."
+      fr:
+        prompt: |-
+          Avec GNU grep ou le grep natif de macOS, affiche les lignes de
+          panne.log contenant PANIC et les deux lignes qui suivent chacune. Le
+          contexte avant l’incident ne t’intéresse pas.
+        explanation: |-
+          L’option -A ajoute le contexte qui suit la correspondance.
+          Les plages qui se recouvrent partagent leurs lignes dans la
+          sortie.
   - id: "find-depth-direct-children"
     type: "workflow"
     exercise_type: "simple-shell-sim"
     difficulty: "intermediate"
     tools: []
-    prompt: |-
-      Avec GNU find ou le find natif de macOS, liste uniquement les
-      fichiers ordinaires directement dans exports. Des sous-dossiers
-      contiennent aussi des fichiers.
     answer:
+      scope: "shared"
       primary: "find exports -maxdepth 1 -type f"
-      accepted:
-        - "find exports -maxdepth 1 -type f -print"
-        - "find exports -type f -maxdepth 1"
-    explanation: |-
-      La racine est au niveau 0 et ses enfants au niveau 1.
-      -maxdepth borne la descente. -depth change l’ordre du
-      parcours et ne fixe aucune limite.
+      accepted: ["find exports -maxdepth 1 -type f -print", "find exports -type f -maxdepth 1"]
+    text:
+      en:
+        prompt: >-
+          With GNU find or native macOS find, list only the regular files directly inside exports. Some
+          subdirectories also contain files.
+        explanation: >-
+          The root is at level 0 and its children are at level 1. -maxdepth bounds the descent. -depth
+          changes traversal order without setting a limit.
+      fr:
+        prompt: |-
+          Avec GNU find ou le find natif de macOS, liste uniquement les
+          fichiers ordinaires directement dans exports. Des sous-dossiers
+          contiennent aussi des fichiers.
+        explanation: |-
+          La racine est au niveau 0 et ses enfants au niveau 1.
+          -maxdepth borne la descente. -depth change l’ordre du
+          parcours et ne fixe aucune limite.
   - id: "find-size-byte-threshold"
     type: "workflow"
     exercise_type: "simple-shell-sim"
     difficulty: "intermediate"
     tools: []
-    prompt: |-
-      Avec find, liste les fichiers ordinaires de captures dont la taille
-      dépasse strictement 10 000 octets. Le seuil doit être exprimé en
-      octets.
     answer:
+      scope: "shared"
       primary: "find captures -type f -size +10000c"
-      accepted:
-        - "find captures -type f -size +10000c -print"
-        - "find captures -size +10000c -type f"
-    explanation: |-
-      Le suffixe c exprime la taille en octets. Sans ce suffixe,
-      POSIX compte des blocs de 512 octets arrondis au bloc
-      supérieur. Le + impose un seuil strict.
+      accepted: ["find captures -type f -size +10000c -print", "find captures -size +10000c -type f"]
+    text:
+      en:
+        prompt: >-
+          Use find to list the regular files under captures whose size is strictly greater than 10,000
+          bytes. Express the threshold in bytes.
+        explanation: >-
+          The suffix c measures size in bytes. Without it, POSIX uses 512-byte blocks, rounding up. The +
+          makes the threshold strict.
+      fr:
+        prompt: |-
+          Avec find, liste les fichiers ordinaires de captures dont la taille
+          dépasse strictement 10 000 octets. Le seuil doit être exprimé en
+          octets.
+        explanation: |-
+          Le suffixe c exprime la taille en octets. Sans ce suffixe,
+          POSIX compte des blocs de 512 octets arrondis au bloc
+          supérieur. Le + impose un seuil strict.
   - id: "find-newer-than-deploy"
     type: "workflow"
     exercise_type: "simple-shell-sim"
     difficulty: "intermediate"
     tools: []
-    prompt: |-
-      Avec find, liste les fichiers ordinaires de config modifiés
-      strictement après la dernière modification de livraison.ok. Le témoin
-      est un fichier ordinaire du répertoire courant.
     answer:
+      scope: "shared"
       primary: "find config -type f -newer livraison.ok"
-      accepted:
-        - "find config -type f -newer livraison.ok -print"
-        - "find config -newer livraison.ok -type f"
-    explanation: |-
-      Le test -newer compare la date de modification de chaque
-      entrée à celle du fichier témoin. Deux dates égales ne
-      satisfont pas le test.
+      accepted: ["find config -type f -newer livraison.ok -print", "find config -newer livraison.ok -type f"]
+    text:
+      en:
+        prompt: >-
+          Use find to list the regular files under config modified strictly after livraison.ok was last
+          modified. The reference file is a regular file in the current directory.
+        explanation: >-
+          -newer compares each entry's modification time to that of the reference file. Equal timestamps
+          fail the test.
+      fr:
+        prompt: |-
+          Avec find, liste les fichiers ordinaires de config modifiés
+          strictement après la dernière modification de livraison.ok. Le témoin
+          est un fichier ordinaire du répertoire courant.
+        explanation: |-
+          Le test -newer compare la date de modification de chaque
+          entrée à celle du fichier témoin. Deux dates égales ne
+          satisfont pas le test.
   - id: "find-group-name-alternatives"
     type: "workflow"
     exercise_type: "simple-shell-sim"
     difficulty: "intermediate"
     tools: []
-    prompt: |-
-      Avec find, liste les fichiers ordinaires de fixtures qui finissent
-      par .json ou .yaml. Certains dossiers ont aussi ces suffixes. Utilise
-      un seul parcours.
     answer:
+      scope: "shared"
       primary: "find fixtures -type f \\( -name '*.json' -o -name '*.yaml' \\)"
-      accepted:
-        - "find fixtures -type f \\( -name '*.json' -o -name '*.yaml' \\) -print"
-        - "find fixtures -type f '(' -name '*.json' -o -name '*.yaml' ')'"
-    explanation: |-
-      Le groupement soumet les deux branches au test de type.
-      Sans lui, le OU peut retenir un dossier .yaml. Le shell
-      doit transmettre les parenthèses à find.
+      accepted: ["find fixtures -type f \\( -name '*.json' -o -name '*.yaml' \\) -print", "find fixtures -type f '(' -name '*.json' -o -name '*.yaml' ')'"]
+    text:
+      en:
+        prompt: >-
+          Use find to list the regular files under fixtures with names ending in .json or .yaml. Some
+          directories also have those suffixes. Use a single traversal.
+        explanation: >-
+          Grouping makes the file-type test apply to both branches. Without grouping, the OR could match a
+          .yaml directory. The shell must pass the parentheses through to find.
+      fr:
+        prompt: |-
+          Avec find, liste les fichiers ordinaires de fixtures qui finissent
+          par .json ou .yaml. Certains dossiers ont aussi ces suffixes. Utilise
+          un seul parcours.
+        explanation: |-
+          Le groupement soumet les deux branches au test de type.
+          Sans lui, le OU peut retenir un dossier .yaml. Le shell
+          doit transmettre les parenthèses à find.
   - id: "find-negate-file-suffix"
     type: "workflow"
     exercise_type: "simple-shell-sim"
     difficulty: "intermediate"
     tools: []
-    prompt: |-
-      Avec find, liste les fichiers ordinaires sous archives, en excluant
-      ceux dont le nom se termine par .bak. Descends dans tous les
-      sous-dossiers, y compris ceux nommés avec ce suffixe.
     answer:
+      scope: "shared"
       primary: "find archives -type f '!' -name '*.bak'"
-      accepted:
-        - "find archives -type f '!' -name '*.bak' -print"
-        - "find archives -type f \\! -name '*.bak'"
-    explanation: |-
-      L’opérateur ! inverse le test de nom. Un dossier qui ne
-      satisfait pas le filtre peut quand même être parcouru, car
-      aucune action n’arrête la descente.
+      accepted: ["find archives -type f '!' -name '*.bak' -print", "find archives -type f \\! -name '*.bak'"]
+    text:
+      en:
+        prompt: >-
+          Use find to list regular files under archives, excluding names ending in .bak. Descend into all
+          subdirectories, including those whose names end in that suffix.
+        explanation: >-
+          The ! operator negates the name test. A directory can fail the filter and still be traversed
+          because no action prunes it.
+      fr:
+        prompt: |-
+          Avec find, liste les fichiers ordinaires sous archives, en excluant
+          ceux dont le nom se termine par .bak. Descends dans tous les
+          sous-dossiers, y compris ceux nommés avec ce suffixe.
+        explanation: |-
+          L’opérateur ! inverse le test de nom. Un dossier qui ne
+          satisfait pas le filtre peut quand même être parcouru, car
+          aucune action n’arrête la descente.
   - id: "sed-select-marked-section"
     type: "workflow"
     exercise_type: "simple-shell-sim"
     difficulty: "intermediate"
     tools: []
-    prompt: |-
-      Dans inventaire.txt, un unique bloc commence par la ligne exacte
-      BEGIN et finit par la ligne exacte END. Avec sed, affiche uniquement
-      ce bloc, marqueurs inclus.
     answer:
+      scope: "shared"
       primary: "sed -n '/^BEGIN$/,/^END$/p' inventaire.txt"
-      accepted:
-        - "sed -n -e '/^BEGIN$/,/^END$/p' inventaire.txt"
-    explanation: |-
-      Deux adresses séparées par une virgule sélectionnent le
-      bloc, bornes incluses. -n et p limitent la sortie à cette
-      plage.
+      accepted: ["sed -n -e '/^BEGIN$/,/^END$/p' inventaire.txt"]
+    text:
+      en:
+        prompt: >-
+          In inventaire.txt, exactly one block begins with the exact line BEGIN and ends with the exact
+          line END. Use sed to display only that block, including both markers.
+        explanation: "Two comma-separated addresses select the inclusive range. -n and p limit output to that range."
+      fr:
+        prompt: |-
+          Dans inventaire.txt, un unique bloc commence par la ligne exacte
+          BEGIN et finit par la ligne exacte END. Avec sed, affiche uniquement
+          ce bloc, marqueurs inclus.
+        explanation: |-
+          Deux adresses séparées par une virgule sélectionnent le
+          bloc, bornes incluses. -n et p limitent la sortie à cette
+          plage.
   - id: "sed-replace-all-on-line"
     type: "workflow"
     exercise_type: "simple-shell-sim"
     difficulty: "intermediate"
     tools: []
-    prompt: |-
-      Avec sed, affiche options.txt en remplaçant chaque occurrence de
-      DEBUG par INFO. Une ligne peut contenir DEBUG plusieurs fois. Laisse
-      le fichier intact.
     answer:
+      scope: "shared"
       primary: "sed 's/DEBUG/INFO/g' options.txt"
-      accepted:
-        - "sed \"s/DEBUG/INFO/g\" options.txt"
-        - "sed -e 's/DEBUG/INFO/g' options.txt"
-    explanation: |-
-      Le drapeau g prolonge le remplacement à toutes les
-      occurrences non chevauchantes de la ligne, au lieu de
-      s’arrêter à la première.
+      accepted: ["sed \"s/DEBUG/INFO/g\" options.txt", "sed -e 's/DEBUG/INFO/g' options.txt"]
+    text:
+      en:
+        prompt: >-
+          Use sed to display options.txt with every occurrence of DEBUG replaced by INFO. DEBUG can appear
+          more than once per line. Leave the file unchanged.
+        explanation: "The g flag extends the substitution to every non-overlapping occurrence on the line."
+      fr:
+        prompt: |-
+          Avec sed, affiche options.txt en remplaçant chaque occurrence de
+          DEBUG par INFO. Une ligne peut contenir DEBUG plusieurs fois. Laisse
+          le fichier intact.
+        explanation: |-
+          Le drapeau g prolonge le remplacement à toutes les
+          occurrences non chevauchantes de la ligne, au lieu de
+          s’arrêter à la première.
   - id: "sed-path-delimiter"
     type: "workflow"
     exercise_type: "simple-shell-sim"
     difficulty: "intermediate"
     tools: []
-    prompt: |-
-      Avec sed, affiche chemins.txt en remplaçant chaque /srv/old/ par
-      /srv/new/. Choisis un délimiteur qui évite d’échapper les barres
-      obliques.
     answer:
+      scope: "shared"
       primary: "sed 's#/srv/old/#/srv/new/#g' chemins.txt"
-      accepted:
-        - "sed 's|/srv/old/|/srv/new/|g' chemins.txt"
-        - "sed 's@/srv/old/@/srv/new/@g' chemins.txt"
-    explanation: |-
-      Le caractère placé après s délimite le motif et le
-      remplacement. Avec #, les barres obliques restent
-      littérales sans échappement.
+      accepted: ["sed 's|/srv/old/|/srv/new/|g' chemins.txt", "sed 's@/srv/old/@/srv/new/@g' chemins.txt"]
+    text:
+      en:
+        prompt: >-
+          Use sed to display chemins.txt with each /srv/old/ replaced by /srv/new/. Choose a delimiter
+          that avoids escaping the slashes.
+        explanation: >-
+          The character after s delimits the pattern and the replacement. With # as the delimiter, slashes
+          remain literal without escaping.
+      fr:
+        prompt: |-
+          Avec sed, affiche chemins.txt en remplaçant chaque /srv/old/ par
+          /srv/new/. Choisis un délimiteur qui évite d’échapper les barres
+          obliques.
+        explanation: |-
+          Le caractère placé après s délimite le motif et le
+          remplacement. Avec #, les barres obliques restent
+          littérales sans échappement.
   - id: "sed-wrap-matched-token"
     type: "workflow"
     exercise_type: "simple-shell-sim"
     difficulty: "intermediate"
     tools: []
-    prompt: |-
-      Dans incidents.txt, chaque référence se compose de INC- et de trois
-      chiffres, comme INC-742. Aucun autre fragment ne commence par INC-.
-      Avec un sed compatible POSIX.1-2024, encadre chaque référence par
-      des crochets sans perdre son numéro. La locale C est active.
     answer:
+      scope: "shared"
       primary: "sed -E 's/INC-[0-9]{3}/[&]/g' incidents.txt"
-      accepted:
-        - "sed 's/INC-[0-9]\\{3\\}/[&]/g' incidents.txt"
-        - "sed -E 's/INC-[[:digit:]]{3}/[&]/g' incidents.txt"
-    explanation: |-
-      Dans un remplacement sed, & représente le texte reconnu.
-      Chaque numéro reste ainsi intact et g applique le
-      remplacement à chaque référence.
+      accepted: ["sed 's/INC-[0-9]\\{3\\}/[&]/g' incidents.txt", "sed -E 's/INC-[[:digit:]]{3}/[&]/g' incidents.txt"]
+    text:
+      en:
+        prompt: >-
+          In incidents.txt, each reference consists of INC- followed by three digits, such as INC-742. No
+          other substring starts with INC-. With a POSIX.1-2024-compatible sed, enclose each reference in
+          square brackets while keeping its number. The C locale is active.
+        explanation: >-
+          In a sed replacement, & stands for the matched text. This preserves each number, and g applies
+          the replacement to every reference.
+      fr:
+        prompt: |-
+          Dans incidents.txt, chaque référence se compose de INC- et de trois
+          chiffres, comme INC-742. Aucun autre fragment ne commence par INC-.
+          Avec un sed compatible POSIX.1-2024, encadre chaque référence par
+          des crochets sans perdre son numéro. La locale C est active.
+        explanation: |-
+          Dans un remplacement sed, & représente le texte reconnu.
+          Chaque numéro reste ainsi intact et g applique le
+          remplacement à chaque référence.
   - id: "sed-reorder-captured-fields"
     type: "workflow"
     exercise_type: "simple-shell-sim"
     difficulty: "intermediate"
     tools: []
-    prompt: |-
-      Chaque ligne de points.txt ressemble à host=api port=8080. Les hôtes
-      sont non vides et sans espace. Avec un sed compatible POSIX.1-2024
-      et un motif étendu, transforme chaque ligne en port:hôte, par
-      exemple 8080:api. La locale C est active.
     answer:
+      scope: "shared"
       primary: "sed -E 's/^host=([^ ]+) port=([0-9]+)$/\\2:\\1/' points.txt"
-      accepted:
-        - "sed -E 's/^host=([^ ]+) port=([[:digit:]]+)$/\\2:\\1/' points.txt"
-    explanation: |-
-      Les deux parenthèses capturent l’hôte puis le port. Dans le
-      remplacement, \2 restitue le port et \1 l’hôte.
+      accepted: ["sed -E 's/^host=([^ ]+) port=([[:digit:]]+)$/\\2:\\1/' points.txt"]
+    text:
+      en:
+        prompt: >-
+          Each line of points.txt looks like host=api port=8080. Host names are nonempty and contain no
+          spaces. With a POSIX.1-2024-compatible sed and an extended regular expression, transform each
+          line to port:host, for example 8080:api. The C locale is active.
+        explanation: >-
+          The two groups capture the host and then the port. In the replacement, \2 inserts the port and
+          \1 inserts the host.
+      fr:
+        prompt: |-
+          Chaque ligne de points.txt ressemble à host=api port=8080. Les hôtes
+          sont non vides et sans espace. Avec un sed compatible POSIX.1-2024
+          et un motif étendu, transforme chaque ligne en port:hôte, par
+          exemple 8080:api. La locale C est active.
+        explanation: |-
+          Les deux parenthèses capturent l’hôte puis le port. Dans le
+          remplacement, \2 restitue le port et \1 l’hôte.
   - id: "awk-pattern-on-service-field"
     type: "workflow"
     exercise_type: "simple-shell-sim"
     difficulty: "intermediate"
     tools: []
-    prompt: |-
-      Dans traces.txt, les lignes suivent le format service:statut:message,
-      sans deux-points dans les champs. Avec awk, affiche les lignes dont
-      le premier champ commence par web-. Ce texte peut aussi apparaître
-      dans le message.
     answer:
+      scope: "shared"
       primary: "awk -F ':' '$1 ~ /^web-/ { print }' traces.txt"
-      accepted:
-        - "awk -F: '$1 ~ /^web-/' traces.txt"
-        - "awk -F: '$1 ~ /^web-/ {print $0}' traces.txt"
-    explanation: |-
-      L’opérateur ~ applique le motif à $1. Avec le seul motif
-      comme règle, awk affiche par défaut la ligne retenue.
+      accepted: ["awk -F: '$1 ~ /^web-/' traces.txt", "awk -F: '$1 ~ /^web-/ {print $0}' traces.txt"]
+    text:
+      en:
+        prompt: >-
+          In traces.txt, lines have the format service:statut:message, with no colons inside fields. Use
+          awk to print lines whose first field starts with web-. The same text can also appear in the
+          message.
+        explanation: >-
+          The ~ operator matches the pattern against $1. When a rule contains just the pattern, awk prints
+          the matching line by default.
+      fr:
+        prompt: |-
+          Dans traces.txt, les lignes suivent le format service:statut:message,
+          sans deux-points dans les champs. Avec awk, affiche les lignes dont
+          le premier champ commence par web-. Ce texte peut aussi apparaître
+          dans le message.
+        explanation: |-
+          L’opérateur ~ applique le motif à $1. Avec le seul motif
+          comme règle, awk affiche par défaut la ligne retenue.
   - id: "awk-numeric-threshold"
     type: "workflow"
     exercise_type: "simple-shell-sim"
     difficulty: "intermediate"
     tools: []
-    prompt: |-
-      Dans latences.txt, chaque ligne contient endpoint puis latence
-      entière en millisecondes, séparés par des blancs. Avec awk, affiche
-      les endpoints dont la latence dépasse strictement 250.
     answer:
+      scope: "shared"
       primary: "awk '$2 > 250 { print $1 }' latences.txt"
-      accepted:
-        - "awk '$2 > 250 {print $1}' latences.txt"
-        - "awk '250 < $2 { print $1 }' latences.txt"
-    explanation: |-
-      La comparaison numérique porte sur le second champ.
-      L’action affiche le premier champ seulement pour les lignes
-      qui franchissent le seuil.
+      accepted: ["awk '$2 > 250 {print $1}' latences.txt", "awk '250 < $2 { print $1 }' latences.txt"]
+    text:
+      en:
+        prompt: >-
+          In latences.txt, each line contains an endpoint followed by an integer latency in milliseconds,
+          separated by whitespace. Use awk to print the endpoints whose latency is strictly greater than
+          250.
+        explanation: >-
+          The numeric comparison uses the second field. The action prints the first field only for records
+          above the threshold.
+      fr:
+        prompt: |-
+          Dans latences.txt, chaque ligne contient endpoint puis latence
+          entière en millisecondes, séparés par des blancs. Avec awk, affiche
+          les endpoints dont la latence dépasse strictement 250.
+        explanation: |-
+          La comparaison numérique porte sur le second champ.
+          L’action affiche le premier champ seulement pour les lignes
+          qui franchissent le seuil.
   - id: "awk-skip-single-header"
     type: "workflow"
     exercise_type: "simple-shell-sim"
     difficulty: "intermediate"
     tools: []
-    prompt: |-
-      Lis disque.txt avec awk. Une ligne d’en-tête précède les données. Les
-      champs sont séparés par des blancs. Affiche le deuxième champ de
-      chaque ligne de données, dans l’ordre.
     answer:
+      scope: "shared"
       primary: "awk 'NR > 1 { print $2 }' disque.txt"
-      accepted:
-        - "awk 'NR != 1 { print $2 }' disque.txt"
-        - "awk 'FNR > 1 { print $2 }' disque.txt"
-    explanation: |-
-      NR donne le rang de l’enregistrement. Le test écarte le
-      premier. Avec un seul fichier, FNR produit les mêmes rangs.
+      accepted: ["awk 'NR != 1 { print $2 }' disque.txt", "awk 'FNR > 1 { print $2 }' disque.txt"]
+    text:
+      en:
+        prompt: >-
+          Read disque.txt with awk. One header line precedes the data. Fields are separated by whitespace.
+          Print the second field of each data line in order.
+        explanation: "NR gives the record number. The test skips the first record. For one file, FNR yields the same numbers."
+      fr:
+        prompt: |-
+          Lis disque.txt avec awk. Une ligne d’en-tête précède les données. Les
+          champs sont séparés par des blancs. Affiche le deuxième champ de
+          chaque ligne de données, dans l’ordre.
+        explanation: |-
+          NR donne le rang de l’enregistrement. Le test écarte le
+          premier. Avec un seul fichier, FNR produit les mêmes rangs.
   - id: "awk-count-selected-records"
     type: "workflow"
     exercise_type: "simple-shell-sim"
     difficulty: "intermediate"
     tools: []
-    prompt: |-
-      Dans jobs.txt, chaque ligne comporte un identifiant puis un statut,
-      séparés par des blancs. Avec awk, affiche un seul total pour les
-      lignes dont le statut est DONE, y compris si aucune ne correspond.
     answer:
+      scope: "shared"
       primary: "awk '$2 == \"DONE\" { n++ } END { print n + 0 }' jobs.txt"
-      accepted:
-        - "awk '$2 == \"DONE\" { ++n } END { print n+0 }' jobs.txt"
-        - "awk 'BEGIN { n = 0 } $2 == \"DONE\" { n++ } END { print n }' jobs.txt"
-    explanation: |-
-      Le compteur augmente pour chaque statut DONE. END affiche
-      le total après la lecture. L’addition force la valeur
-      numérique 0 même sans correspondance.
+      accepted: ["awk '$2 == \"DONE\" { ++n } END { print n+0 }' jobs.txt", "awk 'BEGIN { n = 0 } $2 == \"DONE\" { n++ } END { print n }' jobs.txt"]
+    text:
+      en:
+        prompt: >-
+          In jobs.txt, each line contains an ID and a status separated by whitespace. Use awk to print one
+          total for lines whose status is DONE, even when no lines match.
+        explanation: >-
+          The counter increases for each DONE status. END prints the total after reading the file. The
+          addition forces a numeric zero when there is no match.
+      fr:
+        prompt: |-
+          Dans jobs.txt, chaque ligne comporte un identifiant puis un statut,
+          séparés par des blancs. Avec awk, affiche un seul total pour les
+          lignes dont le statut est DONE, y compris si aucune ne correspond.
+        explanation: |-
+          Le compteur augmente pour chaque statut DONE. END affiche
+          le total après la lecture. L’addition force la valeur
+          numérique 0 même sans correspondance.
   - id: "awk-set-output-separator"
     type: "workflow"
     exercise_type: "simple-shell-sim"
     difficulty: "intermediate"
     tools: []
-    prompt: |-
-      Les lignes de routes.txt contiennent trois champs séparés par des
-      blancs. Avec awk et print, affiche les deux premiers séparés par une
-      tabulation. Garde le découpage d’entrée.
     answer:
+      scope: "shared"
       primary: "awk -v OFS='\\t' '{ print $1, $2 }' routes.txt"
-      accepted:
-        - "awk 'BEGIN { OFS = \"\\t\" } { print $1, $2 }' routes.txt"
-        - "awk -v 'OFS=\\t' '{print $1,$2}' routes.txt"
-    explanation: |-
-      OFS fixe le séparateur entre les arguments de print. Le
-      découpage à l’entrée continue d’utiliser les blancs, car FS
-      garde sa valeur par défaut.
+      accepted: ["awk 'BEGIN { OFS = \"\\t\" } { print $1, $2 }' routes.txt", "awk -v 'OFS=\\t' '{print $1,$2}' routes.txt"]
+    text:
+      en:
+        prompt: >-
+          Each line in routes.txt contains three whitespace-separated fields. Using awk and print, display
+          the first two fields separated by one tab. Keep the existing input splitting.
+        explanation: >-
+          OFS sets the separator between print arguments. Input still splits on whitespace because FS
+          retains its default value.
+      fr:
+        prompt: |-
+          Les lignes de routes.txt contiennent trois champs séparés par des
+          blancs. Avec awk et print, affiche les deux premiers séparés par une
+          tabulation. Garde le découpage d’entrée.
+        explanation: |-
+          OFS fixe le séparateur entre les arguments de print. Le
+          découpage à l’entrée continue d’utiliser les blancs, car FS
+          garde sa valeur par défaut.
   - id: "compose-grep-sed-normalize-log"
     type: "workflow"
     exercise_type: "simple-shell-sim"
     difficulty: "intermediate"
     tools: []
-    prompt: |-
-      Dans acces.log, les lignes d’erreur commencent toutes par ERROR:.
-      Dans un pipeline, retiens ces seules lignes avec grep, puis remplace
-      le préfixe ERROR: par ALERTE: avec sed. Laisse le fichier intact.
     answer:
+      scope: "shared"
       primary: "grep '^ERROR:' acces.log | sed 's/^ERROR:/ALERTE:/'"
-      accepted:
-        - "grep '^ERROR:' acces.log|sed 's/^ERROR:/ALERTE:/'"
-        - "grep \"^ERROR:\" acces.log | sed \"s/^ERROR:/ALERTE:/\""
-    explanation: |-
-      L’ancre de grep exclut les mentions situées ailleurs. sed
-      reçoit les lignes retenues et réécrit le préfixe sans
-      modifier la suite du message.
+      accepted: ["grep '^ERROR:' acces.log|sed 's/^ERROR:/ALERTE:/'", "grep \"^ERROR:\" acces.log | sed \"s/^ERROR:/ALERTE:/\""]
+    text:
+      en:
+        prompt: >-
+          In acces.log, all error lines begin with ERROR:. In a pipeline, keep only those lines with grep
+          and then replace the ERROR: prefix with ALERTE: using sed. Leave the file unchanged.
+        explanation: >-
+          The grep anchor excludes mentions elsewhere in the line. sed receives the selected lines and
+          rewrites the prefix while preserving the rest of each message.
+      fr:
+        prompt: |-
+          Dans acces.log, les lignes d’erreur commencent toutes par ERROR:.
+          Dans un pipeline, retiens ces seules lignes avec grep, puis remplace
+          le préfixe ERROR: par ALERTE: avec sed. Laisse le fichier intact.
+        explanation: |-
+          L’ancre de grep exclut les mentions situées ailleurs. sed
+          reçoit les lignes retenues et réécrit le préfixe sans
+          modifier la suite du message.
   - id: "compose-awk-count-statuses"
     type: "workflow"
     exercise_type: "simple-shell-sim"
     difficulty: "intermediate"
     tools: []
-    prompt: |-
-      Dans http.txt, les lignes contiennent chemin puis code HTTP sur trois
-      chiffres, séparés par des blancs. Avec awk, puis les filtres de tri
-      et de comptage, affiche le nombre de lignes par code, dans l’ordre
-      des codes. La locale C est active.
     answer:
+      scope: "shared"
       primary: "awk '{ print $2 }' http.txt | sort | uniq -c"
-      accepted:
-        - "awk '{print $2}' http.txt | sort | uniq -c"
-        - "awk '{ print $2 }' http.txt | sort -n | uniq -c"
-    explanation: |-
-      awk isole les codes. Le tri rapproche tous les codes
-      identiques, puis uniq -c compte chaque groupe. Les codes
-      HTTP ont tous trois chiffres.
+      accepted: ["awk '{print $2}' http.txt | sort | uniq -c", "awk '{ print $2 }' http.txt | sort -n | uniq -c"]
+    text:
+      en:
+        prompt: >-
+          In http.txt, each line contains a path followed by a three-digit HTTP status code, separated by
+          whitespace. Use awk followed by sorting and counting filters to display the line count per code
+          in code order. The C locale is active.
+        explanation: >-
+          awk extracts the codes. Sorting groups all identical codes, then uniq -c counts each group. All
+          HTTP status codes have three digits.
+      fr:
+        prompt: |-
+          Dans http.txt, les lignes contiennent chemin puis code HTTP sur trois
+          chiffres, séparés par des blancs. Avec awk, puis les filtres de tri
+          et de comptage, affiche le nombre de lignes par code, dans l’ordre
+          des codes. La locale C est active.
+        explanation: |-
+          awk isole les codes. Le tri rapproche tous les codes
+          identiques, puis uniq -c compte chaque groupe. Les codes
+          HTTP ont tous trois chiffres.
   - id: "grep-gnu-recursion-links"
     type: "workflow"
     exercise_type: "simple-shell-sim"
     difficulty: "advanced"
     tools: []
-    prompt: |-
-      Avec GNU grep, cherche connection refused dans les fichiers texte de
-      services/ et de ses sous-répertoires. Le dossier services est réel,
-      mais il contient un lien vers un dossier hors projet. Ne parcours pas
-      ce lien.
     answer:
+      scope: "shared"
       primary: "grep -r 'connection refused' services/"
-      accepted:
-        - "grep -r \"connection refused\" services/"
-        - "grep --recursive 'connection refused' services/"
-    explanation: |-
-      Chez GNU grep, -r suit les liens donnés comme opérandes et
-      ignore ceux rencontrés en descendant. -R suit aussi les
-      liens découverts pendant le parcours.
+      accepted: ["grep -r \"connection refused\" services/", "grep --recursive 'connection refused' services/"]
+    text:
+      en:
+        prompt: >-
+          Use GNU grep to search for connection refused in text files under services/ and its
+          subdirectories. services is a real directory, but it contains a link to a directory outside the
+          project. Skip that link.
+        explanation: >-
+          In GNU grep, -r follows links supplied as operands and skips those encountered during recursion.
+          -R follows links found during traversal as well.
+      fr:
+        prompt: |-
+          Avec GNU grep, cherche connection refused dans les fichiers texte de
+          services/ et de ses sous-répertoires. Le dossier services est réel,
+          mais il contient un lien vers un dossier hors projet. Ne parcours pas
+          ce lien.
+        explanation: |-
+          Chez GNU grep, -r suit les liens donnés comme opérandes et
+          ignore ceux rencontrés en descendant. -R suit aussi les
+          liens découverts pendant le parcours.
   - id: "grep-exit-status"
     type: "concept"
     exercise_type: "free-answer"
     difficulty: "advanced"
     tools: []
-    prompt: |-
-      Trois recherches grep POSIX sans option de sortie silencieuse portent
-      chacune sur un fichier. A trouve une ligne, B ouvre son fichier sans
-      trouver de ligne et C échoue à ouvrir le sien. Donne les statuts dans
-      l’ordre.
     answer:
-      primary: "0, 1, supérieur à 1"
-      accepted:
-        - "0 1 >1"
-        - "0, 1, >1"
-    explanation: |-
-      POSIX distingue succès avec sélection (0), aucune ligne
-      retenue (1) et erreur (valeur supérieure à 1). GNU grep
-      utilise normalement 2 pour une erreur.
+      scope: "localized"
+      accepted: ["0 1 >1", "0, 1, >1"]
+    text:
+      en:
+        prompt: >-
+          Three POSIX grep searches, each on one file and without a quiet option, return these results. A
+          finds a line, B opens its file but finds no line, and C fails to open its file. Give the exit
+          statuses in order.
+        explanation: >-
+          POSIX distinguishes a successful match (0), no selected lines (1), and an error (a value greater
+          than 1). GNU grep usually returns 2 for an error.
+        answer:
+          primary: "0, 1, greater than 1"
+          accepted: ["0, 1, greater than one", "0, 1, more than 1", "0 1 greater than 1"]
+      fr:
+        prompt: |-
+          Trois recherches grep POSIX sans option de sortie silencieuse portent
+          chacune sur un fichier. A trouve une ligne, B ouvre son fichier sans
+          trouver de ligne et C échoue à ouvrir le sien. Donne les statuts dans
+          l’ordre.
+        explanation: |-
+          POSIX distingue succès avec sélection (0), aucune ligne
+          retenue (1) et erreur (valeur supérieure à 1). GNU grep
+          utilise normalement 2 pour une erreur.
+        answer:
+          primary: "0, 1, supérieur à 1"
   - id: "find-gnu-mtime-buckets"
     type: "concept"
     exercise_type: "free-answer"
     difficulty: "advanced"
     tools: []
-    prompt: |-
-      GNU find démarre maintenant. recent.log, veille.log et ancien.log ont
-      été modifiés il y a respectivement 12, 36 et 60 heures. Quel fichier
-      passe le test -mtime 1 ?
     answer:
+      scope: "shared"
       primary: "veille.log"
-    explanation: |-
-      GNU find compte les périodes complètes de 24 heures
-      écoulées. À 36 heures, le quotient entier vaut 1. Ce test
-      ne désigne pas un jour du calendrier.
+    text:
+      en:
+        prompt: >-
+          GNU find starts now. recent.log, veille.log, and ancien.log were modified 12, 36, and 60 hours
+          ago, respectively. Which file passes the -mtime 1 test?
+        explanation: >-
+          GNU find counts completed 24-hour periods. At 36 hours, the integer quotient is 1. This test is
+          based on elapsed time and does not refer to a calendar day.
+      fr:
+        prompt: |-
+          GNU find démarre maintenant. recent.log, veille.log et ancien.log ont
+          été modifiés il y a respectivement 12, 36 et 60 heures. Quel fichier
+          passe le test -mtime 1 ?
+        explanation: |-
+          GNU find compte les périodes complètes de 24 heures
+          écoulées. À 36 heures, le quotient entier vaut 1. Ce test
+          ne désigne pas un jour du calendrier.
   - id: "find-prune-vendor-tree"
     type: "workflow"
     exercise_type: "simple-shell-sim"
     difficulty: "advanced"
     tools: []
-    prompt: |-
-      Depuis la racine du projet, liste avec find les fichiers ordinaires
-      finissant par .conf sans entrer dans ./vendor. Le reste de
-      l’arborescence doit être parcouru.
     answer:
+      scope: "shared"
       primary: "find . -path ./vendor -prune -o -type f -name '*.conf' -print"
-      accepted:
-        - "find . -path './vendor' -prune -o -type f -name '*.conf' -print"
-        - "find . -path ./vendor -prune -o \\( -type f -name '*.conf' -print \\)"
-    explanation: |-
-      Quand ./vendor est atteint, -prune empêche la descente. Le
-      succès de cette branche court-circuite l’affichage placé
-      après le OU.
+      accepted: ["find . -path './vendor' -prune -o -type f -name '*.conf' -print", "find . -path ./vendor -prune -o \\( -type f -name '*.conf' -print \\)"]
+    text:
+      en:
+        prompt: >-
+          From the project root, use find to list regular files ending in .conf without entering ./vendor.
+          Traverse the rest of the tree.
+        explanation: >-
+          When find reaches ./vendor, -prune prevents descent. The successful branch short-circuits the
+          printing branch after the OR.
+      fr:
+        prompt: |-
+          Depuis la racine du projet, liste avec find les fichiers ordinaires
+          finissant par .conf sans entrer dans ./vendor. Le reste de
+          l’arborescence doit être parcouru.
+        explanation: |-
+          Quand ./vendor est atteint, -prune empêche la descente. Le
+          succès de cette branche court-circuite l’affichage placé
+          après le OU.
   - id: "find-link-type-with-follow"
     type: "concept"
     exercise_type: "free-answer"
     difficulty: "advanced"
     tools: []
-    prompt: |-
-      Dans audit, raccourci est un lien valide vers le fichier ordinaire
-      cible.txt. find examine audit sans suivi de liens, puis avec -L. Dans
-      quel cas le chemin audit/raccourci passe-t-il le test de type fichier
-      ordinaire ?
     answer:
-      primary: "Seulement avec -L."
-      accepted:
-        - "Seulement avec -L"
-        - "Avec -L"
-    explanation: |-
-      Sans suivi, le test porte sur le lien. Avec -L, il porte
-      ici sur sa cible, qui est un fichier ordinaire.
+      scope: "localized"
+    text:
+      en:
+        prompt: >-
+          In audit, raccourci is a valid symbolic link to the regular file cible.txt. find examines audit
+          first without following links and then with -L. In which case does audit/raccourci pass the
+          regular-file type test?
+        explanation: >-
+          Without link following, the test examines the link itself. With -L, it examines the target,
+          which here is a regular file.
+        answer:
+          primary: "Only with -L."
+          accepted: ["Only with -L", "With -L", "With -L."]
+      fr:
+        prompt: |-
+          Dans audit, raccourci est un lien valide vers le fichier ordinaire
+          cible.txt. find examine audit sans suivi de liens, puis avec -L. Dans
+          quel cas le chemin audit/raccourci passe-t-il le test de type fichier
+          ordinaire ?
+        explanation: |-
+          Sans suivi, le test porte sur le lien. Avec -L, il porte
+          ici sur sa cible, qui est un fichier ordinaire.
+        answer:
+          primary: "Seulement avec -L."
+          accepted: ["Seulement avec -L", "Avec -L"]
   - id: "find-exec-checksum-batch"
     type: "workflow"
     exercise_type: "simple-shell-sim"
     difficulty: "advanced"
     tools: []
-    prompt: |-
-      Depuis le parent de pieces, utilise find pour calculer avec cksum la
-      somme de contrôle des fichiers ordinaires .bin de cette arborescence.
-      Passe les chemins par lots à cksum. Certains noms contiennent des
-      espaces ou commencent par un tiret.
     answer:
+      scope: "shared"
       primary: "find pieces -type f -name '*.bin' -exec cksum {} +"
-      accepted:
-        - "find pieces -name '*.bin' -type f -exec cksum '{}' +"
-        - "find pieces -type f -name '*.bin' -exec cksum '{}' +"
-    explanation: |-
-      La forme {} + groupe les chemins et les transmet en
-      arguments distincts. Chaque argument commence par pieces/,
-      même si le nom de l’entrée commence par un tiret.
+      accepted: ["find pieces -name '*.bin' -type f -exec cksum '{}' +", "find pieces -type f -name '*.bin' -exec cksum '{}' +"]
+    text:
+      en:
+        prompt: >-
+          From the parent of pieces, use find and cksum to compute a checksum for each regular .bin file
+          in that tree. Pass the paths to cksum in batches. Some names contain spaces or start with a
+          dash.
+        explanation: >-
+          The {} + form batches paths and passes each as a separate argument. Each argument starts with
+          pieces/ even when the entry name starts with a dash.
+      fr:
+        prompt: |-
+          Depuis le parent de pieces, utilise find pour calculer avec cksum la
+          somme de contrôle des fichiers ordinaires .bin de cette arborescence.
+          Passe les chemins par lots à cksum. Certains noms contiennent des
+          espaces ou commencent par un tiret.
+        explanation: |-
+          La forme {} + groupe les chemins et les transmet en
+          arguments distincts. Chaque argument commence par pieces/,
+          même si le nom de l’entrée commence par un tiret.
   - id: "sed-in-place-portability"
     type: "concept"
     exercise_type: "multiple-choice"
     difficulty: "advanced"
     tools: []
-    prompt: |-
-      Tu portes cette commande de GNU sed vers le sed natif de macOS.
-      sed -i 's/test/prod/' mode.txt
-      Quel rôle joue l’argument s/test/prod/ sur chaque système ?
-    choices:
-      - "Les deux le lisent comme commande."
-      - "GNU le lit comme commande. macOS le lit comme suffixe."
-      - "GNU le lit comme suffixe. macOS le lit comme commande."
+    choices: ["choice-1", "choice-2", "choice-3"]
     answer:
-      primary: "GNU le lit comme commande. macOS le lit comme suffixe."
-    explanation: |-
-      GNU sed accepte -i sans suffixe. Le sed de macOS attend un
-      suffixe en argument, même vide. Pour prévisualiser sur les
-      deux systèmes, retire -i et son éventuel suffixe.
+      choice_id: "choice-2"
+    text:
+      en:
+        prompt: |-
+          You are porting this command from GNU sed to native macOS sed.
+          sed -i 's/test/prod/' mode.txt
+          What role does the s/test/prod/ argument play on each system?
+        explanation: >-
+          GNU sed accepts -i without a suffix. macOS sed expects a suffix as an argument, even if it is
+          empty. To preview changes on either system, remove -i and any suffix argument.
+        choices:
+          choice-1: "Both read it as a command."
+          choice-2: "GNU reads it as a command. macOS reads it as a suffix."
+          choice-3: "GNU reads it as a suffix. macOS reads it as a command."
+      fr:
+        prompt: |-
+          Tu portes cette commande de GNU sed vers le sed natif de macOS.
+          sed -i 's/test/prod/' mode.txt
+          Quel rôle joue l’argument s/test/prod/ sur chaque système ?
+        explanation: |-
+          GNU sed accepte -i sans suffixe. Le sed de macOS attend un
+          suffixe en argument, même vide. Pour prévisualiser sur les
+          deux systèmes, retire -i et son éventuel suffixe.
+        choices:
+          choice-1: "Les deux le lisent comme commande."
+          choice-2: "GNU le lit comme commande. macOS le lit comme suffixe."
+          choice-3: "GNU le lit comme suffixe. macOS le lit comme commande."
   - id: "awk-sum-category-duration"
     type: "workflow"
     exercise_type: "simple-shell-sim"
     difficulty: "advanced"
     tools: []
-    prompt: |-
-      Chaque ligne de services.txt contient service:statut:durée, avec une
-      durée entière. Le nom de service peut aussi contenir ERROR. Avec awk,
-      affiche la somme des durées des lignes au statut exact ERROR. Affiche
-      0 si aucune ligne ne correspond.
     answer:
+      scope: "shared"
       primary: "awk -F ':' '$2 == \"ERROR\" { total += $3 } END { print total + 0 }' services.txt"
-      accepted:
-        - "awk -F: '$2 == \"ERROR\" { total += $3 } END { print total + 0 }' services.txt"
-        - "awk -F: 'BEGIN { total = 0 } $2 == \"ERROR\" { total += $3 } END { print total }' services.txt"
-    explanation: |-
-      La comparaison porte sur le champ de statut. L’action
-      additionne les durées de ces seules lignes. END produit un
-      total unique, numérique même sans résultat.
+      accepted: ["awk -F: '$2 == \"ERROR\" { total += $3 } END { print total + 0 }' services.txt", "awk -F: 'BEGIN { total = 0 } $2 == \"ERROR\" { total += $3 } END { print total }' services.txt"]
+    text:
+      en:
+        prompt: >-
+          Each line of services.txt contains service:statut:durée with an integer duration. The service
+          name may also contain ERROR. Use awk to sum the durations of lines whose status is exactly
+          ERROR. Print 0 when no lines match.
+        explanation: >-
+          The comparison uses the status field. The action adds the durations only for those lines. END
+          prints one numeric total even when there are no matches.
+      fr:
+        prompt: |-
+          Chaque ligne de services.txt contient service:statut:durée, avec une
+          durée entière. Le nom de service peut aussi contenir ERROR. Avec awk,
+          affiche la somme des durées des lignes au statut exact ERROR. Affiche
+          0 si aucune ligne ne correspond.
+        explanation: |-
+          La comparaison porte sur le champ de statut. L’action
+          additionne les durées de ces seules lignes. END produit un
+          total unique, numérique même sans résultat.
   - id: "awk-format-latency-report"
     type: "workflow"
     exercise_type: "simple-shell-sim"
     difficulty: "advanced"
     tools: []
-    prompt: |-
-      La locale C est active. Dans timings.txt, chaque ligne contient un
-      service d’au plus 12 caractères ASCII, puis une durée décimale d’au
-      plus 999 secondes, séparés par des blancs. Avec awk, affiche le
-      service aligné à gauche sur 12 colonnes, un espace, puis la durée
-      alignée à droite sur 7 colonnes avec deux décimales.
     answer:
+      scope: "shared"
       primary: "awk '{ printf \"%-12s %7.2f\\n\", $1, $2 }' timings.txt"
-      accepted:
-        - "awk '{printf \"%-12s %7.2f\\n\",$1,$2}' timings.txt"
-    explanation: |-
-      Le signe - aligne le nom à gauche. La largeur 7 réserve la
-      place du nombre et .2f fixe deux décimales. printf ajoute
-      le saut de ligne indiqué.
+      accepted: ["awk '{printf \"%-12s %7.2f\\n\",$1,$2}' timings.txt"]
+    text:
+      en:
+        prompt: >-
+          The C locale is active. In timings.txt, each line contains a service name of up to 12 ASCII
+          characters and a decimal duration of up to 999 seconds, separated by whitespace. Use awk to
+          display the service name left-aligned in 12 columns, then a space, then the duration
+          right-aligned in 7 columns with two decimal places.
+        explanation: >-
+          The - flag left-aligns the name. The width 7 reserves space for the number, and .2f selects two
+          decimal places. printf adds the specified newline.
+      fr:
+        prompt: |-
+          La locale C est active. Dans timings.txt, chaque ligne contient un
+          service d’au plus 12 caractères ASCII, puis une durée décimale d’au
+          plus 999 secondes, séparés par des blancs. Avec awk, affiche le
+          service aligné à gauche sur 12 colonnes, un espace, puis la durée
+          alignée à droite sur 7 colonnes avec deux décimales.
+        explanation: |-
+          Le signe - aligne le nom à gauche. La largeur 7 réserve la
+          place du nombre et .2f fixe deux décimales. printf ajoute
+          le saut de ligne indiqué.
   - id: "compose-find-grep-always-path"
     type: "workflow"
     exercise_type: "simple-shell-sim"
     difficulty: "advanced"
     tools: []
-    prompt: |-
-      Depuis le parent de conf, cherche RETRY dans les fichiers ordinaires
-      .conf de cette arborescence. Dans une ligne POSIX, fais appeler grep
-      par find avec les chemins groupés. Affiche chemin, numéro et texte
-      même si un lot contient un seul fichier. vide.txt, hors de conf, est
-      vide.
     answer:
+      scope: "shared"
       primary: "find conf -type f -name '*.conf' -exec grep -n -e RETRY vide.txt {} +"
-      accepted:
-        - "find conf -type f -name '*.conf' -exec grep -n RETRY /dev/null {} +"
-        - "find conf -type f -name '*.conf' -exec grep -n -e 'RETRY' vide.txt '{}' +"
-    explanation: |-
-      Avec un fichier vide supplémentaire, grep reçoit toujours
-      plusieurs fichiers et préfixe chaque résultat par son
-      chemin. -n ajoute le numéro de ligne.
+      accepted: ["find conf -type f -name '*.conf' -exec grep -n RETRY /dev/null {} +", "find conf -type f -name '*.conf' -exec grep -n -e 'RETRY' vide.txt '{}' +"]
+    text:
+      en:
+        prompt: >-
+          From the parent of conf, search for RETRY in the regular .conf files in that tree. In one POSIX
+          command line, have find call grep with paths in batches. Display the path, line number, and text
+          even if a batch contains only one file. vide.txt is empty and lies outside conf.
+        explanation: >-
+          Adding an empty file ensures grep always receives multiple file arguments and prefixes each
+          match with its path. -n adds the line number.
+      fr:
+        prompt: |-
+          Depuis le parent de conf, cherche RETRY dans les fichiers ordinaires
+          .conf de cette arborescence. Dans une ligne POSIX, fais appeler grep
+          par find avec les chemins groupés. Affiche chemin, numéro et texte
+          même si un lot contient un seul fichier. vide.txt, hors de conf, est
+          vide.
+        explanation: |-
+          Avec un fichier vide supplémentaire, grep reçoit toujours
+          plusieurs fichiers et préfixe chaque résultat par son
+          chemin. -n ajoute le numéro de ligne.
   - id: "compose-null-delimited-paths"
     type: "workflow"
     exercise_type: "simple-shell-sim"
     difficulty: "advanced"
     tools: []
-    prompt: |-
-      Avec des utilitaires prenant en charge POSIX.1-2024, fais passer de
-      find à xargs les fichiers ordinaires .txt sous copies, puis demande à
-      file de les identifier. Il existe au moins un résultat et des noms
-      contiennent des espaces ou des sauts de ligne.
     answer:
+      scope: "shared"
       primary: "find copies -type f -name '*.txt' -print0 | xargs -0 file"
-      accepted:
-        - "find copies -type f -name '*.txt' -print0|xargs -0 file"
-        - "find copies -type f -name \"*.txt\" -print0 | xargs -0 file"
-    explanation: |-
-      find termine chaque chemin par NUL et xargs découpe sur ce
-      même octet. Les espaces et sauts de ligne restent à
-      l’intérieur d’un seul argument.
+      accepted: ["find copies -type f -name '*.txt' -print0|xargs -0 file", "find copies -type f -name \"*.txt\" -print0 | xargs -0 file"]
+    text:
+      en:
+        prompt: >-
+          With utilities supporting POSIX.1-2024, pass the paths of the regular .txt files under copies
+          from find to xargs, then have file identify them. There is at least one match, and some names
+          contain spaces or newlines.
+        explanation: >-
+          find ends each path with NUL, and xargs splits on that same byte. Spaces and newlines stay
+          within a single argument.
+      fr:
+        prompt: |-
+          Avec des utilitaires prenant en charge POSIX.1-2024, fais passer de
+          find à xargs les fichiers ordinaires .txt sous copies, puis demande à
+          file de les identifier. Il existe au moins un résultat et des noms
+          contiennent des espaces ou des sauts de ligne.
+        explanation: |-
+          find termine chaque chemin par NUL et xargs découpe sur ce
+          même octet. Les espaces et sauts de ligne restent à
+          l’intérieur d’un seul argument.
   - id: "compose-sed-awk-block-total"
     type: "workflow"
     exercise_type: "simple-shell-sim"
     difficulty: "advanced"
     tools: []
-    prompt: |-
-      Dans suivi.txt, un seul bloc va des lignes exactes BEGIN à END. Les
-      autres lignes, dedans et dehors, ont la forme service:statut:durée,
-      avec une durée entière. Avec sed puis awk, affiche la somme des
-      durées au statut ERROR à l’intérieur du bloc, ou 0 en l’absence de
-      résultat.
     answer:
+      scope: "shared"
       primary: "sed -n '/^BEGIN$/,/^END$/p' suivi.txt | awk -F ':' '$2 == \"ERROR\" { n += $3 } END { print n + 0 }'"
-      accepted:
-        - "sed -n -e '/^BEGIN$/,/^END$/p' suivi.txt | awk -F: '$2 == \"ERROR\" { n += $3 } END { print n + 0 }'"
-    explanation: |-
-      sed ne transmet que le bloc. Les marqueurs, sans champ de
-      statut, ne passent pas le filtre awk. END affiche la somme
-      une fois la lecture terminée.
+      accepted: ["sed -n -e '/^BEGIN$/,/^END$/p' suivi.txt | awk -F: '$2 == \"ERROR\" { n += $3 } END { print n + 0 }'"]
+    text:
+      en:
+        prompt: >-
+          In suivi.txt, exactly one block runs from the exact line BEGIN through the exact line END. The
+          other lines, inside and outside the block, have the format service:statut:durée with an integer
+          duration. Use sed followed by awk to print the sum of durations with status ERROR within the
+          block, or 0 if no lines match.
+        explanation: >-
+          sed passes through only the block. The markers have no status field, so the awk filter skips
+          them. END prints the sum after reading the input.
+      fr:
+        prompt: |-
+          Dans suivi.txt, un seul bloc va des lignes exactes BEGIN à END. Les
+          autres lignes, dedans et dehors, ont la forme service:statut:durée,
+          avec une durée entière. Avec sed puis awk, affiche la somme des
+          durées au statut ERROR à l’intérieur du bloc, ou 0 en l’absence de
+          résultat.
+        explanation: |-
+          sed ne transmet que le bloc. Les marqueurs, sans champ de
+          statut, ne passent pas le filtre awk. END affiche la somme
+          une fois la lecture terminée.
