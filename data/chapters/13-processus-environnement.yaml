@@ -69,16 +69,17 @@ items:
       en:
         prompt: "Show a snapshot of just the process with PID 4242, using the default columns."
         explanation: >-
-          -p selects a process by its numeric ID. ps shows a snapshot. A process that has exited
-          disappears from the listing, and its PID can be reused later.
+          -p selects a process by its numeric ID. ps shows a snapshot. An exited process can remain
+          visible as a zombie until its exit status is collected. Its PID can later be reused.
       fr:
         prompt: |-
           Affiche un instantané du seul processus dont le PID est 4242,
           avec les colonnes par défaut.
         explanation: |-
           -p sélectionne le processus par son identifiant numérique.
-          ps affiche un instantané. Un processus terminé disparaît
-          de la liste et son PID peut être réutilisé plus tard.
+          ps affiche un instantané. Un processus terminé peut
+          rester visible comme zombie jusqu’à la récupération de
+          son statut de fin. Son PID peut ensuite être réutilisé.
   - id: "request-termination"
     type: "workflow"
     exercise_type: "simple-shell-sim"
@@ -404,15 +405,16 @@ items:
     text:
       en:
         prompt: >-
-          Two commands are running in the background in this shell. Their PIDs are 5814 and 5816. Wait
-          only for PID 5814 to finish.
+          Two commands are running in the background in this shell. Their PIDs are 5814 and 5816.
+          Assume PID 5814 runs to completion without being suspended. Wait only for that process to finish.
         explanation: >-
           Given the PID, wait waits for that child of the shell. With no arguments, it waits for all
           background jobs.
       fr:
         prompt: |-
-          Deux commandes sont en arrière-plan dans ce shell. Leurs
-          PID sont 5814 et 5816. Attends seulement la fin de 5814.
+          Deux commandes sont en arrière-plan dans ce shell. Leurs PID sont
+          5814 et 5816. Suppose que le processus 5814 se termine sans être
+          suspendu. Attends seulement la fin de ce processus.
         explanation: |-
           Avec le PID, wait attend cet enfant du shell. Sans
           argument, il attend l’ensemble des travaux en arrière-plan.

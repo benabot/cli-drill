@@ -27,14 +27,13 @@ items:
     text:
       en:
         prompt: >-
-          In Bash with standard Readline Emacs bindings, the cursor is in the middle of a word. Use a
-          Control shortcut to move it back one character.
+          In Bash with standard Readline Emacs bindings, the cursor is in the middle of a word.
+          Move it back one character.
         explanation: "Ctrl+B moves back one character in Readline and ZLE with standard Emacs bindings."
       fr:
         prompt: |-
           Dans Bash avec les liaisons Readline Emacs standard, le
-          curseur est au milieu d’un mot. Recule-le d’un caractère
-          avec un raccourci de contrôle.
+          curseur est au milieu d’un mot. Recule-le d’un caractère.
         explanation: |-
           Ctrl+B recule d’un caractère dans Readline et dans ZLE
           avec les liaisons Emacs standard.
@@ -50,14 +49,13 @@ items:
     text:
       en:
         prompt: >-
-          In Bash with standard Readline Emacs bindings, the cursor is in the middle of a word. Use a
-          Control shortcut to move it forward one character.
+          In Bash with standard Readline Emacs bindings, the cursor is in the middle of a word.
+          Move it forward one character.
         explanation: "Ctrl+F moves forward one character in Readline and ZLE with standard Emacs bindings."
       fr:
         prompt: |-
           Dans Bash avec les liaisons Readline Emacs standard, le
-          curseur est au milieu d’un mot. Avance-le d’un caractère
-          avec un raccourci de contrôle.
+          curseur est au milieu d’un mot. Avance-le d’un caractère.
         explanation: |-
           Ctrl+F avance d’un caractère dans Readline et dans ZLE
           avec les liaisons Emacs standard.

@@ -1000,10 +1000,10 @@ items:
           successfully and the status report shows producteur ended on SIGPIPE. Why does the pipeline
           report failure?
         explanation: >-
-          When the reader closes the pipe, the producer can receive SIGPIPE while writing. With pipefail,
-          its nonzero status counts.
+          A write attempt can trigger SIGPIPE once all read ends of the pipe are closed. With pipefail,
+          the producer's nonzero status counts.
         choices:
-          choice-1: "The producer wrote after the pipe was closed."
+          choice-1: "The producer tried to write to a pipe with no readers."
           choice-2: "head failed despite returning status zero."
           choice-3: "Bash rejects pipelines that display only one line."
       fr:
@@ -1013,10 +1013,10 @@ items:
           s’est terminé sur SIGPIPE. Pourquoi le pipeline renvoie-t-il un
           échec ?
         explanation: |-
-          Quand le lecteur ferme le pipe, le producteur peut recevoir
-          SIGPIPE en écrivant. Avec pipefail, son statut non nul
-          compte.
+          Quand toutes les extrémités de lecture sont fermées,
+          une tentative d’écriture peut déclencher SIGPIPE.
+          Avec pipefail, le statut non nul du producteur compte.
         choices:
-          choice-1: "Le producteur a écrit après la fermeture du pipe."
+          choice-1: "Le producteur a tenté d’écrire dans un tube sans lecteur."
           choice-2: "head a échoué malgré son statut zéro."
           choice-3: "Bash refuse un pipeline qui n’affiche qu’une ligne."

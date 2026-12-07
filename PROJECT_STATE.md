@@ -1,13 +1,34 @@
 # État du projet — CLI-Drill
 
-**Au 12 novembre 2026, P2.6 est terminée, validée sur macOS avec Ghostty et
-publiée sur `dev` à `91efab0`. Le corpus compte 446 exercices dans
-13 chapitres.** [Rapport de recette et réserves](docs/P26_FINAL_ACCEPTANCE.md)
+**État constaté le 7 décembre 2026.** La localisation EN/FR de l'interface et
+du corpus est intégrée et poussée sur `dev` à `579f0e4`. Le corpus actif
+compte 13 chapitres, 446 exercices, 99 QCM et 18 captures. L'anglais est le
+défaut ; les deux langues partagent la progression JSON v1.
 
-P3 est le prochain chantier fonctionnel. La
-[décision P3.0](docs/DECISIONS.md#p30-politique-linguistique-et-lancement)
-fixe l'anglais par défaut et approuve les objectifs du lancement public
-bilingue. Les travaux P3.1 à P6 restent à réaliser.
+Le lot local `content/p33-editorial-fixes` part de `579f0e4`, commun à
+`HEAD`, `dev` et à la référence locale `origin/dev`. Il porte sur 26 exercices
+dans dix YAML et deux fichiers de tests, ainsi que cinq documents de suivi.
+L’index est vide. Le [rapport éditorial](docs/P33_EDITORIAL_FIXES.md) détaille
+le lot encore non commité et non publié.
+
+La revue du 7 décembre a relevé deux constats majeurs et un mineur, sans
+défaut bloquant ni régression des cinq QCM revus. Les quatre consignes ont
+été corrigées dans les deux langues. Atuin cherche dans les entrées
+enregistrées selon le mode configuré, avec le dossier et le code de sortie
+consignés pour le scénario avancé. Micro précise la casse et l’absence de
+sélection. Ripgrep limite le décompte aux fichiers parcourus par défaut.
+
+Les suites Go et race, vet, le build, le formatage, les contrôles du corpus
+et les scénarios PTY ont réussi sur macOS arm64. La couverture physique
+Ghostty reste celle des essais historiques du mainteneur, avec la campagne
+arrêtée. La validation globale P3.3/P3.4 reste ouverte. La prochaine étape
+du lot local est une décision explicite sur le commit. Le [backlog](TODO.md)
+suit les vérifications d’ensemble et les travaux P4 à P6.
+
+## Historique des jalons P0 à P2
+
+P2.6 est terminée, validée sur macOS avec Ghostty et publiée sur `dev` à
+`91efab0`. [Rapport de recette et réserves](docs/P26_FINAL_ACCEPTANCE.md)
 
 P2.4 est publiée à `f096eec` après huit tests manuels
 réussis dans Terminal.app.
@@ -820,18 +841,26 @@ compilés en croisé pendant le lot 4. Leur recette native reste à faire.
 
 ## Préparation du lancement public
 
-Au 5 décembre 2026, le checkout local `feat/p3-i18n-tui` affiche les
+Le 7 décembre 2026, `feat/p3-i18n-tui` a été intégrée par avance directe dans
+`dev`, puis `dev` a été poussée sur `origin/dev`, à `579f0e4`, sans PR. Les
+tests Go complets ont réussi avant et après intégration ; vet et le contrôle
+du formatage ont réussi après intégration. `main` et le worktree documentaire
+séparé sont restés inchangés.
+
+Cette base affiche les
 13 chapitres et 446 exercices en anglais ou en français selon la préférence
 enregistrée. La CLI, la TUI et la capture dédiée utilisent la même projection
-du corpus, avec progression JSON v1 commune. Le chantier P3.3 local et les
-relectures restantes sont suivis dans le [backlog](TODO.md#p33--corpus-pédagogique).
+du corpus, avec progression JSON v1 commune. Le lot correctif local est
+suivi dans le [backlog](TODO.md#p33--corpus-pédagogique)
+et le [rapport éditorial](docs/P33_EDITORIAL_FIXES.md).
 Le correctif de rendu du lot 4 a été confirmé par le mainteneur dans Ghostty.
 Une recette physique partielle du nouveau corpus a ensuite confirmé le premier
 exercice et son feedback en anglais, le passage en français, la conservation
 de l'acquis entre langues, la correction française et le défilement après
-redimensionnement. La relecture éditoriale complète et les vérifications
-physiques des QCM et des trois réponses naturelles restent ouvertes. Le
-mainteneur a demandé d'arrêter cette campagne de manipulations manuelles.
+redimensionnement. L’audit éditorial statique communiqué a conduit au lot
+de 26 exercices, dont les quatre corrections résiduelles sont appliquées
+localement. Les QCM et les trois réponses naturelles restent hors du
+périmètre des preuves physiques de la campagne arrêtée par le mainteneur.
 [Compte rendu du rendu Ghostty](docs/P3_LOT4_RENDERING_FIX.md).
 
 Le retrait fonctionnel du scan et de la génération appartient aux travaux

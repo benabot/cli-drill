@@ -138,3 +138,69 @@ func TestCorpusNaturalAnswersUseTheSelectedLanguage(t *testing.T) {
 		}
 	}
 }
+
+func TestEditorialCorpusCorrections(t *testing.T) {
+	source, err := chapter.LoadBilingualFS(data.Chapters(), "*.yaml")
+	if err != nil {
+		t.Fatal(err)
+	}
+	for _, lang := range []string{"en", "fr"} {
+		t.Run(lang, func(t *testing.T) {
+			items := make(map[string]chapter.Item)
+			for _, ch := range chapter.InLanguage(source, lang) {
+				for _, item := range ch.Items {
+					items[ch.ID+"/"+item.ID] = item
+				}
+			}
+			type answerCase struct{ id, correct, wrong string }
+			answers := []answerCase{
+				{"05-outils-quotidiens/atuin-search-date-window", "atuin search --after 2025-03-01 -b 2025-03-03 docker", "atuin search -a 2025-03-01 -b 2025-03-03 docker"},
+				{"05-outils-quotidiens/atuin-cwd-period-failure", "atuin search -c /atelier/api --after 2025-03-01 -e 2 deploy", "atuin search -c /atelier/api -a 2025-03-01 -e 2 deploy"},
+				{"08-micro/nano-start-forward-search", "Ctrl+W", "Ctrl+B"},
+				{"09-markdown-glow/markdown-add-section-heading", "## Installation ##", "### Installation ##"},
+			}
+			if lang == "en" {
+				answers = append(answers,
+					answerCase{"12-fichiers-permissions/missing-directory-search", "execute permission", "traversée"},
+					answerCase{"14-recherche-texte-unix/find-link-type-with-follow", "only with -L", "only with -l"},
+				)
+			} else {
+				answers = append(answers,
+					answerCase{"12-fichiers-permissions/missing-directory-search", "execution", "execute permission"},
+					answerCase{"14-recherche-texte-unix/find-link-type-with-follow", "avec -L", "avec -l"},
+				)
+			}
+			for _, tc := range answers {
+				item := items[tc.id]
+				if !item.MatchAnswer(tc.correct) {
+					t.Errorf("%s: rejected %q", tc.id, tc.correct)
+				}
+				if item.MatchAnswer(tc.wrong) {
+					t.Errorf("%s: accepted %q", tc.id, tc.wrong)
+				}
+			}
+			for _, tc := range []struct {
+				id      string
+				correct int
+			}{
+				{"05-outils-quotidiens/lazygit-staged-vs-unstaged", 2},
+				{"08-micro/nano-move-line-by-cut-paste", 0},
+				{"09-markdown-glow/markdown-missing-fence-swallows-heading", 0},
+				{"10-workflows-dotfiles/git-status-two-columns", 1},
+				{"11-flux-shell/pipefail-head-sigpipe", 0},
+			} {
+				item := items[tc.id]
+				if ids := item.ChoiceIDs(); !slices.Equal(ids, []string{"choice-1", "choice-2", "choice-3"}) {
+					t.Errorf("%s: changed choice order or identities: %v", tc.id, ids)
+					continue
+				}
+				for i, label := range item.Choices {
+					want := i == tc.correct
+					if item.MatchChoice(i) != want || item.MatchAnswer(label) != want {
+						t.Errorf("%s: unexpected result for choice %d (%q)", tc.id, i+1, label)
+					}
+				}
+			}
+		})
+	}
+}

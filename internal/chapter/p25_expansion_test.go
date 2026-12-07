@@ -61,7 +61,7 @@ func TestP25Milestone1Exercises(t *testing.T) {
 	checkExpansionCases(t, []expansionCase{
 		{"11-flux-shell/printf-diagnostic-stderr", "intermediate", []string{}, "printf '%s\\n' 'Source absente' >&2", "printf '%s\\n' 'Source absente'"},
 		{"11-flux-shell/tail-follow-rotated-log", "intermediate", []string{}, "tail -F service.log", "tail -f service.log"},
-		{"11-flux-shell/pipefail-head-sigpipe", "advanced", []string{}, "Le producteur a écrit après la fermeture du pipe.", "head a échoué malgré son statut zéro."},
+		{"11-flux-shell/pipefail-head-sigpipe", "advanced", []string{}, "Le producteur a tenté d’écrire dans un tube sans lecteur.", "head a échoué malgré son statut zéro."},
 		{"12-fichiers-permissions/mktemp-work-directory", "intermediate", []string{}, "mktemp -d /tmp/cli-drill.XXXXXX", "mktemp /tmp/cli-drill.XXXXXX"},
 		{"12-fichiers-permissions/ls-compare-file-inodes", "intermediate", []string{}, "ls -i brouillon.txt note.txt", "ls -l brouillon.txt note.txt"},
 		{"12-fichiers-permissions/rename-destination-write", "advanced", []string{}, "L’écriture dans le dossier de destination.", "L’écriture dans le contenu du fichier."},
@@ -94,7 +94,7 @@ func TestP25Milestone2Exercises(t *testing.T) {
 		{"10-workflows-dotfiles/git-show-commit-file-list", "intermediate", []string{"git"}, "git show --name-only a1b2c3d", "git show --stat a1b2c3d"},
 		{"10-workflows-dotfiles/git-grep-tag-content", "intermediate", []string{"git"}, "git grep TIMEOUT v2.0", "git grep TIMEOUT"},
 		{"10-workflows-dotfiles/git-diff-cached-remote-ref", "intermediate", []string{"git"}, "git diff origin/main HEAD", "git diff origin/main"},
-		{"10-workflows-dotfiles/git-status-two-columns", "advanced", []string{"git"}, "Une version est indexée, puis le fichier a encore changé.", "Le fichier a été modifié deux fois dans l’index."},
+		{"10-workflows-dotfiles/git-status-two-columns", "advanced", []string{"git"}, "L’index diffère de HEAD et le fichier de travail diffère de l’index.", "Le fichier a été modifié deux fois dans l’index."},
 		{"10-workflows-dotfiles/git-diff-from-common-base", "advanced", []string{"git"}, "git diff main...correctif", "git diff main correctif"},
 		{"10-workflows-dotfiles/git-reflog-before-reset", "advanced", []string{"git"}, "b420ffe", "a310ffe"},
 		{"10-workflows-dotfiles/git-detached-versus-unborn", "advanced", []string{"git"}, "Dans A uniquement.", "Dans B uniquement."},

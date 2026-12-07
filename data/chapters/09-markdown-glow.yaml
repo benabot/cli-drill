@@ -36,6 +36,7 @@ items:
     answer:
       scope: "shared"
       primary: "## Installation"
+      accepted: ["## Installation ##"]
     text:
       en:
         prompt: "Add a level-two Markdown heading named Installation. Write the source line in ATX format."
@@ -390,8 +391,8 @@ items:
           A CommonMark README opens a code block with three backticks. The next section appears inside the
           block and there is no closing delimiter. Where should you make the fix?
         explanation: >-
-          An unclosed block consumes the rest of the document. Close the block before the heading so it is
-          interpreted as a heading again.
+          Without a closing fence, the code block extends to the end of its containing block, or to the
+          end of the document at the top level. Close the fence before the heading so it renders as a heading.
         choices:
           choice-1: "Close the block before the section heading."
           choice-2: "Add a hash sign to the section heading."
@@ -402,9 +403,10 @@ items:
           section suivante apparaît dans ce bloc et aucun délimiteur de
           fermeture n’est présent. Où faut-il intervenir ?
         explanation: |-
-          Sans clôture, le bloc consomme la suite du document.
-          Ferme-le avant le titre pour que celui-ci soit de nouveau
-          interprété.
+          Sans délimiteur de fermeture, le code se poursuit jusqu’à
+          la fin du bloc englobant ou, au niveau racine, jusqu’à
+          la fin du document. Ferme le bloc avant le titre pour
+          que celui-ci soit interprété comme un titre.
         choices:
           choice-1: "Fermer le bloc avant le titre de la section."
           choice-2: "Ajouter un dièse au titre de la section."
@@ -564,18 +566,21 @@ items:
     text:
       en:
         prompt: >-
-          The only .md entries in the project are files. Find them, choose one interactively, and show its
-          rendered Markdown in a single command. Assume you confirm your selection. Paths can contain
-          spaces but have no leading hyphens or newlines.
+          From the project root, find .md entries, excluding hidden or ignored files and directories.
+          The matching entries are all files. Choose one interactively and show its rendered Markdown
+          in a single command. Assume you confirm your selection. Paths can contain spaces but have
+          no leading hyphens or newlines.
         explanation: >-
           The pipeline provides the selected path. $(...) captures it, and the quotes keep it as a single
           argument to glow even when it contains spaces. The command does not handle cancellation.
       fr:
         prompt: |-
-          Les seules entrées .md du projet sont des fichiers. Trouve-les,
-          choisis-en un interactivement et affiche son rendu Markdown en
-          une commande. Le choix est confirmé. Les chemins peuvent contenir
-          des espaces, sans tiret initial ni saut de ligne.
+          Depuis la racine du projet, trouve les entrées .md en excluant les
+          fichiers et répertoires cachés ou ignorés. Les entrées trouvées
+          sont toutes des fichiers. Choisis-en un interactivement et affiche
+          son rendu Markdown en une commande. Le choix est confirmé. Les
+          chemins peuvent contenir des espaces, sans tiret initial ni saut
+          de ligne.
         explanation: |-
           Le pipeline fournit un chemin choisi. $(...) le récupère
           et les guillemets en font un seul argument de glow,

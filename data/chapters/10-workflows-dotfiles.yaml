@@ -29,17 +29,19 @@ items:
           At the root of a Git repository, show the status of the index and working tree in the short
           two-column format.
         explanation: >-
-          git status --short summarizes the index, working tree, and untracked files. The two columns
-          describe the index and working tree. This command creates no commit.
+          git status --short summarizes the index, working tree, and untracked files. For a tracked
+          file without conflicts, the two columns describe the index and working tree.
+          This command creates no commit.
       fr:
         prompt: |-
           À la racine d’un dépôt Git, affiche l’état de l’index et du
           répertoire de travail dans le format court à deux colonnes.
         explanation: |-
           git status --short résume l’état de l’index, de l’arbre de
-          travail et des fichiers non suivis. Les deux colonnes
-          décrivent l’index et l’arbre de travail ; cela ne crée aucun
-          commit.
+          travail et des fichiers non suivis. Pour un fichier suivi
+          sans conflit, les colonnes décrivent l’index et l’arbre
+          de travail.
+          Cette commande ne crée aucun commit.
   - id: "git-diff-stat"
     type: "workflow"
     exercise_type: "simple-shell-sim"
@@ -117,12 +119,12 @@ items:
       accepted: ["git show"]
     text:
       en:
-        prompt: "Show the latest commit on the current branch, including its message and patch."
+        prompt: "The latest commit on the current branch is not a merge commit. Show its message and patch."
         explanation: "git show displays a commit's metadata and diff."
       fr:
         prompt: |-
-          Affiche le dernier commit de la branche active, avec son message et
-          son patch.
+          Le dernier commit de la branche active n’est pas un commit de
+          fusion. Affiche son message et son patch.
         explanation: "git show sur un commit affiche ses métadonnées et son diff."
   - id: "git-log-oneline"
     type: "workflow"
@@ -258,9 +260,9 @@ items:
         explanation: "--staged restores the index entry from HEAD and preserves the working file."
       fr:
         prompt: |-
-          Avec Git 2.23 ou plus récent, retire config.ini de l’index. Garde
-          toutes les retouches dans le fichier de travail. HEAD contient ce
-          fichier.
+          Avec Git 2.23 ou plus récent, annule la mise en index des
+          modifications de config.ini. Garde toutes les modifications dans
+          le fichier de travail. HEAD contient ce fichier.
         explanation: |-
           --staged rétablit l’entrée de l’index depuis HEAD. Le
           fichier de travail est préservé.
@@ -380,13 +382,14 @@ items:
     text:
       en:
         prompt: >-
-          For commit a1b2c3d, show the names of the changed files along with the commit metadata. Leave
-          out the detailed patch.
+          Commit a1b2c3d is not a merge commit. Show the names of its changed files along with the
+          commit metadata. Leave out the detailed patch.
         explanation: "--name-only shows the paths changed in the diff and omits the patch lines."
       fr:
         prompt: |-
-          Pour le commit a1b2c3d, affiche les noms des fichiers modifiés avec
-          les métadonnées du commit. Évite le patch détaillé.
+          Le commit a1b2c3d n’est pas un commit de fusion. Affiche les noms
+          des fichiers modifiés avec les métadonnées du commit, sans le
+          patch détaillé.
         explanation: |-
           --name-only montre les chemins modifiés dans le diff sans
           les lignes du patch.
@@ -451,7 +454,7 @@ items:
         explanation: "The first M compares the index to HEAD. The second M compares the working file to the index."
         choices:
           choice-1: "The file was modified twice in the index."
-          choice-2: "A version was staged, and then the working file changed again."
+          choice-2: "The index differs from HEAD, and the working file differs from the index."
           choice-3: "The file is in conflict on both branches."
       fr:
         prompt: |-
@@ -462,7 +465,7 @@ items:
           fichier de travail à l’index.
         choices:
           choice-1: "Le fichier a été modifié deux fois dans l’index."
-          choice-2: "Une version est indexée, puis le fichier a encore changé."
+          choice-2: "L’index diffère de HEAD et le fichier de travail diffère de l’index."
           choice-3: "Le fichier est en conflit sur les deux branches."
   - id: "git-diff-from-common-base"
     type: "workflow"
@@ -592,13 +595,14 @@ items:
     text:
       en:
         prompt: >-
-          The stash list shows “timeout API” for stash@{2}. Show the patch for the tracked files in that
-          entry, keeping the working tree and stash stack intact.
+          The stash list shows “timeout API” for stash@{2}, an entry containing only tracked files.
+          Show its patch, keeping the working tree and stash stack intact.
         explanation: "stash show -p displays the patch. Quoting the selector keeps it as a literal argument for the shell."
       fr:
         prompt: |-
-          La liste des stashes associe « timeout API » à stash@{2}. Affiche le
-          patch de cette entrée suivie en laissant l’arbre et la pile intacts.
+          La liste des stashes associe « timeout API » à stash@{2}, une
+          entrée qui contient uniquement des fichiers suivis. Affiche son
+          patch sans modifier l’arbre de travail ni la pile de stashes.
         explanation: |-
           stash show -p lit le patch. Le sélecteur entre guillemets
           reste un argument littéral pour le shell.

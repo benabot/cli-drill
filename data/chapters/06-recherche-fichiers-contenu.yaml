@@ -364,17 +364,19 @@ items:
     text:
       en:
         prompt: >-
-          With ripgrep, print the number of lines containing retry for each file under logs. Count a line
-          only once even if the word appears more than once.
-        explanation: "-c counts matching lines. --count-matches would count individual matches."
+          Use ripgrep's default file filtering under logs. For each searched file with a match,
+          print the number of lines containing retry. Count each matching line once.
+        explanation: >-
+          -c counts matching lines and omits files with no matches by default.
+          --count-matches would count individual matches.
       fr:
         prompt: |-
-          Avec ripgrep, affiche par fichier le nombre de lignes qui
-          contiennent retry sous logs. Une ligne qui répète le mot ne compte
-          qu’une fois.
+          Utilise le filtrage par défaut de ripgrep sous logs. Pour chaque
+          fichier parcouru contenant une correspondance, affiche le nombre
+          de lignes où figure retry. Compte chaque ligne une seule fois.
         explanation: |-
-          -c compte les lignes correspondantes. --count-matches
-          compterait les occurrences.
+          -c compte les lignes et omet par défaut les fichiers sans
+          correspondance. --count-matches compte les occurrences.
   - id: "rg-invert-health-lines"
     type: "workflow"
     exercise_type: "simple-shell-sim"

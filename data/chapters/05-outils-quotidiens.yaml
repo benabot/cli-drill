@@ -309,18 +309,20 @@ items:
     answer:
       scope: "shared"
       primary: "atuin search --after 2025-03-01 --before 2025-03-03 docker"
-      accepted: ["atuin search -a 2025-03-01 -b 2025-03-03 docker"]
+      accepted: ["atuin search --after 2025-03-01 -b 2025-03-03 docker"]
     text:
       en:
         prompt: >-
-          With Atuin 18, find docker commands run after March 1, 2025 and before March 3, 2025. Interpret
-          the dates in the configured time zone.
+          With Atuin 18.24.6, search recorded entries for docker using the configured search mode.
+          Use the configured time zone and look after the start of March 1, 2025 and before
+          the start of March 3, 2025.
         explanation: "--after sets the lower bound and --before sets the upper bound."
       fr:
         prompt: |-
-          Avec Atuin 18, retrouve les commandes docker après le 1er mars 2025
-          et avant le 3 mars 2025, dates interprétées dans le fuseau
-          configuré.
+          Avec Atuin 18.24.6, cherche le terme docker dans les entrées
+          enregistrées selon le mode de recherche configuré. Cherche après
+          le début du 1er mars 2025 et avant le début du 3 mars 2025,
+          dans le fuseau configuré.
         explanation: |-
           --after pose la borne inférieure et --before la borne
           supérieure.
@@ -378,21 +380,25 @@ items:
     text:
       en:
         prompt: >-
-          A Lazygit screenshot shows config.yml under Staged and notes.md under Unstaged. You commit what
-          is currently staged. Which file goes into the commit?
-        explanation: "Only the staged version is included in this commit."
+          Lazygit shows only config.yml under Staged and the tracked file notes.md under Unstaged.
+          You commit the index. Which file's new changes does the commit record?
+        explanation: >-
+          The commit records the staged changes to config.yml. Its snapshot still contains the previous
+          version of notes.md, without its unstaged edits.
         choices:
           choice-1: "notes.md"
           choice-2: "Both files."
           choice-3: "config.yml"
       fr:
         prompt: |-
-          Une capture Lazygit montre config.yml dans Staged et notes.md dans
-          Unstaged. Tu valides l’index tel quel. Quel fichier part dans le
-          commit ?
+          Lazygit affiche seulement config.yml dans Staged et le fichier
+          suivi notes.md dans Unstaged. Tu crées un commit à partir de
+          l’index. Les nouvelles modifications de quel fichier ce commit
+          enregistre-t-il ?
         explanation: |-
-          Seule la version préparée dans l’index entre dans ce
-          commit.
+          Le commit enregistre les changements indexés de config.yml.
+          Son instantané contient encore la version précédente
+          de notes.md, sans les changements non indexés.
         choices:
           choice-1: "notes.md"
           choice-2: "Les deux fichiers."
@@ -527,18 +533,20 @@ items:
     answer:
       scope: "shared"
       primary: "atuin search --cwd /atelier/api --after 2025-03-01 --exit 2 deploy"
-      accepted: ["atuin search -c /atelier/api -a 2025-03-01 -e 2 deploy"]
+      accepted: ["atuin search -c /atelier/api --after 2025-03-01 -e 2 deploy"]
     text:
       en:
         prompt: >-
-          With Atuin 18, find deploy commands run in /atelier/api since March 1, 2025 in the configured
-          time zone that returned status 2.
+          With Atuin 18.24.6, search recorded entries for deploy using the configured search mode.
+          The entries record directory and exit status. Keep /atelier/api, status 2, and times
+          after the start of March 1, 2025 in the configured time zone.
         explanation: "The filters combine the recorded directory, time range, and exit status for each entry."
       fr:
         prompt: |-
-          Avec Atuin 18, retrouve les commandes deploy lancées dans
-          /atelier/api depuis le 1er mars 2025 selon le fuseau configuré, avec
-          le statut 2.
+          Avec Atuin 18.24.6, cherche le terme deploy selon le mode configuré.
+          Les entrées enregistrées indiquent le répertoire et le code de
+          sortie. Garde /atelier/api, le code 2 et les entrées après le
+          début du 1er mars 2025 dans le fuseau configuré.
         explanation: |-
           Les filtres se cumulent sur le dossier, la période et le
           code de chaque entrée.

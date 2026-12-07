@@ -1,14 +1,16 @@
 # P3 — Lot 4 : correction du rendu après redimensionnement
 
-Constat et contrôles du **4 décembre 2026**, sur macOS arm64, Go 1.27.4.
-Correction locale sur `feat/p3-i18n-tui`, sans commit ni intégration.
-**Mise à jour du 5 décembre 2026 :** les résultats physiques transmis par
-l’utilisateur confirment le correctif de rendu dans Ghostty avec le binaire
-corrigé. La recette bilingue reste partielle : deux contrôles de langue
-d’interface sont validés uniquement en PTY et le corpus pédagogique reste
-à traduire en P3.3 au moment de ces essais. L’implémentation locale ultérieure
-de P3.3 et sa relecture sont suivies dans le [backlog P3.3](../TODO.md#p33--corpus-pédagogique).
-Le KO ci-dessous conserve le résultat de la recette du lot 4.
+Constat initial et contrôles du **4 décembre 2026**, sur macOS arm64,
+Go 1.27.4. La correction était alors locale sur `feat/p3-i18n-tui`.
+
+**État au 7 décembre 2026 :** le correctif de rendu et le corpus bilingue
+P3.3 sont intégrés et poussés sur `dev` à `579f0e4`, sans PR. Les essais
+physiques transmis par l’utilisateur confirment le rendu et un échantillon
+pédagogique EN/FR. L’ancien mélange français/anglais est conservé comme
+constat historique ci-dessous ; il est corrigé sur le parcours observé.
+La validation bilingue globale reste partielle. L’audit éditorial du corpus
+et les validations automatisées du lot éditorial local sont suivis dans le
+[rapport éditorial](P33_EDITORIAL_FIXES.md) et le [backlog P3.3](../TODO.md#p33--corpus-pédagogique).
 
 ## Cause reproduite et comparaison
 
@@ -201,10 +203,14 @@ relecture éditoriale humaine doivent rester distinguées.
 
 Le mainteneur a demandé d’arrêter les manipulations manuelles après ces
 vérifications. Aucun nouveau test manuel ne lui est demandé pour préparer
-le commit local. La relecture éditoriale complète et les éléments physiques
-non effectués restent ouverts dans le [backlog](../TODO.md#p33--corpus-pédagogique).
+le commit local. L’audit statique de l’ensemble du corpus a depuis été
+communiqué. La revue ciblée, les quatre corrections résiduelles et le résultat
+des contrôles automatisés figurent dans le [rapport éditorial](P33_EDITORIAL_FIXES.md).
+La couverture physique partielle est consignée dans le
+[backlog](../TODO.md#p33--corpus-pédagogique).
 Les essais natifs Linux/BSD restent hors des preuves de ce compte rendu.
 
 Le worktree documentaire séparé et ses six documents restent préservés.
-L’autorisation de commit local ne vaut pas autorisation de merge, de push ou
-de publication.
+Le commit `579f0e4`, puis son intégration et son push sur `dev`, ont été
+explicitement autorisés et réalisés. Ces autorisations ne couvrent pas les
+corrections de `content/p33-editorial-fixes`, encore locales et non commitées.

@@ -10,11 +10,12 @@ La [décision V2](DECISIONS.md#2026-11-07--cli-drill-v2--corpus-integre-et-retra
 explique le changement de direction ; le [backlog](../TODO.md) organise sa réalisation.
 La [décision P2](DECISIONS.md#2026-11-08--p20--evolution-pedagogique)
 remplace les exclusions de l'aléatoire et des préférences pédagogiques minimales.
-La base `dev` à `91efab0` intègre le corpus de P2.5 et la clôture de P2.6.
+La base historique `dev` à `91efab0` intègre le corpus de P2.5 et la clôture de P2.6.
 La [politique linguistique P3](#politique-linguistique-p3) est décidée.
-La localisation de l'interface et du corpus est implémentée dans le checkout
-local P3 ; sa relecture éditoriale et sa validation bilingue complète restent
-à terminer selon l'[état du projet](../PROJECT_STATE.md#préparation-du-lancement-public).
+La localisation de l'interface et du corpus est intégrée sur `dev` à
+`579f0e4`. L’audit statique EN/FR a conduit à un lot correctif local, revu
+et contrôlé automatiquement. La validation bilingue complète reste ouverte
+selon l’[état du projet](../PROJECT_STATE.md#préparation-du-lancement-public).
 
 ## 1. Vision et public
 
@@ -399,9 +400,9 @@ les anciens YAML/TOML et ne modifie pas le JSON de progression. Inversement,
 
 ### Politique linguistique P3
 
-Sur la base P2.6, le corpus et une partie des textes d'interface sont en
-français. D'autres libellés sont en anglais. Les préférences v1 couvrent
-les modules et la difficulté. Le choix de langue reste à implémenter.
+Avant P3, la base P2.6 mélangeait des textes français et anglais. Les
+préférences v1 couvraient les modules et la difficulté. Depuis `579f0e4`,
+l’interface et le corpus intégrés suivent la préférence de langue.
 
 La décision du 12 novembre 2026 fixe l'anglais (`en`) comme défaut universel,
 y compris sur une installation existante sans langue enregistrée.
@@ -447,12 +448,12 @@ mettre à jour le fichier selon le schéma retenu, avec les protections
 décrites ci-dessus. Un fichier invalide reste intact et l'erreur est visible.
 Aucune garantie de rétrogradation vers un ancien binaire n'est exigée.
 
-P3.1 devra concevoir les ressources de traduction, leurs interfaces d'accès
-et la syntaxe CLI. Le champ logique `language` sera stocké dans
-`preferences.json`. Le choix entre étendre la version 1 de ce schéma et
-passer à une version 2 techniquement justifiée reste ouvert. L'étude porte
-sur la lecture et l'enregistrement lors d'une mise à niveau, sur fixtures
-synthétiques.
+Le cadrage P3.1 comparait l’extension du schéma v1 à un éventuel schéma v2.
+L’implémentation intégrée ajoute le champ facultatif `language` à
+`preferences.json` v1. Le choix s’enregistre avec `prefs --language en|fr`
+en CLI ou avec `s` dans les préférences TUI. Les [décisions P3.1](DECISIONS.md#2026-11-13--p31-décisions-linguistiques)
+et le [contrat du corpus](ARCHITECTURE.md#corpus-bilingue-p33) décrivent
+le cadrage et les ressources intégrées.
 Le [backlog P3](../TODO.md#p3--internationalisation-fren) précise les lots
 et la recette bilingue.
 

@@ -69,21 +69,19 @@ items:
     answer:
       scope: "shared"
       primary: "Ctrl+F"
-      accepted: ["^F"]
+      accepted: ["^F", "^W"]
     text:
       en:
         prompt: >-
-          In GNU nano 9.3 with the default key bindings, which key combination starts a forward search?
-          Type the combination.
-        explanation: "Ctrl+F starts a forward search in this version. Some versions or configurations show ^W for search."
+          In GNU nano 9.3 with the default key bindings, type a Ctrl combination that starts a forward search.
+        explanation: "Ctrl+F and Ctrl+W both start a forward search with the default bindings."
       fr:
         prompt: |-
-          Dans GNU nano 9.3 avec les raccourcis par défaut, quelle combinaison
-          démarre une recherche vers l’avant ? Écris la combinaison.
+          Dans GNU nano 9.3 avec les raccourcis par défaut, écris une
+          combinaison avec Ctrl qui démarre une recherche vers l’avant.
         explanation: |-
-          Ctrl+F ouvre la recherche vers l’avant dans cette version.
-          Certaines versions ou configurations affichent ^W pour la
-          recherche.
+          Avec les raccourcis par défaut, Ctrl+F et Ctrl+W démarrent
+          une recherche vers l’avant.
   - id: "nano-save-confirm-filename"
     type: "concept"
     exercise_type: "free-answer"
@@ -299,7 +297,7 @@ items:
         choices:
           choice-1: "Cut the line, then paste at the start of the target line."
           choice-2: "Copy the line, then paste at the start of the target line."
-          choice-3: "Paste the line before removing it from its original location."
+          choice-3: "Cut the line, then paste it on a new line below the target."
       fr:
         prompt: |-
           Dans Nano aux réglages par défaut, déplace une ligne entière juste
@@ -312,7 +310,7 @@ items:
         choices:
           choice-1: "Couper la ligne puis coller au début de la ligne cible."
           choice-2: "Copier la ligne puis coller au début de la ligne cible."
-          choice-3: "Coller la ligne avant de la retirer à son emplacement initial."
+          choice-3: "Couper la ligne puis la coller sur une nouvelle ligne sous la cible."
   - id: "nano-softwrap-preserves-data"
     type: "concept"
     exercise_type: "multiple-choice"
@@ -383,14 +381,13 @@ items:
       primary: "micro TODO.md"
     text:
       en:
-        prompt: "Open TODO.md in the editor for this chapter by running its executable directly."
+        prompt: "Open TODO.md in Micro by running its executable directly."
         explanation: >-
           micro opens the file in its terminal interface. It does not save it automatically at this point.
           mc is an optional alias.
       fr:
         prompt: |-
-          Ouvre TODO.md dans l’éditeur du chapitre en lançant directement
-          son exécutable.
+          Ouvre TODO.md dans Micro en lançant directement son exécutable.
         explanation: |-
           micro ouvre le fichier dans son interface terminal ; il ne
           l’enregistre pas automatiquement à cette étape. mc est un
@@ -408,14 +405,14 @@ items:
       en:
         prompt: >-
           In Micro with the standard key bindings, you have modified a named file and want to save it.
-          Type the shortcut.
+          Type the Ctrl combination.
         explanation: >-
           Ctrl+S saves the current file. The terminal or custom settings can intercept the key. This
           exercise asks you to recall the key binding without saving a real file.
       fr:
         prompt: |-
           Dans Micro avec les bindings standard, tu as modifié un fichier nommé
-          et veux l’enregistrer. Écris le raccourci clavier attendu.
+          et veux l’enregistrer. Écris la combinaison avec Ctrl.
         explanation: |-
           Ctrl+S enregistre le fichier courant. Le terminal ou une
           configuration personnalisée peut intercepter la touche ; ici
@@ -467,20 +464,20 @@ items:
     text:
       en:
         prompt: >-
-          In Micro with the standard key bindings, only one file is open and all changes are saved. Type
-          the shortcut to close it and quit.
+          In Micro with the standard key bindings, one tab with one view is open and all changes are
+          saved. Type the Ctrl combination to close the view and quit.
         explanation: >-
-          Ctrl+Q closes the current file and quits Micro if it is the last one open. Unsaved changes may
-          trigger a confirmation prompt.
+          Ctrl+Q closes the current view and quits Micro when that is the last view.
+          Unsaved changes may trigger a confirmation prompt.
       fr:
         prompt: |-
-          Dans Micro avec les bindings standard, un seul fichier est ouvert et
-          toutes les modifications sont enregistrées. Écris le raccourci pour le
-          fermer et quitter.
+          Dans Micro avec les bindings standard, un seul onglet avec une
+          seule vue est ouvert et toutes les modifications sont enregistrées.
+          Écris la combinaison avec Ctrl pour fermer la vue et quitter.
         explanation: |-
-          Ctrl+Q ferme le fichier courant et quitte Micro si c’est le
-          dernier fichier ouvert. Des modifications non enregistrées
-          peuvent provoquer une confirmation.
+          Ctrl+Q ferme la vue courante. Micro quitte si c’est la
+          dernière vue. Des modifications non enregistrées peuvent
+          déclencher une demande de confirmation.
   - id: "micro-undo"
     type: "shortcut"
     exercise_type: "free-answer"
@@ -711,12 +708,15 @@ items:
       accepted: ["replace v1.2 v1.3 -a -l"]
     text:
       en:
-        prompt: "In Micro's command bar, replace every literal occurrence of v1.2 with v1.3. Leave v1x2 intact."
+        prompt: >-
+          In a Micro buffer with ignorecase off and no active selection, use the command bar to
+          replace every literal v1.2 with v1.3. Leave V1.2 and v1x2 intact.
         explanation: "-l disables regular expressions in the pattern. -a replaces every match."
       fr:
         prompt: |-
-          Dans la barre de commandes Micro, remplace toutes les occurrences
-          littérales de v1.2 par v1.3. Laisse v1x2 intact.
+          Dans un tampon Micro sans sélection active et avec ignorecase
+          désactivé, utilise la barre de commandes pour remplacer chaque
+          occurrence littérale de v1.2 par v1.3. Préserve V1.2 et v1x2.
         explanation: |-
           -l désactive les regex pour le motif. -a effectue le
           remplacement sur toutes les occurrences.

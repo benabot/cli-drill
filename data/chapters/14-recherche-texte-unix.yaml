@@ -1042,7 +1042,7 @@ items:
           which here is a regular file.
         answer:
           primary: "Only with -L."
-          accepted: ["Only with -L", "With -L", "With -L."]
+          accepted: ["Only with -L", "With -L", "With -L.", "only with -L"]
       fr:
         prompt: |-
           Dans audit, raccourci est un lien valide vers le fichier ordinaire
@@ -1054,7 +1054,7 @@ items:
           ici sur sa cible, qui est un fichier ordinaire.
         answer:
           primary: "Seulement avec -L."
-          accepted: ["Seulement avec -L", "Avec -L"]
+          accepted: ["Seulement avec -L", "Avec -L", "avec -L"]
   - id: "find-exec-checksum-batch"
     type: "workflow"
     exercise_type: "simple-shell-sim"

@@ -499,7 +499,7 @@ items:
           list its entry names. Reaching the file also requires search permission.
         answer:
           primary: "Execute permission"
-          accepted: ["execute", "execution", "search", "search permission", "traverse", "traverse permission", "traversal"]
+          accepted: ["execute permission", "execute", "execution", "search", "search permission", "traverse", "traverse permission", "traversal"]
       fr:
         prompt: |-
           Nina appartient à doc. Le dossier /atelier/coffre (Lina:doc)

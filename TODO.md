@@ -1,6 +1,14 @@
 # Backlog — CLI-Drill V2
 
-**Mis à jour le 13 novembre 2026.** P0.1 à P0.3 et P1.1 à P2.4 sont terminées.
+**Mis à jour le 7 décembre 2026.** L'interface et le corpus EN/FR sont intégrés
+et poussés sur `dev` à `579f0e4`. Le lot `content/p33-editorial-fixes` contient
+26 exercices corrigés localement, revue et contrôles automatisés terminés.
+Le lot attend une décision de commit. La validation globale P3.3/P3.4
+reste ouverte. [Suivi du lot éditorial](docs/P33_EDITORIAL_FIXES.md).
+
+### Rappel historique P0 à P2
+
+P0.1 à P0.3 et P1.1 à P2.4 sont terminées.
 Le corpus P2.5 est publié. P2.6 est terminée et publiée sur `dev` à `91efab0`
 après recette macOS avec Ghostty. La [feuille de route de lancement](#lancement-public-p3-p6)
 prépare les travaux P3.1 à P6. Le stockage initial (`25c344b`) est complété par les
@@ -325,12 +333,13 @@ Améliorations non bloquantes issues de la recette P2.6 :
 
 Les objectifs sont fixés par la [décision P3.0](docs/DECISIONS.md#p30-politique-linguistique-et-lancement),
 à partir de la [roadmap du 10 novembre](docs/CLI-DRILL_ROADMAP_LANCEMENT_GITHUB.md).
-Les travaux ci-dessous restent à réaliser.
+Le tableau reprend les dépendances du lancement, y compris les étapes
+de préparation déjà réalisées.
 
 | Moment | Travaux et conditions |
 | --- | --- |
 | Préparation commune | Instruire la licence et les cibles de distribution, auditer les références V1, inventorier les textes et concevoir la localisation. |
-| Réalisation en parallèle | P3.1 prépare P3.2 et P3.3. P4.1 stabilise les textes et titres à traduire avant P3.3. La chaîne GoReleaser, les packages, les maquettes README, la structure du Wiki et les scénarios de démo peuvent avancer pendant P3. |
+| Réalisation en parallèle | Le cadrage prévoyait P3.1 avant P3.2/P3.3 et une préparation éditoriale P4.1 avant traduction. Le nettoyage P4.1 restant, la chaîne GoReleaser, les packages, les maquettes README, le Wiki et les scénarios de démo peuvent avancer pendant la validation P3.4. |
 | Version candidate | Valider les deux langues et l'équivalence pédagogique en P3.4, vérifier la cohérence en P4.2, tester les artefacts P5 et vérifier P6 sur les parcours et la version distribués. |
 | Lancement | La release publique bilingue exige traductions et recettes validées, binaires installables et vérifiés, README fidèle, Wiki EN/FR, licence et contribution. Les annonces suivent un essai complet de découverte, d'installation et de première séance. Publication et communication sur autorisation explicite. |
 
@@ -351,18 +360,24 @@ Même progression JSON v1 dans les deux langues.
 
 ### P3.1 — Architecture de localisation
 
-- [ ] Inventorier les chaînes CLI/TUI, y compris aides, erreurs précoces et
+- [x] Inventorier les chaînes CLI/TUI, y compris aides, erreurs précoces et
   capture, ainsi que les champs du corpus. Distinguer textes affichés,
-  identifiants et fragments techniques. S'appuyer sur l'audit P4.1.
-- [ ] Choisir le format des ressources et les interfaces d'accès aux
+  identifiants et fragments techniques. Voir l'
+  [inventaire P3.1](docs/P31_I18N_ARCHITECTURE_AUDIT.md#3-inventaire-des-points-dentrée-et-des-chaînes).
+- [x] Choisir le format des ressources et les interfaces d'accès aux
   traductions. Définir la couverture vérifiable et le traitement des réponses
   conceptuelles et des QCM. Préparer un petit lot représentatif.
-- [ ] Auditer le chargement, la validation et l'enregistrement des préférences.
+- [x] Auditer le chargement, la validation et l'enregistrement des préférences.
   Comparer l'extension de `preferences.json` v1 et un passage justifié en v2.
   Décrire comment la nouvelle version lira les préférences valides et
   conservera les modules et la difficulté à la mise à niveau, selon la
   [décision du 13 novembre](docs/DECISIONS.md#p30-compatibilite-des-preferences-en-pre-release).
   Définir l'accès au choix de langue en CLI/TUI.
+
+Les choix implémentés sur `dev` à `579f0e4` sont le catalogue Go typé, les
+blocs YAML `text.en`/`text.fr`, les IDs QCM et les préférences JSON v1 avec
+`language` facultatif. La CLI propose `prefs --language en|fr` ; la TUI
+applique la langue après sauvegarde réussie avec `s`.
 
 La conception est prête pour P3.2 et P3.3 lorsque ses choix et compromis
 sont documentés et que la matrice sur fixtures synthétiques couvre l'absence
@@ -372,12 +387,17 @@ valides et l'absence d'écriture au lancement et à la consultation.
 
 ### P3.2 — CLI et TUI
 
-- [ ] Localiser les menus, aides, navigation, réglages, feedback et diagnostics
+- [x] Localiser les menus, aides, navigation, réglages, feedback et diagnostics
   des deux interfaces et des deux moteurs. Rendre visible le choix de langue
   et permettre son enregistrement sans modifier les modules ni le niveau.
-- [ ] Vérifier le démarrage en anglais quelles que soient les variables
+- [x] Vérifier le démarrage en anglais quelles que soient les variables
   régionales, la sélection explicite, l'annulation, les erreurs de lecture
   ou d'écriture et la relance dans la langue enregistrée.
+
+L'implémentation et les contrôles automatisés sont intégrés à `579f0e4`.
+La recette physique partielle et les limites sont consignées dans le
+[rapport Ghostty](docs/P3_LOT4_RENDERING_FIX.md). Ces cases ne clôturent pas
+la validation bilingue globale P3.4.
 
 La recette vérifie que les deux interfaces répondent dans la langue choisie.
 Les consultations et la lecture d'une préférence ancienne restent en lecture
@@ -385,7 +405,8 @@ seule. Une langue invalide produit un diagnostic sans réparation.
 
 ### P3.3 — Corpus pédagogique
 
-- [x] Corpus local du 5 décembre 2026. Les 13 chapitres et 446 exercices
+- [x] Corpus implémenté le 5 décembre, intégré et poussé sur `dev` le
+  7 décembre 2026 à `579f0e4`. Les 13 chapitres et 446 exercices
   actifs ont leurs titres, descriptions, consignes et explications en anglais
   et en français. Le pilote `00-premiers-pas` précède les lots navigation
   et outils CLI (01–06), lecture et édition (07–10), et Unix (11–14).
@@ -393,10 +414,23 @@ seule. Une langue invalide produit un diagnostic sans réparation.
   Les trois réponses libres naturelles sont localisées. Les 344 autres
   réponses libres, commandes et raccourcis gardent leurs formes communes.
   Le [contrat YAML](docs/ARCHITECTURE.md#corpus-bilingue-p33) décrit le chargement.
-- [ ] Relire les titres, descriptions, consignes, choix, corrections et
-  explications. Vérifier par lot le contexte, les distracteurs, les réponses
-  admises et la difficulté dans les deux langues. Protéger la syntaxe des
-  commandes, les options et les raccourcis.
+- [x] Audit éditorial statique EN/FR communiqué pour les 446 exercices,
+  dont 99 QCM et trois réponses naturelles. Les écarts P2/P3 ont donné lieu
+  au lot correctif décrit ci-dessous ; l'audit ne vaut pas validation globale.
+- [x] Corrections implémentées localement dans 26 exercices, dix YAML et
+  deux fichiers de tests sur `content/p33-editorial-fixes`. Les validations
+  annoncées et les invariants vérifiés sont consignés dans le
+  [rapport du lot](docs/P33_EDITORIAL_FIXES.md).
+- [x] Revoir le diff correctif ciblé. Revue du 7 décembre terminée, avec
+  deux constats majeurs, un mineur et aucun bloquant.
+- [x] Corriger les quatre consignes EN/FR concernées dans Atuin, Micro et
+  ripgrep en conservant les réponses admises.
+- [x] Exécuter les validations automatisées finales du lot local. Suites Go
+  et race, vet, build, formatage, invariants et capture/rendu PTY réussis.
+- [ ] Obtenir les autorisations distinctes de commit et d’intégration du lot.
+- [ ] Confirmer l'acceptation éditoriale finale du corpus corrigé ; conserver
+  les limites de validation physique et de versions sans demander de
+  nouvelle campagne de recettes manuelles au mainteneur.
 
 La revue humaine valide les formulations de chaque lot. Chaque clé identifie
 le même apprentissage, avec la même bonne réponse conceptuelle et le même
@@ -407,43 +441,50 @@ Les essais Ghostty communiqués le 5 décembre 2026 confirment un échantillon
 EN/FR de `00-premiers-pas`, ses feedbacks, la conservation de l'acquis entre
 langues et le défilement après redimensionnement. La campagne manuelle a été
 arrêtée à la demande du mainteneur avant les QCM et les trois réponses
-naturelles ; ces points et la relecture éditoriale complète restent ouverts.
+naturelles. La couverture physique partielle reste consignée comme preuve
+historique de cette campagne.
 Voir le [bilan partiel](docs/P3_LOT4_RENDERING_FIX.md#recette-physique-partielle-du-corpus-p33).
 
 ### P3.4 — Validation bilingue
 
-- [ ] Mettre en place des contrôles bloquants de complétude et de cohérence
-  des ressources actives. Vérifier les champs attendus, la correspondance
-  des clés et des réponses et l'intégrité des fragments techniques.
-- [ ] Tester dans les deux langues le démarrage, l'aide, les préférences,
-  Apprendre, Réviser, le feedback, la capture et les diagnostics, y compris
-  les petites fenêtres. Reprendre la matrice P2.6 en recette humaine bilingue.
-- [ ] Comparer le JSON v1 avant et après changement de langue sur des
-  fixtures avec acquis et historique. Vérifier qu'une réussite dans une
-  langue est reconnue dans l'autre sans nouvelle tentative.
+- [x] Couverture automatisée obtenue pour le chargement du corpus EN/FR,
+  la complétude structurelle, les identités QCM et les variantes ciblées.
+- [x] Couverture automatisée obtenue pour la conservation du JSON v1
+  synthétique pendant les changements de langue et la reconnaissance en
+  français d’un exercice acquis en anglais, sans nouvelle tentative.
+  Les tests couvrent aussi des parcours CLI/TUI, la capture et le rendu
+  dans quatre variantes PTY.
+- [ ] Vérifier la couverture d’ensemble des ressources d’interface et des
+  fragments techniques, puis établir les contrôles bloquants applicables
+  à la version candidate.
+- [ ] Compléter la matrice automatisée EN/FR de la version candidate sur
+  les parcours et diagnostics encore non couverts, dont Réviser de bout
+  en bout dans les deux langues. Consolider les preuves d’équivalence
+  pédagogique sur la version candidate.
 
-La validation exige la couverture EN/FR complète des interfaces et du corpus
-actif, la revue de l'équivalence pédagogique, la réussite des tests de
-régression et la recette humaine bilingue.
+La campagne Ghostty arrêtée fournit les preuves physiques partielles
+consignées en P3.3. La couverture obtenue laisse la validation globale
+P3.4 ouverte.
 Le passage à l'anglais par défaut et la commande effectivement livrée pour
 choisir le français figurent dans les notes de version P5.
 
 ## P4 — Nettoyage des références V1
 
-- [ ] **P4.1 — Audit et préparation avant P3.3.** Relever les textes visibles,
-  aides CLI/TUI, titres et descriptions de chapitres, exemples et textes
-  publics. Retirer les formulations obsolètes et harmoniser les titres
-  concernés avant traduction. Le titre « Git essentiel » et la clé
+- **P4.1 — Préparation historique à la traduction.** L’inventaire des
+  textes visibles et leur harmonisation figuraient dans le cadrage avant
+  P3.3. Le titre « Git essentiel » et la clé
   interne `10-workflows-dotfiles` illustrent le rôle distinct de ces champs.
+- [ ] **P4.1 — Nettoyage restant.** Relever et retirer avant publication les
+  formulations V1 encore présentes dans les aides, exemples et textes
+  publics actifs.
 - [ ] **P4.2 — Revue avant publication.** Aligner les aides, le README, le
   Wiki, la spécification et le logiciel sur la version candidate. Retirer
   des guides actifs les références aux commandes de scan, d'annuaire et
   de génération. Préserver décisions historiques, rapports, identifiants
   persistants et fichiers utilisateur.
 
-La revue P4.1 vérifie les textes à traduire avant P3.3. En P4.2, les aides
-et exemples doivent présenter CLI-Drill comme un entraînement au terminal
-et correspondre aux parcours vérifiés.
+En P4.2, les aides et exemples doivent présenter CLI-Drill comme un
+entraînement au terminal et correspondre aux parcours vérifiés.
 
 ## P5 — Distribution multiplateforme
 
