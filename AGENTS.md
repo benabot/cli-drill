@@ -118,3 +118,70 @@ Après modification, vérifier le résultat et indiquer limites et validations :
   formatage et aide CLI concernée ; ne pas confondre tests et validation terminal réelle.
 - Ne pas lancer un formateur réécrivant les sources ou `go mod tidy` dans une
   tâche exclusivement documentaire.
+
+  ## Agent workflow
+
+### Skills
+
+-   Identify, read and apply the relevant available skills before starting a task.
+
+-   Select skills according to the actual scope and complexity of the task.
+
+-   Use Superpowers when it provides meaningful value, particularly for complex debugging, architecture, planning or implementation.
+
+-   Do not introduce unnecessary workflows for straightforward editorial or documentation changes.
+
+
+### Documentation
+
+Documentation is part of the definition of done.
+
+At the end of every implementation or corrective task:
+
+-   Update `PROJECT_STATE.md`.
+
+-   Update `TODO.md`.
+
+-   Update the relevant technical documentation when necessary.
+
+-   Record architectural decisions in `docs/DECISIONS.md` when applicable.
+
+-   Distinguish implemented changes, planned work, verified results and remaining limitations.
+
+-   Record the validations actually performed and their results.
+
+-   Clearly identify the next actionable step.
+
+
+For read-only reviews, report the required documentation updates without modifying files.
+
+Do not consider an implementation task complete until the relevant documentation reflects the actual project state.
+
+### Git and repository ownership
+
+The project maintainer retains control over Git integration and publication.
+
+Agents may inspect the repository, branches, history, status and diffs.
+
+Agents must not perform staging, commits, merges, pushes, rebases, destructive Git operations or create pull requests.
+
+Preserve existing local changes, untracked files and separate worktrees.
+
+Follow the atomic branching strategy and remain within the assigned scope.
+
+At the end of an implementation task, provide:
+
+-   A summary of changes.
+
+-   Validation results.
+
+-   Updated documentation.
+
+-   Remaining limitations.
+
+-   A proposed commit message.
+
+-   An explicit readiness verdict.
+
+
+Leave the working tree uncommitted and unstaged for the maintainer's review and integration.
