@@ -138,6 +138,7 @@ func TestCLIDiagnosticsInBothLanguages(t *testing.T) {
 				{[]string{"prefs", "--language", "en", "--disable", "fd"}, i18n.IncompatiblePreferences, "mutually exclusive", "incompatibles"},
 				{[]string{"prefs", "--language", "en", "--difficulty", "advanced"}, i18n.IncompatiblePreferences, "mutually exclusive", "incompatibles"},
 				{[]string{"train", "unknown"}, i18n.ChapterNotFound, "chapter not found", "chapitre introuvable"},
+				{[]string{"train", "--difficulty", "advanced"}, i18n.EmptySelection, "No eligible exercises", "aucun exercice éligible"},
 				{[]string{"reset"}, i18n.ResetConfirmation, "requires --yes", "nécessite --yes"},
 			} {
 				t.Run(strings.Join(tc.args, " "), func(t *testing.T) {
@@ -153,6 +154,36 @@ func TestCLIDiagnosticsInBothLanguages(t *testing.T) {
 					f.unchanged(t, contents)
 				})
 			}
+		})
+	}
+}
+
+func TestBilingualCLIProgressFailure(t *testing.T) {
+	for _, tc := range []struct{ lang, message string }{
+		{"en", "train failed:"},
+		{"fr", "échec de train:"},
+	} {
+		t.Run(tc.lang, func(t *testing.T) {
+			f := newCLIFixture(t, `{"version":1,"language":"`+tc.lang+`"}`)
+			t.Run("invalid progress", func(t *testing.T) {
+				before := writeAppTestFileContent(t, f.progress, `{"version":99}`)
+				err := f.command("train").Execute()
+				var diagnostic commandError
+				if !errors.As(err, &diagnostic) || diagnostic.kind != i18n.OperationFailed ||
+					!strings.Contains(err.Error(), tc.message) ||
+					!strings.Contains(err.Error(), "unsupported version 99") {
+					t.Fatalf("unexpected diagnostic: %v", err)
+				}
+				assertPreferencesBytes(t, f.progress, before)
+			})
+			t.Run("unreadable progress", func(t *testing.T) {
+				f.progress = t.TempDir()
+				err := f.command("train").Execute()
+				var cause *os.PathError
+				if !errors.As(err, &cause) || !strings.Contains(err.Error(), tc.message) {
+					t.Fatalf("unexpected diagnostic or lost filesystem cause: %v", err)
+				}
+			})
 		})
 	}
 }

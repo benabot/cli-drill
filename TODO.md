@@ -1,10 +1,10 @@
 # Backlog — CLI-Drill V2
 
-**Mis à jour le 7 décembre 2026.** L'interface et le corpus EN/FR sont intégrés
-et poussés sur `dev` à `579f0e4`. Le lot `content/p33-editorial-fixes` contient
-26 exercices corrigés localement, revue et contrôles automatisés terminés.
-Le lot attend une décision de commit. La validation globale P3.3/P3.4
-reste ouverte. [Suivi du lot éditorial](docs/P33_EDITORIAL_FIXES.md).
+**Mis à jour le 7 décembre 2026.** L’interface et le corpus EN/FR, le
+correctif P3.3 et les règles de collaboration sont intégrés et publiés
+sur `dev` à `dc97f1b`. Le lot P3.4 est accepté et reste local sur
+`test/p34-bilingual-validation`. Son intégration clôturera P3.
+[Validation bilingue](docs/P34_BILINGUAL_VALIDATION.md).
 
 ### Rappel historique P0 à P2
 
@@ -427,10 +427,10 @@ seule. Une langue invalide produit un diagnostic sans réparation.
   ripgrep en conservant les réponses admises.
 - [x] Exécuter les validations automatisées finales du lot local. Suites Go
   et race, vet, build, formatage, invariants et capture/rendu PTY réussis.
-- [ ] Obtenir les autorisations distinctes de commit et d’intégration du lot.
-- [ ] Confirmer l'acceptation éditoriale finale du corpus corrigé ; conserver
-  les limites de validation physique et de versions sans demander de
-  nouvelle campagne de recettes manuelles au mainteneur.
+- [x] Correctif accepté, commité à `07edd91`, intégré par fast-forward et
+  publié par le mainteneur. Base de validation `dev` à `dc97f1b`.
+- [x] Le mainteneur a accepté le corpus bilingue P3.3 le 7 décembre,
+  avec les limites documentées.
 
 La revue humaine valide les formulations de chaque lot. Chaque clé identifie
 le même apprentissage, avec la même bonne réponse conceptuelle et le même
@@ -454,17 +454,19 @@ Voir le [bilan partiel](docs/P3_LOT4_RENDERING_FIX.md#recette-physique-partielle
   français d’un exercice acquis en anglais, sans nouvelle tentative.
   Les tests couvrent aussi des parcours CLI/TUI, la capture et le rendu
   dans quatre variantes PTY.
-- [ ] Vérifier la couverture d’ensemble des ressources d’interface et des
-  fragments techniques, puis établir les contrôles bloquants applicables
-  à la version candidate.
-- [ ] Compléter la matrice automatisée EN/FR de la version candidate sur
-  les parcours et diagnostics encore non couverts, dont Réviser de bout
-  en bout dans les deux langues. Consolider les preuves d’équivalence
-  pédagogique sur la version candidate.
+- [x] Vérifier les ressources d’interface et les fragments techniques et
+  définir les contrôles bloquants de la version candidate.
+- [x] Compléter la matrice automatisée EN/FR sur Réviser de bout en bout,
+  les QCM, les trois réponses naturelles et les diagnostics ciblés.
+  Consolider les preuves d’équivalence et exécuter les suites Go et PTY.
+- [x] Le mainteneur a accepté le lot P3.4 et ses limites le 7 décembre.
+- [ ] Le mainteneur commite et intègre le lot P3.4. Cette intégration
+  clôturera P3 selon la [décision du 7 décembre](docs/DECISIONS.md#cloture-p3).
 
-La campagne Ghostty arrêtée fournit les preuves physiques partielles
-consignées en P3.3. La couverture obtenue laisse la validation globale
-P3.4 ouverte.
+La [validation automatisée P3.4](docs/P34_BILINGUAL_VALIDATION.md) est
+terminée. La campagne Ghostty historique fournit les preuves physiques
+partielles consignées en P3.3. La couverture par les tests d’intégration
+et PTY suffit pour ce lot selon la [politique de validation](AGENTS.md#politique-de-validation).
 Le passage à l'anglais par défaut et la commande effectivement livrée pour
 choisir le français figurent dans les notes de version P5.
 
@@ -476,7 +478,7 @@ choisir le français figurent dans les notes de version P5.
   interne `10-workflows-dotfiles` illustrent le rôle distinct de ces champs.
 - [ ] **P4.1 — Nettoyage restant.** Relever et retirer avant publication les
   formulations V1 encore présentes dans les aides, exemples et textes
-  publics actifs.
+  publics actifs. C’est la prochaine mission après l’intégration de P3.4.
 - [ ] **P4.2 — Revue avant publication.** Aligner les aides, le README, le
   Wiki, la spécification et le logiciel sur la version candidate. Retirer
   des guides actifs les références aux commandes de scan, d'annuaire et

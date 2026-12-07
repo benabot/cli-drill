@@ -1,10 +1,10 @@
 # P3.3 — Corrections éditoriales EN/FR
 
-**État constaté le 7 décembre 2026.** Lot local sur
-`content/p33-editorial-fixes`, depuis `dev` à `579f0e4`. Aucun commit,
-merge, push ou PR de ce lot n’a été réalisé. La revue ciblée, les
-corrections résiduelles et la validation automatisée du lot local sont
-terminées. L’index est vide.
+**État au 7 décembre 2026.** Le mainteneur a commité le correctif P3.3
+à `07edd91`, puis l’a intégré par fast-forward et poussé sur `dev`.
+Les règles de collaboration portent la base de P3.4 à `dc97f1b`.
+Les résultats ci-dessous retracent la revue et les validations du lot
+sur sa branche locale avant cette intégration.
 
 ## Base intégrée et origine du lot
 
@@ -175,6 +175,6 @@ Ghostty. Elles ne couvrent pas les QCM ni les trois réponses naturelles.
 La campagne manuelle est arrêtée. Aucune validation native Linux/BSD n’a
 été réalisée ici. [Résultats physiques](P3_LOT4_RENDERING_FIX.md#recette-physique-partielle-du-corpus-p33)
 
-Le lot est local, non indexé et non commité. `HEAD`, `dev` et la référence
-locale `origin/dev` sont à `579f0e4`. La prochaine étape est une décision
-explicite sur le commit du lot. La validation globale P3.3/P3.4 reste ouverte.
+Le lot correctif est publié sur `dev`. Le 7 décembre, le mainteneur a
+accepté le corpus bilingue P3.3 et ses limites documentées. La validation
+bilingue de la version candidate est consignée dans le [rapport P3.4](P34_BILINGUAL_VALIDATION.md).

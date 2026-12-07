@@ -78,13 +78,15 @@ func TestEmbeddedCorpusHasBothLanguageProjections(t *testing.T) {
 		t.Fatal(err)
 	}
 	en, fr := chapter.InLanguage(source, "en"), chapter.InLanguage(source, "fr")
-	if len(en) != 13 {
-		t.Fatalf("got %d embedded chapters", len(en))
+	if len(en) != 13 || len(fr) != len(en) {
+		t.Fatalf("got %d EN and %d FR embedded chapters", len(en), len(fr))
 	}
-	var total, quizzes, captures int
+	var total, quizzes, captures, labels, commonLabels int
+	var localized []string
 	for i, english := range en {
 		french := fr[i]
-		if english.ID != french.ID || len(english.Items) != len(french.Items) {
+		if english.ID != french.ID || english.Family != french.Family || english.LearningOrder != french.LearningOrder ||
+			len(english.Items) != len(french.Items) {
 			t.Fatalf("chapter identity differs: %s vs %s", english.ID, french.ID)
 		}
 		for j, item := range english.Items {
@@ -101,14 +103,25 @@ func TestEmbeddedCorpusHasBothLanguageProjections(t *testing.T) {
 				captures++
 			}
 			if len(item.Choices) == 0 {
+				if item.Answer.Primary != other.Answer.Primary {
+					localized = append(localized, english.ID+"/"+item.ID)
+				} else if !slices.Equal(item.Answer.Accepted, other.Answer.Accepted) {
+					t.Fatalf("shared answer variants differ: %s/%s", english.ID, item.ID)
+				}
 				continue
 			}
 			quizzes++
+			labels += len(item.Choices)
 			if ids := item.ChoiceIDs(); len(ids) != len(item.Choices) || !slices.Equal(ids, other.ChoiceIDs()) {
 				t.Fatalf("choice identities differ: %s/%s", english.ID, item.ID)
 			}
 			for k, label := range item.Choices {
-				if item.MatchChoice(k) != other.MatchChoice(k) || item.MatchAnswer(label) != item.MatchChoice(k) {
+				if label == other.Choices[k] {
+					commonLabels++
+				}
+				if item.MatchChoice(k) != other.MatchChoice(k) ||
+					item.MatchAnswer(label) != item.MatchChoice(k) ||
+					other.MatchAnswer(other.Choices[k]) != other.MatchChoice(k) {
 					t.Fatalf("correct choice differs: %s/%s", english.ID, item.ID)
 				}
 			}
@@ -117,6 +130,12 @@ func TestEmbeddedCorpusHasBothLanguageProjections(t *testing.T) {
 	if total != 446 || quizzes != 99 || captures != 18 {
 		t.Fatalf("got %d exercises, %d quizzes, %d captures", total, quizzes, captures)
 	}
+	if labels != 303 || commonLabels != 57 {
+		t.Fatalf("got %d choice labels per language, including %d shared", labels, commonLabels)
+	}
+	if want := []string{"12-fichiers-permissions/missing-directory-search", "14-recherche-texte-unix/grep-exit-status", "14-recherche-texte-unix/find-link-type-with-follow"}; !slices.Equal(localized, want) {
+		t.Fatalf("localized natural-answer identities: got %v, want %v", localized, want)
+	}
 }
 
 func TestCorpusNaturalAnswersUseTheSelectedLanguage(t *testing.T) {
@@ -124,18 +143,51 @@ func TestCorpusNaturalAnswersUseTheSelectedLanguage(t *testing.T) {
 	if err != nil {
 		t.Fatal(err)
 	}
-	for _, tc := range []struct{ lang, correct, other string }{
-		{"en", "Execute permission", "traversée"}, {"fr", "Exécution", "Execute permission"},
+	for _, tc := range []struct {
+		id      string
+		en, fr  string
+		invalid string
+		shared  []string
+	}{
+		// The unaccented French spelling also happens to be an admitted English word.
+		{"12-fichiers-permissions/missing-directory-search", "Execute permission", "Exécution", "read permission", []string{"x", "execution"}},
+		{"14-recherche-texte-unix/grep-exit-status", "0, 1, greater than 1", "0, 1, supérieur à 1", "0, 1, 1", []string{"0 1 >1", "0, 1, >1"}},
+		{"14-recherche-texte-unix/find-link-type-with-follow", "Only with -L.", "Seulement avec -L.", "Only with -l.", nil},
 	} {
-		for _, ch := range chapter.InLanguage(source, tc.lang) {
-			for _, item := range ch.Items {
-				if ch.ID == "12-fichiers-permissions" && item.ID == "missing-directory-search" {
-					if !item.MatchAnswer(tc.correct) || item.MatchAnswer(tc.other) || !item.MatchAnswer("x") {
-						t.Fatalf("%s: wrong natural or shared answer set: %+v", tc.lang, item.Answer)
+		t.Run(tc.id, func(t *testing.T) {
+			find := func(lang string) chapter.Item {
+				t.Helper()
+				for _, ch := range chapter.InLanguage(source, lang) {
+					for _, item := range ch.Items {
+						if ch.ID+"/"+item.ID == tc.id {
+							return item
+						}
+					}
+				}
+				t.Fatalf("exercise missing in %s", lang)
+				return chapter.Item{}
+			}
+			en, fr := find("en"), find("fr")
+			for _, pair := range []struct {
+				active, other chapter.Item
+				primary       string
+			}{{en, fr, tc.en}, {fr, en, tc.fr}} {
+				if pair.active.Answer.Primary != pair.primary || !pair.active.MatchAnswer(pair.primary) ||
+					pair.active.MatchAnswer(pair.other.Answer.Primary) || pair.active.MatchAnswer(tc.invalid) {
+					t.Fatalf("wrong natural answer set: %+v", pair.active.Answer)
+				}
+				for _, value := range append(slices.Clone(pair.active.Answer.Accepted), tc.shared...) {
+					if !pair.active.MatchAnswer(value) {
+						t.Errorf("%q rejected in %q", value, pair.primary)
+					}
+				}
+				for _, value := range pair.other.Answer.Accepted {
+					if !slices.Contains(tc.shared, value) && pair.active.MatchAnswer(value) {
+						t.Errorf("foreign variant %q admitted in %q", value, pair.primary)
 					}
 				}
 			}
-		}
+		})
 	}
 }
 

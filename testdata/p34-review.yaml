@@ -1,0 +1,72 @@
+id: review-fixture
+text:
+  en: {title: Review fixture, description: Synthetic bilingual chapter.}
+  fr: {title: Chapitre témoin, description: Chapitre bilingue synthétique.}
+items:
+  - id: base-1
+    type: workflow
+    exercise_type: simple-shell-sim
+    answer: {scope: shared, primary: drill-token}
+    text:
+      en: {prompt: "Enter the token for task one.", explanation: "The first token is fixed."}
+      fr: {prompt: "Saisis le jeton de la première tâche.", explanation: "Le premier jeton est fixe."}
+  - id: base-2
+    type: workflow
+    exercise_type: simple-shell-sim
+    answer: {scope: shared, primary: drill-token}
+    text:
+      en: {prompt: "Enter the token for task two.", explanation: "The second token is fixed."}
+      fr: {prompt: "Saisis le jeton de la deuxième tâche.", explanation: "Le deuxième jeton est fixe."}
+  - id: base-3
+    type: workflow
+    exercise_type: simple-shell-sim
+    answer: {scope: shared, primary: drill-token}
+    text:
+      en: {prompt: "Enter the token for task three.", explanation: "The third token is fixed."}
+      fr: {prompt: "Saisis le jeton de la troisième tâche.", explanation: "Le troisième jeton est fixe."}
+  - id: base-4
+    type: workflow
+    exercise_type: simple-shell-sim
+    answer: {scope: shared, primary: drill-token}
+    text:
+      en: {prompt: "Enter the token for task four.", explanation: "The fourth token is fixed."}
+      fr: {prompt: "Saisis le jeton de la quatrième tâche.", explanation: "Le quatrième jeton est fixe."}
+  - id: module
+    type: workflow
+    exercise_type: simple-shell-sim
+    tools: [git]
+    answer: {scope: shared, primary: drill-token}
+    text:
+      en: {prompt: "Enter the enabled module token.", explanation: "The enabled module has a token."}
+      fr: {prompt: "Saisis le jeton du module activé.", explanation: "Le module actif a un jeton."}
+  - id: quiz
+    type: concept
+    exercise_type: multiple-choice
+    choices: [wrong, right]
+    answer: {choice_id: right}
+    text:
+      en: {prompt: "Choose an open passage.", explanation: "A clear passage is open.", choices: {wrong: Blocked passage, right: Clear passage}}
+      fr: {prompt: "Choisis un passage ouvert.", explanation: "Un passage libre est ouvert.", choices: {wrong: Passage bloqué, right: Passage libre}}
+  - id: natural
+    type: concept
+    exercise_type: free-answer
+    answer: {scope: localized}
+    text:
+      en: {prompt: "Name the needed permission.", explanation: "Search permission lets you traverse.", answer: {primary: Search permission, accepted: [Traverse permission]}}
+      fr: {prompt: "Nomme le droit requis.", explanation: "Le droit de traversée permet de passer.", answer: {primary: Droit de recherche, accepted: [Droit de traversée]}}
+  - id: disabled
+    type: workflow
+    exercise_type: simple-shell-sim
+    tools: [rg]
+    answer: {scope: shared, primary: drill-token}
+    text:
+      en: {prompt: "Enter the disabled module token.", explanation: "The disabled module has a token."}
+      fr: {prompt: "Saisis le jeton du module désactivé.", explanation: "Le module inactif a un jeton."}
+  - id: advanced
+    type: workflow
+    exercise_type: simple-shell-sim
+    difficulty: advanced
+    answer: {scope: shared, primary: drill-token}
+    text:
+      en: {prompt: "Enter the advanced token.", explanation: "This token belongs to the advanced level."}
+      fr: {prompt: "Saisis le jeton avancé.", explanation: "Ce jeton appartient au niveau avancé."}

@@ -8,9 +8,9 @@ P3.3 sont intégrés et poussés sur `dev` à `579f0e4`, sans PR. Les essais
 physiques transmis par l’utilisateur confirment le rendu et un échantillon
 pédagogique EN/FR. L’ancien mélange français/anglais est conservé comme
 constat historique ci-dessous ; il est corrigé sur le parcours observé.
-La validation bilingue globale reste partielle. L’audit éditorial du corpus
-et les validations automatisées du lot éditorial local sont suivis dans le
-[rapport éditorial](P33_EDITORIAL_FIXES.md) et le [backlog P3.3](../TODO.md#p33--corpus-pédagogique).
+Le correctif éditorial P3.3 a ensuite été publié sur `dev`, désormais
+à `dc97f1b`. Les preuves complémentaires sont consignées dans le
+[rapport éditorial](P33_EDITORIAL_FIXES.md) et le [rapport P3.4](P34_BILINGUAL_VALIDATION.md).
 
 ## Cause reproduite et comparaison
 
@@ -201,9 +201,8 @@ relecture éditoriale humaine doivent rester distinguées.
 
 ## Limites et suite
 
-Le mainteneur a demandé d’arrêter les manipulations manuelles après ces
-vérifications. Aucun nouveau test manuel ne lui est demandé pour préparer
-le commit local. L’audit statique de l’ensemble du corpus a depuis été
+Le mainteneur a arrêté cette campagne historique après ces vérifications.
+L’audit statique de l’ensemble du corpus a depuis été
 communiqué. La revue ciblée, les quatre corrections résiduelles et le résultat
 des contrôles automatisés figurent dans le [rapport éditorial](P33_EDITORIAL_FIXES.md).
 La couverture physique partielle est consignée dans le
@@ -212,5 +211,5 @@ Les essais natifs Linux/BSD restent hors des preuves de ce compte rendu.
 
 Le worktree documentaire séparé et ses six documents restent préservés.
 Le commit `579f0e4`, puis son intégration et son push sur `dev`, ont été
-explicitement autorisés et réalisés. Ces autorisations ne couvrent pas les
-corrections de `content/p33-editorial-fixes`, encore locales et non commitées.
+explicitement autorisés et réalisés. Le mainteneur a ensuite intégré et
+publié le correctif P3.3 (`07edd91`).

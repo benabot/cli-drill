@@ -23,8 +23,21 @@ func TestInterfaceCatalogueCompleteAndParameterized(t *testing.T) {
 				t.Fatalf("%s: %s", lang, text)
 			}
 		}
-		if !strings.Contains(c.SummaryCounts(3, 7, 4, 12), "3/7") || !strings.Contains(c.ExercisePosition(2, 7), "2/7") {
-			t.Fatal("lost parameters")
+		for _, tc := range []struct {
+			text string
+			want []string
+		}{
+			{c.SummaryCounts(3, 7, 4, 12), []string{"3/7", "4", "12"}},
+			{c.ExercisePosition(2, 7), []string{"2/7"}},
+			{c.ModulesToEnable([]string{"fd + fzf", "rg"}), []string{"fd + fzf", "rg"}},
+			{c.ProgressProblem(false, errors.New("cause-token")), []string{"cause-token"}},
+			{c.ProgressProblem(true, errors.New("cause-token")), []string{"cause-token"}},
+		} {
+			for _, fragment := range tc.want {
+				if !strings.Contains(tc.text, fragment) {
+					t.Errorf("%s: lost parameter or technical fragment %q in %q", lang, fragment, tc.text)
+				}
+			}
 		}
 	}
 	if (Catalog{}).Language() != "en" || New("").UI() != New("en").UI() {

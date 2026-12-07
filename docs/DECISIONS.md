@@ -470,3 +470,18 @@ sont aussi indépendants du texte affiché.
 Le format YAML reste soumis à l’approbation du mainteneur. La syntaxe CLI
 de sélection de langue reste à préciser.
 [Comparaison expérimentale P3.1](P31_I18N_ARCHITECTURE_AUDIT.md#p31-comparaison-experimentale)
+
+<a id="cloture-p3"></a>
+
+## 2026-12-07 — Acceptation et clôture de P3
+
+Le mainteneur accepte le corpus pédagogique bilingue P3.3, dont le
+correctif éditorial `07edd91` est déjà intégré à `dev`, ainsi que le lot
+de validation automatisée P3.4 et les limites consignées dans son rapport.
+Les preuves d’intégration et PTY suffisent pour ce lot. Aucune nouvelle
+recette physique n’est nécessaire.
+
+La clôture de P3 prendra effet à l’intégration de P3.4 par le mainteneur.
+Le nettoyage P4.1 sera la prochaine mission après cette intégration.
+[Rapport P3.4](P34_BILINGUAL_VALIDATION.md#verdict) ·
+[Backlog](../TODO.md#p4--nettoyage-des-références-v1)

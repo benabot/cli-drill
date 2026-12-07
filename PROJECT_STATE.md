@@ -1,29 +1,35 @@
 # État du projet — CLI-Drill
 
-**État constaté le 7 décembre 2026.** La localisation EN/FR de l'interface et
-du corpus est intégrée et poussée sur `dev` à `579f0e4`. Le corpus actif
-compte 13 chapitres, 446 exercices, 99 QCM et 18 captures. L'anglais est le
-défaut ; les deux langues partagent la progression JSON v1.
+**État constaté le 7 décembre 2026.** L’interface et le corpus EN/FR
+intégrés à `579f0e4` ont reçu le correctif éditorial P3.3
+(`07edd91`, 26 exercices) et les règles de collaboration (`dc97f1b`).
+Le mainteneur a commité, intégré par fast-forward et poussé les deux
+changements sur `dev`. Les contrôles Go après intégration ont réussi
+selon les résultats communiqués. Le corpus intégré comporte 13 chapitres,
+446 exercices, 99 QCM et 18 captures. Les deux langues partagent la
+progression JSON v1. [Rapport éditorial](docs/P33_EDITORIAL_FIXES.md).
 
-Le lot local `content/p33-editorial-fixes` part de `579f0e4`, commun à
-`HEAD`, `dev` et à la référence locale `origin/dev`. Il porte sur 26 exercices
-dans dix YAML et deux fichiers de tests, ainsi que cinq documents de suivi.
-L’index est vide. Le [rapport éditorial](docs/P33_EDITORIAL_FIXES.md) détaille
-le lot encore non commité et non publié.
+Le 7 décembre, le mainteneur a accepté le corpus bilingue P3.3, déjà
+intégré sur `dev`, ainsi que la validation automatisée P3.4 et ses limites.
+Il a décidé que P3 serait clôturée à l’intégration de P3.4.
+[Décision de clôture](docs/DECISIONS.md#cloture-p3).
 
-La revue du 7 décembre a relevé deux constats majeurs et un mineur, sans
-défaut bloquant ni régression des cinq QCM revus. Les quatre consignes ont
-été corrigées dans les deux langues. Atuin cherche dans les entrées
-enregistrées selon le mode configuré, avec le dossier et le code de sortie
-consignés pour le scénario avancé. Micro précise la casse et l’absence de
-sélection. Ripgrep limite le décompte aux fichiers parcourus par défaut.
+Le lot accepté de [validation bilingue P3.4](docs/P34_BILINGUAL_VALIDATION.md)
+reste local sur `test/p34-bilingual-validation`, avec `HEAD`, `dev` et la
+référence locale `origin/dev` à `dc97f1b`. Il complète la matrice Réviser
+EN/FR en CLI et TUI, les contrôles des QCM, des réponses naturelles, des
+ressources et des diagnostics. L’index est vide.
 
-Les suites Go et race, vet, le build, le formatage, les contrôles du corpus
-et les scénarios PTY ont réussi sur macOS arm64. La couverture physique
-Ghostty reste celle des essais historiques du mainteneur, avec la campagne
-arrêtée. La validation globale P3.3/P3.4 reste ouverte. La prochaine étape
-du lot local est une décision explicite sur le commit. Le [backlog](TODO.md)
-suit les vérifications d’ensemble et les travaux P4 à P6.
+Les suites Go et race, vet, le build et les deux procédures PTY ont
+réussi sur macOS arm64. Les quatre variantes de rendu EN/FR avec et sans
+couleurs ont réussi. Les tests de Réviser et de correction passent dans
+les deux langues. Le lot est prêt pour commit et intégration par le
+mainteneur. [Matrice et commandes](docs/P34_BILINGUAL_VALIDATION.md).
+
+La campagne Ghostty historique couvre une partie des parcours. Le
+mainteneur a jugé suffisantes les preuves d’intégration et PTY pour ce
+lot et a accepté les limites documentées. Après l’intégration de P3.4,
+la prochaine mission est le [nettoyage P4.1](TODO.md#p4--nettoyage-des-références-v1).
 
 ## Historique des jalons P0 à P2
 
@@ -850,16 +856,15 @@ séparé sont restés inchangés.
 Cette base affiche les
 13 chapitres et 446 exercices en anglais ou en français selon la préférence
 enregistrée. La CLI, la TUI et la capture dédiée utilisent la même projection
-du corpus, avec progression JSON v1 commune. Le lot correctif local est
-suivi dans le [backlog](TODO.md#p33--corpus-pédagogique)
+du corpus, avec progression JSON v1 commune. Le correctif éditorial intégré
+est suivi dans le [backlog](TODO.md#p33--corpus-pédagogique)
 et le [rapport éditorial](docs/P33_EDITORIAL_FIXES.md).
 Le correctif de rendu du lot 4 a été confirmé par le mainteneur dans Ghostty.
 Une recette physique partielle du nouveau corpus a ensuite confirmé le premier
 exercice et son feedback en anglais, le passage en français, la conservation
 de l'acquis entre langues, la correction française et le défilement après
 redimensionnement. L’audit éditorial statique communiqué a conduit au lot
-de 26 exercices, dont les quatre corrections résiduelles sont appliquées
-localement. Les QCM et les trois réponses naturelles restent hors du
+de 26 exercices intégré sur `dev`. Les QCM et les trois réponses naturelles restent hors du
 périmètre des preuves physiques de la campagne arrêtée par le mainteneur.
 [Compte rendu du rendu Ghostty](docs/P3_LOT4_RENDERING_FIX.md).
 

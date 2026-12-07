@@ -101,13 +101,14 @@ Avant un changement important : résumer l'intention, lister les fichiers,
 expliquer les risques et proposer les validations. Préserver les changements
 existants ; ne pas faire de reset destructif ou de stash automatique.
 
-Pour les futurs changements V2 : partir de `dev` propre et actualisée par
-fast-forward uniquement ; une branche, un objectif cohérent, une PR vers `dev`.
-Utiliser `refactor/<scope>`, `fix/<scope>`, `content/<scope>` ou `docs/<scope>`
-selon la tâche. Ne pas cibler directement `main`.
+Pour les changements V2, travailler sur la branche préparée par le mainteneur
+depuis `dev` propre et à jour. Une branche porte un objectif cohérent
+(`refactor/<scope>`, `fix/<scope>`, `content/<scope>`, `test/<scope>` ou
+`docs/<scope>`). Le mainteneur privilégie l’intégration par fast-forward
+dans `dev`. Le projet fonctionne sans PR.
 
-Ne pas créer de commit, push, merge ou PR sans validation explicite correspondante.
-La validation d'un plan ne vaut pas autorisation d'intégrer les modifications.
+Laisser les modifications locales non indexées et non commitées.
+L’indexation, les commits, les merges et les pushs relèvent du mainteneur.
 Une mission documentaire n'autorise pas de refactorisation Go ni de changement
 des chapitres, dépendances ou du README hors du périmètre validé.
 
@@ -119,7 +120,24 @@ Après modification, vérifier le résultat et indiquer limites et validations :
 - Ne pas lancer un formateur réécrivant les sources ou `go mod tidy` dans une
   tâche exclusivement documentaire.
 
-  ## Agent workflow
+## Politique de validation
+
+- Privilégier les validations automatisées, les tests d’intégration et les
+  scénarios PTY reproductibles. Distinguer une simulation ou un rejeu PTY
+  d’un essai physique effectivement réalisé et en préciser l’environnement.
+- Réserver les essais physiques aux comportements pour lesquels les preuves
+  automatisées laissent une incertitude significative. Rejouer un essai
+  physique déjà réussi seulement en cas de régression démontrée ou de
+  changement susceptible de l’affecter.
+- Après la réussite des contrôles automatisés, regrouper les essais manuels
+  nécessaires en une seule campagne de trois à cinq scénarios, idéalement
+  réalisable en moins de dix minutes. Donner pour chacun la justification,
+  les actions et le résultat attendu. Éviter les allers-retours.
+- Attribuer et dater les résultats physiques effectivement communiqués.
+  Consigner les limites de couverture, même lorsqu’aucun essai
+  supplémentaire ne se justifie.
+
+## Agent workflow
 
 ### Skills
 
@@ -163,7 +181,9 @@ The project maintainer retains control over Git integration and publication.
 
 Agents may inspect the repository, branches, history, status and diffs.
 
-Agents must not perform staging, commits, merges, pushes, rebases, destructive Git operations or create pull requests.
+Staging, commits, merges and pushes belong to the maintainer, who prefers
+fast-forward integration into `dev`. The project uses no pull requests.
+Agents do not rebase or perform destructive Git operations.
 
 Preserve existing local changes, untracked files and separate worktrees.
 

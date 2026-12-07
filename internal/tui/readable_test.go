@@ -11,6 +11,7 @@ import (
 	"github.com/benabot/cli-drill/data"
 	"github.com/benabot/cli-drill/internal/chapter"
 	"github.com/benabot/cli-drill/internal/exercise"
+	"github.com/benabot/cli-drill/internal/i18n"
 	tea "github.com/charmbracelet/bubbletea"
 	"github.com/charmbracelet/lipgloss"
 )
@@ -110,16 +111,39 @@ func TestNarrowBrowserAndMissingModulesHelp(t *testing.T) {
 }
 
 func TestNarrowProgressErrorRemainsReadable(t *testing.T) {
-	path := filepath.Join(t.TempDir(), strings.Repeat("long-path-", 12)+".json")
-	if err := os.WriteFile(path, []byte(`{"version":99}`), 0o600); err != nil {
-		t.Fatal(err)
+	for _, tc := range []struct{ lang, load, save, submit string }{
+		{"en", "Progress could not be loaded", "Progress could not be saved", "enter submit"},
+		{"fr", "Impossible de charger la progression", "Impossible d’enregistrer la progression", "enter valider"},
+	} {
+		t.Run(tc.lang, func(t *testing.T) {
+			path := filepath.Join(t.TempDir(), strings.Repeat("long-path-", 12)+".json")
+			fixture := []byte(`{"version":99}`)
+			if err := os.WriteFile(path, fixture, 0o600); err != nil {
+				t.Fatal(err)
+			}
+			opts := Options{Chapters: []chapter.Chapter{textChapter()}, ProgressPath: path, Messages: i18n.New(tc.lang)}
+			m := startTestTraining(t, newModel(opts))
+			m = resizeTest(t, m, 40, 12)
+			view := allTestPages(t, m, 40, 12)
+			assertContains(t, strings.Join(strings.Fields(view), " "), tc.load)
+			assertContains(t, strings.Join(strings.Fields(view), " "), "unsupported version 99")
+			assertContains(t, view, tc.submit)
+			m.input.SetValue("Ctrl+A")
+			m = press(t, m, tea.KeyEnter)
+			// A failed submission scrolls to the end of the error. Read it from the start.
+			for range 40 {
+				if m.scrollOffset == 0 {
+					break
+				}
+				m = press(t, m, tea.KeyPgUp)
+			}
+			view = allTestPages(t, m, 40, 12)
+			assertContains(t, strings.Join(strings.Fields(view), " "), tc.save)
+			if after, err := os.ReadFile(path); err != nil || !bytes.Equal(after, fixture) {
+				t.Fatalf("invalid progress modified: %s (%v)", after, err)
+			}
+		})
 	}
-	m := startTestTraining(t, newModel(Options{Chapters: []chapter.Chapter{textChapter()}, ProgressPath: path}))
-	m = resizeTest(t, m, 40, 12)
-	view := allTestPages(t, m, 40, 12)
-	assertContains(t, view, "Progress could not be loaded")
-	assertContains(t, strings.Join(strings.Fields(view), " "), "unsupported version 99")
-	assertContains(t, view, "enter submit")
 }
 
 func resizeTest(t *testing.T, m model, width, height int) model {

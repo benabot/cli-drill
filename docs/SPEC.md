@@ -12,10 +12,10 @@ La [décision P2](DECISIONS.md#2026-11-08--p20--evolution-pedagogique)
 remplace les exclusions de l'aléatoire et des préférences pédagogiques minimales.
 La base historique `dev` à `91efab0` intègre le corpus de P2.5 et la clôture de P2.6.
 La [politique linguistique P3](#politique-linguistique-p3) est décidée.
-La localisation de l'interface et du corpus est intégrée sur `dev` à
-`579f0e4`. L’audit statique EN/FR a conduit à un lot correctif local, revu
-et contrôlé automatiquement. La validation bilingue complète reste ouverte
-selon l’[état du projet](../PROJECT_STATE.md#préparation-du-lancement-public).
+La localisation de l’interface et du corpus a été intégrée sur `dev` à
+`579f0e4`. Le correctif issu de la revue éditoriale P3.3 a ensuite été
+intégré sur `dev`, qui sert de base à P3.4 à `dc97f1b`. Le
+[rapport P3.4](P34_BILINGUAL_VALIDATION.md) consigne les preuves et limites.
 
 ## 1. Vision et public
 
