@@ -211,9 +211,9 @@ func (c Catalog) AllAcquired(title string) string {
 }
 func (c Catalog) MissingModules(groups []string, example string) string {
 	if c.french {
-		return fmt.Sprintf("Modules manquants (activer un groupe) : %s. Active chaque module séparément, par exemple : cli-drill prefs --enable %s.", strings.Join(groups, " ou "), example)
+		return fmt.Sprintf("Active tous les modules de l’un de ces groupes : %s. Active chaque module séparément, par exemple : cli-drill prefs --enable %s.", strings.Join(groups, " ou "), example)
 	}
-	return fmt.Sprintf("Missing modules (activate one group): %s. Enable each module separately, for example: cli-drill prefs --enable %s.", strings.Join(groups, " or "), example)
+	return fmt.Sprintf("Enable all modules in one of these groups: %s. Enable each module separately, for example: cli-drill prefs --enable %s.", strings.Join(groups, " or "), example)
 }
 func (c Catalog) Statistics(level string, acquired, total, completed, chapters, streak int) string {
 	if c.french {

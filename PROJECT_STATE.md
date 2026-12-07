@@ -1,35 +1,42 @@
 # État du projet — CLI-Drill
 
-**État constaté le 7 décembre 2026.** L’interface et le corpus EN/FR
-intégrés à `579f0e4` ont reçu le correctif éditorial P3.3
-(`07edd91`, 26 exercices) et les règles de collaboration (`dc97f1b`).
-Le mainteneur a commité, intégré par fast-forward et poussé les deux
-changements sur `dev`. Les contrôles Go après intégration ont réussi
-selon les résultats communiqués. Le corpus intégré comporte 13 chapitres,
-446 exercices, 99 QCM et 18 captures. Les deux langues partagent la
-progression JSON v1. [Rapport éditorial](docs/P33_EDITORIAL_FIXES.md).
+**État constaté le 7 décembre 2026. P3 est clôturée.** Le mainteneur a
+accepté le corpus bilingue P3.3, la validation automatisée P3.4 et leurs
+limites. Il a intégré P3.4 par fast-forward dans `dev` et l’a publié à
+`93e5760`. Après intégration, il a confirmé la réussite de `go test ./...`,
+`go vet ./...` et `git diff --check origin/dev..HEAD`. Les références
+locales `dev` et `origin/dev` concordent à ce commit.
+[Décision de clôture](docs/DECISIONS.md#cloture-p3) ·
+[Rapport P3.4](docs/P34_BILINGUAL_VALIDATION.md).
 
-Le 7 décembre, le mainteneur a accepté le corpus bilingue P3.3, déjà
-intégré sur `dev`, ainsi que la validation automatisée P3.4 et ses limites.
-Il a décidé que P3 serait clôturée à l’intégration de P3.4.
-[Décision de clôture](docs/DECISIONS.md#cloture-p3).
+Le corpus publié comporte 13 chapitres, 446 exercices bilingues, 99 QCM,
+trois exercices à réponse naturelle localisée et 18 captures. Les deux
+langues partagent la progression JSON v1. Le correctif éditorial P3.3
+(`07edd91`) a porté sur 26 exercices. La campagne physique Ghostty de P3
+est partielle. Les suites d’intégration et les essais PTY complètent cette
+couverture dans les limites acceptées par le mainteneur.
+[Rapport P3.3](docs/P33_EDITORIAL_FIXES.md).
 
-Le lot accepté de [validation bilingue P3.4](docs/P34_BILINGUAL_VALIDATION.md)
-reste local sur `test/p34-bilingual-validation`, avec `HEAD`, `dev` et la
-référence locale `origin/dev` à `dc97f1b`. Il complète la matrice Réviser
-EN/FR en CLI et TUI, les contrôles des QCM, des réponses naturelles, des
-ressources et des diagnostics. L’index est vide.
+## P4.1 — Nettoyage des références V1, prêt pour acceptation
 
-Les suites Go et race, vet, le build et les deux procédures PTY ont
-réussi sur macOS arm64. Les quatre variantes de rendu EN/FR avec et sans
-couleurs ont réussi. Les tests de Réviser et de correction passent dans
-les deux langues. Le lot est prêt pour commit et intégration par le
-mainteneur. [Matrice et commandes](docs/P34_BILINGUAL_VALIDATION.md).
+Le lot est local sur `fix/p41-legacy-references`, à partir de `93e5760`.
+Le descriptif EN/FR de Git essentiel présente les exercices dans le dépôt
+simulé. Le diagnostic CLI des modules indique les groupes à activer dans
+les préférences. Les aides et les commandes publiques ont été vérifiées
+dans les deux langues. Le README du checkout présente déjà l’entraînement.
 
-La campagne Ghostty historique couvre une partie des parcours. Le
-mainteneur a jugé suffisantes les preuves d’intégration et PTY pour ce
-lot et a accepté les limites documentées. Après l’intégration de P3.4,
-la prochaine mission est le [nettoyage P4.1](TODO.md#p4--nettoyage-des-références-v1).
+Sur macOS arm64, les suites Go, vet et le build ont réussi. Le binaire
+temporaire a confirmé les aides, les diagnostics et le rejet des anciens
+appels dans les deux langues avec des données synthétiques. La comparaison
+au commit de base confirme que les deux descriptifs sont les seuls
+changements du corpus. Les identifiants historiques et le JSON v1 restent
+compatibles. Les tests existants couvrent le chargement du corpus et la
+fiche TUI. Aucune nouvelle recette physique ni PTY n’a été nécessaire.
+[Inventaire et validations P4.1](docs/P41_LEGACY_REFERENCES.md).
+
+Prochaine action pour le mainteneur : relire et accepter le lot local,
+puis le commiter et l’intégrer. La revue de la version candidate reste
+suivie en [P4.2](TODO.md#p4--nettoyage-des-références-v1).
 
 ## Historique des jalons P0 à P2
 
@@ -869,7 +876,8 @@ périmètre des preuves physiques de la campagne arrêtée par le mainteneur.
 [Compte rendu du rendu Ghostty](docs/P3_LOT4_RENDERING_FIX.md).
 
 Le retrait fonctionnel du scan et de la génération appartient aux travaux
-P0 intégrés. Le nettoyage éditorial P4 reste à mener. Les distributions
+P0 intégrés. Le nettoyage éditorial P4.1 est prêt pour acceptation sur sa
+branche locale. La revue avant publication P4.2 reste à mener. Les distributions
 officielles, le nouveau README public en deux fichiers et le Wiki bilingue
 relèvent des phases P5 et P6. Le
 [backlog de lancement](TODO.md#lancement-public-p3-p6) précise les travaux

@@ -13,9 +13,9 @@ remplace les exclusions de l'aléatoire et des préférences pédagogiques minim
 La base historique `dev` à `91efab0` intègre le corpus de P2.5 et la clôture de P2.6.
 La [politique linguistique P3](#politique-linguistique-p3) est décidée.
 La localisation de l’interface et du corpus a été intégrée sur `dev` à
-`579f0e4`. Le correctif issu de la revue éditoriale P3.3 a ensuite été
-intégré sur `dev`, qui sert de base à P3.4 à `dc97f1b`. Le
-[rapport P3.4](P34_BILINGUAL_VALIDATION.md) consigne les preuves et limites.
+`579f0e4`, puis le correctif éditorial P3.3 à `07edd91`. P3 a été clôturée
+avec l’intégration et la publication de P3.4 à `93e5760`.
+Le [rapport P3.4](P34_BILINGUAL_VALIDATION.md) consigne les preuves et limites.
 
 ## 1. Vision et public
 
@@ -47,10 +47,12 @@ Le parcours intégral est disponible sur demande.
 - Moteur de correction et simulateur de commandes qui compare du texte.
 - Capture réelle des raccourcis compatibles avec le terminal utilisé.
 - Progression JSON persistante en local et tests unitaires.
-- Commandes `chapters`, `train [chapter-id]`, `stats` et `reset --yes`.
+- Commandes `chapters`, `train [chapter-id]`, `stats`, `reset --yes` et `prefs`.
 - Option `--progress` et fonctionnement hors ligne à l'exécution.
 
 ### Retirer lors de la migration
+
+Ces retraits ont été réalisés en P0. Ils fixent la frontière du produit actuel.
 
 - Scan des dotfiles et détection des outils installés.
 - Parsing des alias et fonctions utilisateur ; génération automatique de leçons.
@@ -181,7 +183,7 @@ séance fictive, sauvegarde de progression ou activation d'un outil implicite.
 
 Après installation, `cli-drill` donne immédiatement accès à l'entraînement,
 sans fichier de configuration, scan ni installation d'outils pédagogiques.
-`Start training` et `train` sans identifiant choisiront le premier chapitre
+`Start training` et `train` sans identifiant choisissent le premier chapitre
 textuel ayant des exercices éligibles, dans l'ordre pédagogique du corpus.
 Au premier lancement, ce chapitre appartient au socle Unix, au niveau Beginner.
 Ce premier chapitre est textuel,
@@ -201,9 +203,9 @@ telle entrée, signaler la limite sans créer de tentative fictive.
 | Browse chapters | Choisir une famille ou un chapitre, consulter sa fiche et choisir le niveau de la séance. |
 | Keyboard shortcuts | Réutiliser l'accès P1.4 à la capture, appliqué aux exercices éligibles ; accès direct si un seul chapitre reste. |
 | My progress | Consulter la progression locale avec les composants existants. |
+| Preferences | Choisir les modules pédagogiques, le niveau par défaut et la langue. |
 | Quit | Quitter proprement. |
 
-Les cinq entrées n'imposent pas cinq parcours ou composants indépendants.
 Conserver la fiche chapitre et le passage au mode clavier dédié, puis le retour
 automatique à l'accueil TUI. Ne pas ajouter de cible de retour configurable.
 Conserver la palette, la bannière et le style existants.
@@ -267,12 +269,10 @@ Chaque réponse conserve sa clé d'origine `chapter-id/item-id`.
 | `free-answer` | Réponse textuelle courte et active. |
 | `multiple-choice` | Choix affichés explicitement ; réponse textuelle correspondant à une solution acceptée. |
 
-Conserver `id`, `title`, `description`, `items`, `exercise_type`, `prompt`,
-`choices`, `answer.primary`, `answer.accepted` et `explanation` comme base
-du format existant. Le retrait du catalogue doit découpler les métadonnées
-héritées `type` et `source`, sans imposer une conversion des fichiers utilisateur.
-P2 prévoit seulement les métadonnées additives suivantes ; aucun YAML n'est
-modifié par P2.0 :
+Les métadonnées historiques ont été découplées du catalogue en P0.3. Les
+fichiers utilisateur hérités restent intacts. Le format intégré courant est
+décrit dans l’[architecture du corpus bilingue](ARCHITECTURE.md#corpus-bilingue-p33).
+Le tableau suivant présente les métadonnées introduites en P2.
 
 | Portée / champ prévu | Contrat minimal P2 |
 | --- | --- |
@@ -507,7 +507,7 @@ consigne les preuves déjà obtenues.
 2. Corpus intégré jouable dans les trois familles. Consignes, réponses et
    portabilité vérifiées dans les contextes annoncés, sans dépendance aux
    alias personnels.
-3. Commandes `chapters`, `train`, `stats`, `reset --yes` disponibles ; commandes,
+3. Commandes `chapters`, `train`, `stats`, `reset --yes` et `prefs` disponibles ; commandes,
    option et écrans dotfiles retirés ; anciens fichiers utilisateur intacts.
 4. Saisie de commandes et capture réelle compatibles testées ; les limites sont
    expliquées, aucune commande pédagogique n'est exécutée.

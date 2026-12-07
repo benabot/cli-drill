@@ -186,10 +186,10 @@ Aucune nouvelle dépendance n'est nécessaire à cette cible.
 
 ## Séquence de migration et vérification
 
-Le [backlog](../TODO.md#branches-atomiques-proposees) découpe les retraits en PR
-vers `dev`, chacune compilable et testable. D'abord fixer le corpus intégré,
-puis retirer la surface dotfiles, enfin ses packages et dépendances ; ensuite
-fiabiliser l'entraînement, réviser le corpus et adapter la navigation.
+Le [backlog](../TODO.md#branches-atomiques-proposees) retrace l’ordre des lots
+historiques. P0 a fixé le corpus intégré, puis retiré la surface dotfiles et
+ses composants. P1 et P2 ont fiabilisé l’entraînement, révisé le corpus et
+adapté la navigation.
 
 Les tests de migration devront utiliser des copies synthétiques de données
 version 1 et d'anciens fichiers YAML/TOML. Vérifier qu'un premier lancement
@@ -197,7 +197,5 @@ ne les modifie pas, et que les entraînements conservent les résultats historiq
 Tester le terminal disponible et ses limites, la saisie, les sorties et le
 retour TUI. Les cas détaillés figurent dans la [spécification](SPEC.md).
 
-Pour cette mission documentaire : cohérence des liens, lecture du diff,
-`git diff --check` et contrôle de la liste autorisée de fichiers suffisent.
-Les futures PR Go devront exécuter les tests pertinents, `go test ./...`,
-`go vet ./...`, le contrôle de formatage et les commandes d'aide concernées.
+Les [consignes du dépôt](../AGENTS.md#politique-de-changement-et-git) fixent
+les règles actuelles de validation et d’intégration de chaque lot.

@@ -5,14 +5,13 @@ text:
   en:
     title: "Git Essentials"
     description: >-
-      Practice Git, a command-line version control tool, in a simulated repository. The chapter keeps
-      its historical ID to preserve progress. It no longer includes personal dotfile workflows.
+      Practice Git in a simulated repository. Inspect the working tree and index, explore history,
+      and work with branches.
   fr:
     title: "Git essentiel"
     description: >-
-      Git, outil CLI de gestion de versions, dans un dépôt simulé. L’identifiant historique du
-      chapitre est conservé pour protéger les acquis ; aucun workflow personnel de dotfiles ne reste
-      actif.
+      Pratique Git dans un dépôt simulé. Examine l’arbre de travail et l’index, explore l’historique
+      et travaille avec les branches.
 items:
   - id: "dotfiles-status-shell"
     type: "workflow"

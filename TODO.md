@@ -1,10 +1,10 @@
 # Backlog — CLI-Drill V2
 
-**Mis à jour le 7 décembre 2026.** L’interface et le corpus EN/FR, le
-correctif P3.3 et les règles de collaboration sont intégrés et publiés
-sur `dev` à `dc97f1b`. Le lot P3.4 est accepté et reste local sur
-`test/p34-bilingual-validation`. Son intégration clôturera P3.
-[Validation bilingue](docs/P34_BILINGUAL_VALIDATION.md).
+**Mis à jour le 7 décembre 2026.** P3 est clôturée. Le lot P3.4 a été accepté,
+intégré et publié sur `dev` à `93e5760`. P4.1 est prêt pour acceptation sur
+`fix/p41-legacy-references`.
+[Validation bilingue](docs/P34_BILINGUAL_VALIDATION.md) ·
+[Rapport P4.1](docs/P41_LEGACY_REFERENCES.md).
 
 ### Rappel historique P0 à P2
 
@@ -339,7 +339,7 @@ de préparation déjà réalisées.
 | Moment | Travaux et conditions |
 | --- | --- |
 | Préparation commune | Instruire la licence et les cibles de distribution, auditer les références V1, inventorier les textes et concevoir la localisation. |
-| Réalisation en parallèle | Le cadrage prévoyait P3.1 avant P3.2/P3.3 et une préparation éditoriale P4.1 avant traduction. Le nettoyage P4.1 restant, la chaîne GoReleaser, les packages, les maquettes README, le Wiki et les scénarios de démo peuvent avancer pendant la validation P3.4. |
+| Réalisation en parallèle | Le cadrage prévoyait P3.1 avant P3.2/P3.3 et une préparation éditoriale avant traduction. P3 est clôturée. La préparation des artefacts P5 et de la documentation P6 peut se poursuivre selon les dépendances ci-dessous. |
 | Version candidate | Valider les deux langues et l'équivalence pédagogique en P3.4, vérifier la cohérence en P4.2, tester les artefacts P5 et vérifier P6 sur les parcours et la version distribués. |
 | Lancement | La release publique bilingue exige traductions et recettes validées, binaires installables et vérifiés, README fidèle, Wiki EN/FR, licence et contribution. Les annonces suivent un essai complet de découverte, d'installation et de première séance. Publication et communication sur autorisation explicite. |
 
@@ -460,8 +460,9 @@ Voir le [bilan partiel](docs/P3_LOT4_RENDERING_FIX.md#recette-physique-partielle
   les QCM, les trois réponses naturelles et les diagnostics ciblés.
   Consolider les preuves d’équivalence et exécuter les suites Go et PTY.
 - [x] Le mainteneur a accepté le lot P3.4 et ses limites le 7 décembre.
-- [ ] Le mainteneur commite et intègre le lot P3.4. Cette intégration
-  clôturera P3 selon la [décision du 7 décembre](docs/DECISIONS.md#cloture-p3).
+- [x] Le mainteneur a commité, intégré par fast-forward et publié P3.4 à
+  `93e5760`. Cette intégration clôture P3 selon la
+  [décision du 7 décembre](docs/DECISIONS.md#cloture-p3).
 
 La [validation automatisée P3.4](docs/P34_BILINGUAL_VALIDATION.md) est
 terminée. La campagne Ghostty historique fournit les preuves physiques
@@ -476,14 +477,17 @@ choisir le français figurent dans les notes de version P5.
   textes visibles et leur harmonisation figuraient dans le cadrage avant
   P3.3. Le titre « Git essentiel » et la clé
   interne `10-workflows-dotfiles` illustrent le rôle distinct de ces champs.
-- [ ] **P4.1 — Nettoyage restant.** Relever et retirer avant publication les
-  formulations V1 encore présentes dans les aides, exemples et textes
-  publics actifs. C’est la prochaine mission après l’intégration de P3.4.
+- [x] **P4.1 — Inventaire, nettoyage et validations.** Descriptif bilingue
+  de Git essentiel, diagnostic d’activation des modules, suivi P3/P4 et
+  contrôles des aides, du corpus et de la compatibilité.
+  [Rapport P4.1](docs/P41_LEGACY_REFERENCES.md).
+- [ ] **P4.1 — Acceptation et intégration.** Le mainteneur relit, accepte,
+  commite et intègre le lot local.
 - [ ] **P4.2 — Revue avant publication.** Aligner les aides, le README, le
-  Wiki, la spécification et le logiciel sur la version candidate. Retirer
-  des guides actifs les références aux commandes de scan, d'annuaire et
-  de génération. Préserver décisions historiques, rapports, identifiants
-  persistants et fichiers utilisateur.
+  Wiki, la spécification et le logiciel sur la version candidate. Vérifier
+  les commandes, les options, les exemples, les libellés, les chiffres et les
+  limites dans les deux langues. Contrôler le statut historique des anciens
+  guides et signaler les mises à jour éditoriales à P6.
 
 En P4.2, les aides et exemples doivent présenter CLI-Drill comme un
 entraînement au terminal et correspondre aux parcours vérifiés.
@@ -527,7 +531,9 @@ La release publique bilingue dépend de P3.4 et de la convergence P4 à P6.
   comme références de démonstration, de concision et de structure, avec
   les éléments graphiques du projet. Présenter les fonctionnalités vérifiées,
   l'installation validée, une première séance, les trois familles pédagogiques,
-  le fonctionnement hors ligne et la capture réelle. Renvoyer vers le Wiki,
+  le fonctionnement hors ligne et la capture réelle. Actualiser les exemples
+  issus du checkout, les libellés des menus et les liens de validation selon
+  la version distribuée. Renvoyer vers le Wiki,
   les releases, la licence et la contribution pour les détails.
 - [ ] **P6.2 — Démonstrations CleanShot X.** Préparer trois parcours sur la
   version candidate avec des données de démo. Capturer une séance générale
@@ -602,10 +608,10 @@ sur `dev` réalisées à `be2bf2b`. P1.3 est terminée et validée sur
 `fix/exercise-correction`, intégrée dans `dev` à `db40d00`. P1.4 est terminée et
 validée dans Terminal.app et intégrée à `ef9b0a5` ; P1 est clôturée. P2.0 cadre
 la feuille de route pédagogique. P2.1 à P2.4 sont intégrées et publiées.
-Chaque nouvelle branche partira de `dev` à jour,
-portera un objectif cohérent et une PR vers `dev`, jamais directement `main`.
-Les sous-phases P2 suivent les dépendances ci-dessus ; chaque future PR de
-code doit compiler et conserver les commandes d'entraînement disponibles.
+Chaque nouvelle branche part de `dev` à jour et porte un objectif cohérent.
+Le mainteneur intègre les lots dans `dev` selon la
+[politique Git](AGENTS.md#politique-de-changement-et-git). Chaque lot de code
+doit compiler et conserver les commandes d’entraînement disponibles.
 Les lignes P0/P1 ci-dessous sont historiques, sans travail à recommencer.
 
 | Priorité / branche | Périmètre et acceptation | Validation, risque et dépendance |
