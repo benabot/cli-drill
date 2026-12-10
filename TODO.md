@@ -5,7 +5,7 @@ acceptée, intégrée et publiée sur `dev` à `d366138`. P4.2 a été
 acceptée, intégrée et publiée sur `dev` à `af762ba`. Le correctif de
 reset (S1) a été accepté, intégré et publié sur `dev` à `317d1db`.
 S2 est accepté, intégré et publié sur `dev` à `c4f0135`.
-S3 est intégré dans `dev` à `e03e9e2`. S4 est accepté pour intégration dans `dev`.
+S3 et S4 sont intégrés et publiés sur `dev` à `e03e9e2` et `dc8a9c7`.
 [Validation bilingue](docs/P34_BILINGUAL_VALIDATION.md) ·
 [Rapport P4.1](docs/P41_LEGACY_REFERENCES.md) ·
 [Rapport P4.2](docs/P42_RELEASE_CONSISTENCY.md).
@@ -343,9 +343,9 @@ de préparation déjà réalisées.
 | Moment | Travaux et conditions |
 | --- | --- |
 | Préparation commune | Mettre en œuvre la licence MIT choisie et qualifier les cibles de distribution, auditer les références V1, inventorier les textes et concevoir la localisation. |
-| Ordre des prochains lots | Intégrer S4, puis cadrer Clisati et traiter APP-06 en P4.3.1. P4.3 prépare P5 et P6. |
+| Ordre des prochains lots | Intégrer P4.3.1 après revue, puis appliquer le renommage technique P4.3.2. P4.3 prépare P5 et P6. |
 | Version candidate | P3.4 et P4.2 sont acceptées. Valider le renommage en P4.3, tester les artefacts P5 et vérifier P6 sur les parcours et la version distribués. |
-| Lancement | La release publique bilingue exige traductions et recettes validées, binaires installables et vérifiés, README fidèle, Wiki EN/FR, licence et contribution. Les annonces suivent un essai complet de découverte, d'installation et de première séance. Publication et communication sur autorisation explicite. |
+| Lancement | La release publique bilingue exige traductions et recettes validées, binaires et installateurs vérifiés, README fidèle, Pages et Wiki EN/FR, licence et contribution. Les annonces suivent un essai complet de découverte, d’installation et de première séance. Publication et communication sur autorisation explicite. P7 est optionnel après la première release. |
 
 Le choix entre bêta technique et sortie publique unique reste ouvert.
 Une bêta apporte des retours plus tôt sur les plateformes et l'installation,
@@ -543,8 +543,8 @@ choisir le français figurent dans les notes de version P5.
   APP-05 sur les parcours examinés. Les validations automatisées et les
   limites résiduelles du collage terminal sont acceptées. La validation
   native est limitée à macOS ARM64. [Décision](docs/DECISIONS.md#acceptation-s4).
-- [ ] **S4 — Intégration dans `dev` par le mainteneur.** L’intégration
-  clôturera le chantier de sécurité applicative S1 à S4.
+- [x] **S4 — Intégration et publication dans `dev` à `dc8a9c7`.**
+  Les lots S1 à S4 sont clos.
 
 ### P4.3 — Renommage et identité Clisati
 
@@ -553,19 +553,19 @@ avant P5. Conserver les dossiers locaux et les worktrees, la configuration
 de développement, l’historique Git, les identifiants pédagogiques et les
 références historiques. Le chantier ShellReflex reste hors périmètre.
 
-- [ ] **P4.3.1 — Disponibilité et cadrage.** Actualiser la recherche
-  préliminaire de disponibilité du 13 novembre 2026. Vérifier les registres
-  pertinents et les aspects juridiques avant diffusion. Inventorier les
-  références techniques et publiques, définir la compatibilité des chemins
-  XDG et préserver les préférences et la progression existantes.
-  Traiter APP-06 par une politique explicite sur les chemins relatifs,
-  les permissions et la conservation des données. Garder le dossier
-  local `cli-drill` et les worktrees existants.
+- [x] **P4.3.1 — Cadrage et APP-06 livrés localement.** Recherche
+  préliminaire sur Clisati, inventaire, stratégie de transition et
+  correctif XDG validé sur macOS ARM64.
+  [Résultats et réserves](docs/CLISATI_TRANSITION.md).
+- [ ] **P4.3.1 — Revue et intégration par le mainteneur.** Arbitrer
+  la stratégie de coexistence proposée. Avant diffusion, approfondir
+  les antériorités dans les territoires et classes pertinents.
 - [ ] **P4.3.2 — Renommage technique.** Passer au module
   `github.com/benabot/clisati`, au point d’entrée `cmd/clisati/` et à
   l’exécutable `clisati`. Mettre à jour imports, commandes, aides Cobra,
   complétion, ressources EN/FR, titres et messages TUI, tests, fixtures,
-  scripts PTY et références applicatives à GitHub.
+  scripts PTY et références applicatives à GitHub. Implémenter et tester
+  la [sélection du répertoire compatible](docs/CLISATI_TRANSITION.md#compatibilite-p432).
 - [ ] **P4.3.3 — Identité visuelle.** Présenter plusieurs propositions de
   logo ASCII CLISATI au mainteneur. Attendre son approbation explicite avant
   d’intégrer un logo définitif. Préparer une nouvelle bannière graphique
@@ -648,8 +648,12 @@ et la sécurité de distribution restent planifiées en P5.
 
 ## P6 — README, Wiki et lancement GitHub
 
-Intégrer l’identité Clisati dans les deux README, le Wiki bilingue, les
-démonstrations CleanShot X et la présentation GitHub.
+Le dépôt GitHub principal accueille le code, le README bilingue et les
+contributions. Intégrer l’identité Clisati dans les README, le Wiki,
+GitHub Pages et les démonstrations CleanShot X. GitHub Releases distribue
+les installateurs et binaires validés en P5. Utiliser les adresses GitHub,
+sans achat ni réservation de nom de domaine.
+[Répartition des canaux](docs/DECISIONS.md#presence-publique-clisati).
 
 - [ ] **P6.1 — README.** Préparer `README.md` en anglais et `README.fr.md`
   en français, avec accès aux deux langues en tête. Utiliser la bannière
@@ -679,24 +683,51 @@ démonstrations CleanShot X et la présentation GitHub.
   les médias au tag ou commit correspondant, publier les mises à jour dans
   le dépôt Wiki distinct et vérifier les liens sur GitHub.
 - [ ] **P6.4 — Présentation et retours.** Préparer About, Topics, Social
-  Preview, badges vérifiables, licence et contribution. Préparer une
-  présentation pour des communautés pertinentes et, si retenu, une page
-  sur beabot.fr. Après autorisation et lancement, suivre téléchargements,
-  trafic GitHub, issues et retours volontaires sur l'installation, les
-  séances terminées et le retour à l'usage. Les étoiles restent un indicateur
+  Preview, badges vérifiables, licence et contribution. Utiliser GitHub
+  Issues pour les anomalies et GitHub Discussions pour les échanges
+  communautaires. Préparer une présentation pour les communautés
+  pertinentes. Après autorisation et lancement, suivre téléchargements,
+  trafic GitHub et retours volontaires sur l’installation, les séances
+  terminées et le retour à l’usage. Les étoiles restent un indicateur
   secondaire de visibilité. Le produit reste sans télémétrie.
+- [ ] **P6.5 — GitHub Pages.** Préparer le site officiel principal de
+  Clisati, complet, bilingue, accessible et écoconçu. Intégrer l’identité
+  visuelle, la présentation détaillée du logiciel et de ses fonctionnalités,
+  les démonstrations, les chapitres et la philosophie pédagogiques,
+  l’installation multiplateforme et la feuille de route. Lier le Wiki
+  de référence, les Releases et les contributions. Vérifier la navigation
+  EN/FR et les liens sur la version distribuée.
 
 La recette P6 suit le parcours d'un nouveau lecteur dans chaque langue.
 Il doit pouvoir comprendre rapidement le produit, l'installer puis
 l'essayer. Les README restent concis, les captures montrent le programme
-réel, les commandes et liens sont vérifiés et le Wiki correspond à la release.
+réel, les commandes et liens sont vérifiés, et Pages et le Wiki correspondent
+à la release.
 
 ### Compléments de distribution et de documentation différés
 
-RPM, dépôt APT signé, soumission à `homebrew/core`, autres canaux,
-automatisation des captures et site documentaire GitHub Pages/MkDocs.
+RPM, dépôt APT signé, soumission à `homebrew/core`, autres canaux
+et automatisation des captures.
 Les réexaminer selon les besoins observés. Les paquets `.deb` sont suivis
 en P5.4.
+
+## P7 — Vitrine complémentaire (optionnelle)
+
+- [ ] Décider après la première release si une vitrine minimaliste
+  contribue au projet et au portfolio professionnel du mainteneur.
+- [ ] Si P7 est retenu, préparer le site dans un dépôt indépendant
+  `benabot/clisati-website`. Prévoir Nuxt 4, TypeScript, la génération
+  statique (SSG), l’internationalisation EN/FR et le CSS natif. Netlify
+  assurera l’hébergement et le déploiement automatisé. Soigner l’identité
+  visuelle Clisati, présenter le logiciel en bref, montrer une
+  démonstration principale et quelques fonctionnalités essentielles.
+  Lier le site officiel GitHub Pages, le dépôt et les téléchargements.
+  Vérifier l’écoconception, l’accessibilité et la performance. Le site
+  est statique, sans backend, base de données ni traceur tiers.
+
+La première release publique relève de P6. Le site officiel GitHub Pages
+conserve son rôle et son contenu complet si la vitrine P7 est réalisée.
+[Décision P6 et P7](docs/DECISIONS.md#presence-publique-clisati).
 
 ## Compléments différés après clôture de P1
 

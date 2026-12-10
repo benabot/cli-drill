@@ -55,7 +55,7 @@ réserves **RST-01** et **RST-02**. Il a ensuite intégré et publié S1 sur
 | **APP-03** | Corrigé dans le périmètre retenu en S2 pour le stockage et en S4 pour les autres entrées. Les limites résiduelles du collage terminal sont acceptées. |
 | **APP-04** | Risque réduit en S2. La fenêtre résiduelle est acceptée dans le modèle local. |
 | **APP-05** | Corrigé en S4 sur les parcours CLI, TUI et complétion Cobra examinés. |
-| **APP-06** | Écart de conformité et de confidentialité lié aux chemins et permissions. P4.3.1. |
+| **APP-06** | Correctif XDG livré localement en P4.3.1, en attente d’intégration. [Contrat et tests](CLISATI_TRANSITION.md#politique-xdg-et-correction-app-06). |
 | **RST-01**, **RST-02** | Risques résiduels de reconnaissance et de substitution concurrente, acceptés dans le modèle local. Réexamen ciblé en S2 si pertinent. |
 
 Les faux positifs techniques écartés sont distingués des alertes
@@ -65,11 +65,9 @@ dans la conversation de l’audit. [Backlog de remédiation](../TODO.md#remédia
 
 ## Conditions de diffusion
 
-Le logiciel reste en préparation. S2 est accepté, intégré et publié
-sur `dev` à `c4f0135`. S3 est intégré dans `dev` à `e03e9e2` et S4 est
-accepté pour intégration. Son intégration clôturera le chantier de
-sécurité applicative S1 à S4. P4.3.1 porte sur le cadrage Clisati, la
-disponibilité du nom, les chemins XDG et les permissions, dont APP-06.
+Le logiciel reste en préparation. Les quatre lots S1 à S4 sont clos et
+publiés sur `dev`. La tête publiée `dc8a9c7` intègre S4. P4.3.1 livre
+le correctif APP-06 et prépare la transition vers Clisati.
 Les réserves de portabilité et les validations natives complémentaires
 restent planifiées en P5 avec la sécurité de distribution. P5 doit utiliser une
 chaîne Go maintenue et épinglée, vérifier les dépendances et la provenance
@@ -138,12 +136,13 @@ historiques des scanners restent consignées. [Rapport S3](CLIPBOARD_SAFETY.md).
 
 ## Remédiation S4 du 10 décembre 2026
 
-Le correctif local borne les entrées restantes d’APP-03 sur les
+Le correctif borne les entrées restantes d’APP-03 sur les
 parcours documentés, dont la réception TUI avant Bubble Tea v1.3.4.
 Pour APP-05, les contrôles des valeurs dynamiques sont échappés
 avant affichage et le refus des formats étrangers conserve un message
 de catégorie. Les garanties, preuves et limites figurent dans le
 [rapport S4](INPUT_DIAGNOSTICS_SAFETY.md). Le mainteneur accepte le
-correctif pour intégration dans `dev`, les validations automatisées
-et les limites résiduelles du collage terminal. La validation native
-est limitée à macOS ARM64. [Décision d’acceptation](DECISIONS.md#acceptation-s4).
+correctif, les validations automatisées et les limites résiduelles du
+collage terminal. La validation native est limitée à macOS ARM64. S4
+a été intégré et publié sur `dev` à `dc8a9c7`.
+[Décision d’acceptation](DECISIONS.md#acceptation-s4).

@@ -10,6 +10,7 @@ import (
 
 	"github.com/benabot/cli-drill/internal/chapter"
 	"github.com/benabot/cli-drill/internal/storage"
+	"github.com/benabot/cli-drill/internal/xdg"
 )
 
 type preferences struct {
@@ -48,6 +49,9 @@ func validDefaultDifficulty(level chapter.Difficulty) bool {
 }
 
 func loadPreferences(path string) (preferences, error) {
+	if path == "" {
+		return defaultPreferences(), xdg.ErrDataHome
+	}
 	state, err := readPreferences(path)
 	if err != nil {
 		return defaultPreferences(), &os.PathError{Op: "load preferences", Path: path, Err: err}

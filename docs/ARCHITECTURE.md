@@ -34,7 +34,7 @@ aucun dossier utilisateur ne remplace automatiquement le corpus intégré.
 | `internal/storage` | Lectures bornées, observation des fichiers, contrôle des collisions et mutations relatives au parent ouvert. |
 | `internal/i18n` | Catalogue de messages EN/FR pour la CLI, la TUI et la capture dédiée. |
 | `internal/tui` | Navigation, choix de séance, saisie, feedback et rendu Bubble Tea. |
-| `internal/xdg` | Résolution des chemins distincts de progression et de préférences ; respect de `XDG_DATA_HOME`. |
+| `internal/xdg` | Résolution des chemins distincts de progression et de préférences depuis une base de données absolue. |
 
 Conserver ces frontières. Aucun package de services, interface de stockage,
 registre de moteurs ou framework de session supplémentaire n'est nécessaire.
@@ -69,6 +69,11 @@ Pas de framework de configuration, de service de session ou d'interface de
 stockage générique. La préparation de séance ne déclenche aucune écriture.
 La correction reste dans `exercise` via `chapter.Item.MatchAnswer`, et chaque
 réponse passe par `progress.RecordAnswer` et le stockage commun durci en S2.
+Le résolveur XDG reste sans effet de bord. `app` signale l’absence d’une
+base valide quand un chemin par défaut est requis. À la première écriture,
+`storage` demande les modes `0700` pour les répertoires manquants et
+`0600` pour les nouveaux fichiers.
+[Politique XDG et transition prévue](CLISATI_TRANSITION.md).
 
 ## Séquence initiale des retraits P0 — historique
 

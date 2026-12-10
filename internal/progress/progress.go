@@ -160,7 +160,7 @@ func save(path string, edit func(*Progress) error, protected string) (Progress, 
 	if _, err := recognizeProgress(data); err != nil {
 		return Progress{}, err
 	}
-	_, err = snapshot.Replace(data, 0o755, protected)
+	_, err = snapshot.Replace(data, 0o700, protected)
 	if err != nil && !storage.WasPublished(err) {
 		return Progress{}, err
 	}

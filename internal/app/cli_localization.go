@@ -47,12 +47,10 @@ func (opts Options) diagnostic(kind i18n.Diagnostic, value, context string, caus
 	return commandError{kind: kind, value: value, context: context, cause: cause, messages: opts.Messages, hideCause: errors.Is(cause, errInvalidLanguage)}
 }
 
-// NewRootCommandWithPreferences reads only the explicitly supplied preference path.
+// NewRootCommandWithPreferences reads the explicit or default preferences.
 // Use this entry point before Cobra parses arguments or renders help.
 func NewRootCommandWithPreferences(defaults Options) *cobra.Command {
-	if defaults.PreferencesPath == "" {
-		panic("NewRootCommandWithPreferences requires an explicit preference path")
-	}
+	defaults.PreferencesPath = preferencePath(defaults)
 	state, err := loadPreferences(defaults.PreferencesPath)
 	defaults.initialPreferences, defaults.preferencesError = &state, err
 	defaults.Messages = i18n.New(state.effectiveLanguage())

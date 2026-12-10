@@ -264,7 +264,11 @@ func newResetCommand(opts *Options) *cobra.Command {
 			if !yes {
 				return runOpts.diagnostic(i18n.ResetConfirmation, "", "", nil)
 			}
-			if err := progress.Reset(progressPath(runOpts), preferencePath(runOpts)); err != nil {
+			path := progressPath(runOpts)
+			if path == "" {
+				return localizeResetError(runOpts.Messages, xdg.ErrDataHome)
+			}
+			if err := progress.Reset(path, preferencePath(runOpts)); err != nil {
 				return localizeResetError(runOpts.Messages, err)
 			}
 			_, _ = fmt.Fprintln(runOpts.Out, runOpts.Messages.CLI().ProgressReset)
@@ -593,7 +597,11 @@ func progressPath(opts Options) string {
 }
 
 func checkProgressOverride(opts Options) error {
-	if err := storage.CheckDistinct(progressPath(opts), preferencePath(opts)); err != nil {
+	path := progressPath(opts)
+	if path == "" {
+		return opts.progressError(false, xdg.ErrDataHome)
+	}
+	if err := storage.CheckDistinct(path, preferencePath(opts)); err != nil {
 		if errors.Is(err, storage.ErrCollision) {
 			return opts.diagnostic(i18n.ProgressCollision, "", "", nil)
 		}
@@ -624,7 +632,9 @@ func (opts Options) recordAnswer(chapterID, itemID string, correct bool) (progre
 
 func (opts Options) progressError(saving bool, err error) error {
 	if _, ok := err.(*os.PathError); !ok {
-		err = &os.PathError{Op: "progress", Path: progressPath(opts), Err: err}
+		if path := progressPath(opts); path != "" {
+			err = &os.PathError{Op: "progress", Path: path, Err: err}
+		}
 	}
 	return storageDiagnostic{message: opts.Messages.ProgressProblem(saving, err), cause: err}
 }

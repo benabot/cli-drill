@@ -650,12 +650,66 @@ mainteneur accepte les validations automatisées, dont l’exécution native
 est limitée à macOS ARM64. Il accepte explicitement les limites
 résiduelles du collage terminal consignées dans le [rapport S4](INPUT_DIAGNOSTICS_SAFETY.md#limites-et-alternatives).
 
-L’intégration de S4 clôturera le chantier de sécurité applicative S1 à S4.
-P4.3.1 traitera le cadrage Clisati, la disponibilité du nom, les chemins
-XDG et les permissions, dont APP-06. Les réserves de portabilité, les
+S4 a été intégré et publié sur `dev` à `dc8a9c7`. Les lots S1 à S4 sont
+clos. Les réserves de portabilité, les
 validations natives complémentaires et la sécurité de distribution restent
 planifiées en P5. Un seul audit différentiel final reste prévu avant
 publication.
 
 Message de commit retenu
 `fix(security): bound terminal inputs and sanitize diagnostics`.
+
+## 2026-12-10 — P4.3.1, stockage XDG et compatibilité Clisati
+
+Progression et préférences restent sous la même base de données. CLI-Drill
+utilise un `XDG_DATA_HOME` absolu ou `$HOME/.local/share` si `HOME`
+est absolu. Sans base valide, les opérations nécessitant un chemin par
+défaut le signalent. Les chemins explicites continuent de fonctionner.
+Les répertoires manquants sont demandés en `0700` et les nouveaux fichiers
+en `0600`. Les règles S1 et S2 continuent de gouverner les opérations
+et les métadonnées existantes.
+
+P4.3.2 propose de sélectionner un seul répertoire pour les deux fichiers
+par défaut. Le répertoire Clisati est prioritaire en cas de coexistence.
+Si seul `cli-drill/` existe, son utilisation se poursuit sur place.
+Les deux formats restent en JSON v1 et le choix explicite de la
+progression garde la priorité. La recherche du nom à cette date
+laisse ouvertes la vérification juridique et la recherche de similarités
+avant diffusion.
+[Contrat actuel et proposition P4.3.2](CLISATI_TRANSITION.md).
+
+<a id="presence-publique-clisati"></a>
+
+## 2026-12-10 — Présence publique de Clisati
+
+La première release publique s’appuie sur les canaux GitHub du projet
+en P6. Le dépôt principal accueille le code source, le README bilingue
+et les contributions. GitHub Pages est le site officiel principal,
+complet, bilingue, accessible et écoconçu. Il présente l’identité
+visuelle, le logiciel et ses fonctionnalités en détail, les démonstrations,
+les chapitres et la philosophie pédagogiques, l’installation multiplateforme
+et la feuille de route. Il renvoie vers le Wiki, les Releases et les
+contributions. Le Wiki reste la référence documentaire approfondie EN/FR.
+GitHub Releases distribue les installateurs et
+binaires préparés en P5. Les Issues servent au suivi des anomalies,
+et les Discussions aux échanges communautaires. Le lancement
+utilise les adresses fournies par GitHub, sans achat ni réservation
+de nom de domaine.
+
+P7 est une option à examiner après la première release. Si le mainteneur
+retient cette phase, la vitrine minimaliste complémentaire sera développée dans
+`benabot/clisati-website` avec Nuxt 4 et TypeScript, en génération statique
+(SSG), avec internationalisation EN/FR et CSS natif. Netlify hébergera le
+site et automatisera son déploiement. La vitrine soignera l’identité
+visuelle Clisati et valorisera le projet dans le portfolio professionnel
+du mainteneur. Elle proposera une présentation synthétique, une
+démonstration principale, quelques fonctionnalités essentielles et des
+liens vers GitHub Pages, le dépôt et les téléchargements. Sa conception
+privilégiera l’écoconception,
+l’accessibilité et la performance, avec un site statique sans backend,
+base de données ni traceur tiers.
+
+Si P7 est réalisé, GitHub Pages conserve son rôle de site officiel principal
+et son périmètre complet. La première release publique relève de P6.
+L’absence d’achat de nom de domaine s’applique aux deux phases.
+[Feuille de route](CLI-DRILL_ROADMAP_LANCEMENT_GITHUB.md#presence-publique-p6-p7).

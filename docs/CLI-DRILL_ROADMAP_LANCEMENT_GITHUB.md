@@ -14,10 +14,10 @@ Le [backlog de lancement](../TODO.md#lancement-public-p3-p6) suit les travaux.
 
 **Clisati** associe CLI (*Command-Line Interface*) et *sati*, terme pāli
 lié à l’attention, à la mémoire et au rappel. La recherche préliminaire
-du 13 novembre 2026 n’a relevé aucune collision logicielle exacte. Les
-vérifications des registres et de la disponibilité juridique restent
-à compléter avant diffusion. Le renommage GitHub établit l’adresse du
-dépôt. La disponibilité juridique du nom reste à établir en P4.3.1.
+est actualisée en [P4.3.1](CLISATI_TRANSITION.md#disponibilite-du-nom).
+La recherche dans les registres de logiciels publics n’a pas révélé
+d’homonyme tiers exact. Des marques proches et les limites d’accès
+aux registres restent à examiner avant diffusion.
 
 Le mainteneur a renommé le dépôt en
 [`benabot/clisati`](https://github.com/benabot/clisati), configuré le
@@ -29,21 +29,50 @@ graphique du README. La palette cyan, menthe et fuchsia et les slogans
 **Make your terminal second nature.** et **Learn the terminal by doing.**
 sont conservés.
 
-Le mainteneur a accepté P4.2. Après son intégration, la correction
-[de reset](../TODO.md#correctif-prioritaire-de-reset) précède
+P4.2 et les lots S1 à S4 sont intégrés et publiés. Le correctif XDG
+APP-06 est livré localement en P4.3.1. La [stratégie de compatibilité
+proposée](CLISATI_TRANSITION.md#compatibilite-p432) précède
 [le renommage technique, visuel et documentaire P4.3](../TODO.md#p43--renommage-et-identité-clisati).
-La stratégie XDG reste à définir en préservant les préférences et la
-progression JSON v1. Les chemins locaux, les worktrees, l’historique
-Git et les identifiants pédagogiques sont conservés.
 
 P5 mettra en œuvre la licence et préparera les cibles, GoReleaser, GitHub Actions, les
 binaires, Homebrew et les paquets Debian sous l’identité Clisati.
-P6 appliquera cette identité aux README, au Wiki EN/FR, aux démonstrations
-CleanShot X et à la présentation GitHub. Les sections numérotées
+P6 appliquera cette identité aux canaux publics GitHub et aux
+démonstrations CleanShot X. Les sections numérotées
 ci-dessous conservent le cadrage de novembre et ses exemples historiques.
 Le [backlog](../TODO.md#lancement-public-p3-p6) porte l’ordre actuel.
-Le mainteneur a accepté S2. Son intégration dans `dev` reste à effectuer
-avant S3. [Décision d’acceptation](DECISIONS.md#2026-12-10--acceptation-définitive-de-s2).
+
+<a id="presence-publique-p6-p7"></a>
+
+### Présence publique en P6 et site vitrine optionnel en P7
+
+| Canal GitHub | Rôle au lancement P6 |
+| --- | --- |
+| Dépôt principal | Code source, README bilingue et contributions. |
+| GitHub Pages | Site officiel principal, complet, bilingue, accessible et écoconçu. Il présente l’identité visuelle, le logiciel et ses fonctionnalités en détail, les démonstrations, les chapitres et la philosophie pédagogiques, l’installation multiplateforme et la feuille de route. Il renvoie vers le Wiki, les Releases et les contributions. |
+| GitHub Wiki | Référence documentaire approfondie EN/FR, guides et référence CLI. |
+| GitHub Releases | Téléchargement des installateurs et binaires préparés et vérifiés en P5. |
+| GitHub Issues et Discussions | Suivi des anomalies dans Issues et échanges communautaires dans Discussions. |
+
+La première release utilise les adresses GitHub, sans achat ni réservation
+de nom de domaine. Le parcours de découverte mène de la présentation ou
+du README vers le Wiki et les téléchargements de la release.
+
+Après la première release, P7 pourra apporter une vitrine minimaliste
+complémentaire et valoriser le projet dans le portfolio professionnel
+du mainteneur. Elle proposera une présentation synthétique de Clisati,
+une identité graphique soignée, une démonstration principale et quelques
+fonctionnalités essentielles. Elle dirigera vers GitHub Pages, le dépôt
+et les téléchargements. Le dépôt envisagé est `benabot/clisati-website`.
+Le site combinerait Nuxt 4, TypeScript,
+génération statique (SSG), internationalisation EN/FR et CSS natif,
+avec hébergement et déploiement automatisé sur Netlify. Les objectifs
+couvrent écoconception, accessibilité et performance, avec un site
+statique sans backend, base de données ni traceur tiers.
+
+Si P7 est réalisé, GitHub Pages conserve son rôle et son contenu complet.
+Le Wiki conserve son rôle documentaire. L’absence d’achat de nom de
+domaine vaut aussi pour P7.
+[Décision de présence publique](DECISIONS.md#presence-publique-clisati).
 
 ### Distribution retenue pour Clisati
 
@@ -331,11 +360,11 @@ Pour les GIF stockés dans le dépôt principal, utiliser une URL absolue vers u
 ![Shortcut training](https://raw.githubusercontent.com/benabot/cli-drill/main/docs/assets/demo-shortcuts.gif)
 ```
 
-### Limites et migration possible
+### Rôle du Wiki après le lancement
 
-- GitHub Wiki est simple, mais offre moins de contrôle sur la navigation, la recherche, le design et le référencement qu'un site documentaire dédié.
-- Si une documentation mieux référencée ou versionnée devient nécessaire, examiner **GitHub Pages + MkDocs / Material for MkDocs**.
-- Ne pas ajouter cette infrastructure dès le début par anticipation : réévaluer au moment où le wiki devient une contrainte réelle.
+Le Wiki reste le point d’accès aux guides détaillés EN/FR. La présentation
+sur GitHub Pages et l’éventuel site vitrine P7 renvoient vers ces guides
+pour garder une seule version de la documentation utilisateur.
 
 ## 7. Visibilité du dépôt et étoiles GitHub
 
@@ -355,7 +384,8 @@ Le README, les GIF et la page About favorisent la **conversion**. Les communaut�
 - **Licence open source** explicitement choisie et ajoutée avant de se présenter comme projet sous une licence déterminée.
 - **GitHub Actions** de test, badge CI si réellement opérationnelle.
 - **Releases** publiées avec notes de version, fichiers téléchargeables et vérification d'intégrité.
-- **Issues**, informations de contribution et instructions reproductibles pour signaler un bug.
+- **Issues** pour les anomalies, avec indications pour les signaler et les
+  reproduire. **Discussions** pour les échanges communautaires.
 
 ### Communautés à cibler après stabilisation
 
@@ -364,7 +394,6 @@ Le README, les GIF et la page About favorisent la **conversion**. Les communaut�
 - **r/golang** : <https://www.reddit.com/r/golang/>
 - **DEV Community** : <https://dev.to/>
 - **LinkedIn** : présentation technique, démonstration et retour d'expérience.
-- **beabot.fr** : page projet dédiée (fonctionnalités, GIF, installation, documentation).
 
 Respecter les règles de chaque communauté. Montrer une démonstration et demander des **retours d'utilisation**, plutôt que publier le même appel aux étoiles partout.
 
@@ -494,6 +523,8 @@ GoReleaser doit être évalué avec la **version et la configuration réellement
 - [ ] Vérifier chaque exemple de commande, lien et capture sur la release cible.
 - [ ] Ajouter seulement les badges justifiés (version, Go, CI, licence, plateforme si pertinente).
 - [ ] Configurer About, Topics et Social Preview.
+- [ ] Préparer le [site officiel GitHub Pages](#presence-publique-p6-p7)
+  complet, bilingue, accessible et écoconçu.
 
 ### Phase C — Démonstrations visuelles (P0 lancement)
 
@@ -522,12 +553,10 @@ GoReleaser doit être évalué avec la **version et la configuration réellement
 - [ ] Relier les GIF du dépôt sans duplication inutile.
 - [ ] Ajouter liens vers `docs/`, `PROJECT_STATE.md` et contribution ; pas de copie des spécifications.
 - [ ] Définir comment synchroniser les mises à jour du wiki avec chaque release.
-- [ ] Réévaluer GitHub Pages/MkDocs uniquement si les limites du wiki apparaissent.
 
 ### Phase F — Lancement et retours (P1 après release stable)
 
 - [ ] Préparer une courte présentation avec un GIF et un exemple d'usage concret.
-- [ ] Publier une page CLI-Drill sur beabot.fr.
 - [ ] Présenter CLI-Drill à des développeurs testeurs et recueillir les problèmes rencontrés.
 - [ ] Publier dans quelques communautés pertinentes en respectant leurs règles.
 - [ ] Suivre GitHub Traffic, téléchargements, remontées d'issues et retours qualitatifs.
@@ -539,7 +568,7 @@ GoReleaser doit être évalué avec la **version et la configuration réellement
 - [ ] Dépôt APT signé / éventuelle distribution officielle.
 - [ ] Demande d'intégration à `homebrew/core` si les critères sont réunis.
 - [ ] Captures VHS automatisées si l'entretien manuel des GIF devient coûteux.
-- [ ] Documentation GitHub Pages/MkDocs si le référencement, la recherche ou les versions l'exigent.
+- [ ] Examiner le site vitrine P7 si un besoin apparaît après la première release.
 
 ## 10. Dépendances et ordre recommandé
 
@@ -550,7 +579,7 @@ V2 stable et vérifiée
       |        |
       |        +--> README EN / FR
       |        +--> GIF CleanShot X
-      |        +--> Wiki utilisateur
+      |        +--> GitHub Pages et Wiki utilisateur EN / FR
       |
       +--> Tests et choix de licence
                |
@@ -559,7 +588,7 @@ V2 stable et vérifiée
                          +--> Homebrew
                          +--> .deb (ensuite)
 
-README fidèle + démonstrations + installation simple + release stable
+README et Pages + démonstrations + installation simple + release stable
       |
       +--> Communication publique et mesure des retours
 ```
@@ -575,11 +604,19 @@ Les phases de rédaction, de capture et d'outillage peuvent se préparer en para
 - [ ] Les tests et la validation des releases sont reproductibles.
 - [ ] Les systèmes/architectures annoncés ont été testés.
 - [ ] Une licence claire et des informations de contribution sont présentes.
-- [ ] Le wiki, s'il est ouvert, reflète le comportement de la release et ne contredit pas le README.
+- [ ] Le Wiki EN/FR reflète le comportement de la release et le README.
+- [ ] Le site officiel GitHub Pages couvre les contenus prévus en EN/FR
+  et répond aux objectifs d’accessibilité et d’écoconception. Les liens
+  vers le Wiki, les Releases et les contributions sont vérifiés.
+  Les Issues et Discussions couvrent leurs usages respectifs.
 - [ ] Le dépôt a une description About, des Topics et un aperçu social pertinents.
 - [ ] Les nouvelles fonctionnalités annoncées disposent d'une note de version et d'une documentation actualisée.
 
 ## 12. Arbitrages et questions à trancher ultérieurement
+
+Les questions ci-dessous proviennent du cadrage de novembre. Pour les canaux
+publics et les langues de la documentation, appliquer la
+[décision du 10 décembre](#presence-publique-p6-p7).
 
 1. **Licence** : laquelle convient au projet et à la stratégie de distribution ?
 2. **Langues de l'interface** : le snapshot du README mentionne des menus anglais/français et des leçons françaises ; quelle politique adopter avant de promouvoir le projet à l'international ?

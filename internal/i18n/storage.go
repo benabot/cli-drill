@@ -6,6 +6,7 @@ import (
 	"os"
 
 	"github.com/benabot/cli-drill/internal/storage"
+	"github.com/benabot/cli-drill/internal/xdg"
 )
 
 // StorageCause translates stable refusal categories without rendering file
@@ -56,6 +57,11 @@ func (c Catalog) storageCause(err error, filesystem bool) string {
 			return "le stockage sécurisé est indisponible sur cette plateforme"
 		}
 		return "secure storage is unavailable on this platform"
+	case errors.Is(err, xdg.ErrDataHome):
+		if c.french {
+			return "définis XDG_DATA_HOME ou HOME sur un chemin absolu"
+		}
+		return "set XDG_DATA_HOME or HOME to an absolute path"
 	case errors.Is(err, storage.ErrCounterLimit):
 		if c.french {
 			return "le compteur de tentatives du chapitre a atteint sa limite"

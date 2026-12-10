@@ -305,7 +305,7 @@ triviales FreeBSD, l’alternative Darwin et la future chaîne Go maintenue.
 | S2-ACL-01 | Corrigé. Validation native NetBSD différée à P5. |
 | S2-TUI-01 et S2-TUI-02 | Corrigés. |
 | S2-PORT-01 | Reporté à P5. |
-| APP-06 | Permissions historiques POSIX conservées pendant S2. La politique générale XDG et les autres permissions restent en P4.3.1. |
+| APP-06 | Permissions historiques POSIX conservées pendant S2. La politique XDG et les modes de création de répertoires sont traités dans [P4.3.1](CLISATI_TRANSITION.md#politique-xdg-et-correction-app-06). |
 
 Le 10 décembre 2026, le mainteneur a accepté S2 et l’architecture
 `internal/storage`. La relecture finale ciblée n’a identifié aucun nouveau

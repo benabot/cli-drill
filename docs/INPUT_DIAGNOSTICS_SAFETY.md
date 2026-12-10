@@ -1,9 +1,9 @@
 # S4 — Robustesse des entrées et sécurisation des diagnostics
 
-Correctif local du 10 décembre 2026 sur `fix/input-diagnostics-safety`,
-depuis `e03e9e26b8bae2b0bd153f3d3beb58260c94646e`. `dev` et la référence
-locale `origin/dev` pointent sur ce commit d’intégration de S3. Le
-mainteneur accepte S4 pour intégration dans `dev`.
+Correctif du 10 décembre 2026 sur `fix/input-diagnostics-safety`,
+depuis `e03e9e26b8bae2b0bd153f3d3beb58260c94646e`, commit d’intégration
+de S3. Le mainteneur a accepté S4, puis l’a intégré et publié sur `dev`
+à `dc8a9c7`.
 [Décision d’acceptation](DECISIONS.md#acceptation-s4).
 
 ## APP-03 — Frontières d’entrée
@@ -114,11 +114,10 @@ du lecteur ont été vérifiés dans la source locale épinglée à v1.3.4.
 | Formatage Go, `git diff --check HEAD` et liens locaux modifiés | Contrôlés. |
 
 **Verdict accepté.** APP-03 est corrigé dans le périmètre retenu et APP-05
-sur les parcours examinés. L’intégration de S4 dans `dev` clôturera le
-chantier de sécurité applicative S1 à S4.
+sur les parcours examinés. S4 a été intégré et publié dans `dev` à
+`dc8a9c7`, ce qui clôt les lots S1 à S4.
 
-La prochaine mission est P4.3.1, consacrée au cadrage Clisati, à la
-disponibilité du nom, aux chemins XDG et aux permissions, dont APP-06.
+Le [lot P4.3.1](CLISATI_TRANSITION.md) couvre le cadrage Clisati et APP-06.
 Les réserves de portabilité, les validations natives complémentaires
 et la sécurité de distribution restent planifiées en P5. Un seul audit
 différentiel final reste prévu avant publication.

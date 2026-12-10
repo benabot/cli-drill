@@ -175,7 +175,15 @@ func TestSaveErrorsBeforeReplacement(t *testing.T) {
 }
 
 func TestSaveCreatesParentDirectories(t *testing.T) {
-	path := filepath.Join(t.TempDir(), "new", "nested", "progress.json")
+	base := filepath.Join(t.TempDir(), "existing")
+	if err := os.Mkdir(base, 0o750); err != nil {
+		t.Fatal(err)
+	}
+	before, err := os.Stat(base)
+	if err != nil {
+		t.Fatal(err)
+	}
+	path := filepath.Join(base, "new", "nested", "progress.json")
 	if err := saveTestState(path, Default()); err != nil {
 		t.Fatal(err)
 	}
@@ -184,6 +192,18 @@ func TestSaveCreatesParentDirectories(t *testing.T) {
 		t.Fatalf("creation: %#v, %v", got, err)
 	}
 	assertNoTemporaryFiles(t, filepath.Dir(path), "progress.json")
+	for target, allowed := range map[string]os.FileMode{
+		base: before.Mode().Perm(), filepath.Join(base, "new"): 0o700,
+		filepath.Dir(path): 0o700, path: 0o600,
+	} {
+		info, err := os.Stat(target)
+		if err != nil {
+			t.Fatal(err)
+		}
+		if mode := info.Mode().Perm(); mode != allowed {
+			t.Errorf("%s has mode %04o, want %04o", target, mode, allowed)
+		}
+	}
 }
 
 func saveTestState(path string, value Progress) error {

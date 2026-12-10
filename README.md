@@ -103,8 +103,12 @@ Apprendre en format court recalcule la sélection depuis les acquis.
 Le curseur, l’ordre et les erreurs de la visite restent en mémoire.
 
 Les fichiers `progress.json` et `preferences.json` résident sous
-`$XDG_DATA_HOME/cli-drill/`, ou par défaut sous `~/.local/share/cli-drill/`.
-`--progress` choisit un autre fichier de progression. Utiliser un seul
+`$XDG_DATA_HOME/cli-drill/` si la variable est absolue, ou sous
+`$HOME/.local/share/cli-drill/` si `HOME` est absolu. Sans base valide,
+les opérations nécessitant un emplacement par défaut affichent un diagnostic.
+`--progress` permet toujours de choisir un fichier de progression explicite.
+Les répertoires manquants et les nouveaux fichiers sont créés avec les modes
+`0700` et `0600`. Utiliser un seul
 processus écrivain par fichier. L’entraînement et `reset --yes` ne
 modifient qu’un fichier ordinaire à lien unique reconnu comme progression
 CLI-Drill JSON v1. Une première sauvegarde crée un fichier privé si la
@@ -197,8 +201,11 @@ progress to select exercises afresh. The visit cursor, order and mistakes stay
 in memory.
 
 The `progress.json` and `preferences.json` files live in
-`$XDG_DATA_HOME/cli-drill/` or, by default, `~/.local/share/cli-drill/`.
-Use `--progress` to select another progress file and use one writer per file.
+`$XDG_DATA_HOME/cli-drill/` when the variable is absolute, or in
+`$HOME/.local/share/cli-drill/` when `HOME` is absolute. Commands that need a
+default path report an error if neither base is valid. Use `--progress`
+to select an explicit progress file. Missing directories and new files are
+created with modes `0700` and `0600`. Use one writer per file.
 Training and `reset --yes` only change a regular file with one link that is
 recognized as CLI-Drill JSON v1 progress. The first save creates a private
 file if the destination is still absent. A refused save leaves foreign,

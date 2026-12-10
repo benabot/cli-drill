@@ -335,10 +335,11 @@ doivent être reconnus et les choix cohérents avec la réponse attendue.
 
 ## 7. Progression et données héritées
 
-La progression reste en JSON version 1 à son emplacement actuel :
-`~/.local/share/cli-drill/progress.json`,
-`$XDG_DATA_HOME/cli-drill/progress.json` lorsque la variable est renseignée,
-ou au chemin explicite `--progress`.
+La progression reste en JSON version 1. Elle réside dans
+`$XDG_DATA_HOME/cli-drill/progress.json` si la variable est absolue.
+Sinon, la base est `$HOME/.local/share` si `HOME` est absolu. Sans base
+valide, un diagnostic signale l’indisponibilité du chemin par défaut.
+`--progress` permet de choisir un chemin explicite, absolu ou relatif.
 
 Conserver les champs existants : `version`, `completed_exercises`,
 `chapter_scores`, `last_session` et `streak`. Les clés d'acquisition restent
@@ -397,11 +398,12 @@ relancer l’application et à vérifier la progression sur disque.
 
 ### Préférences pédagogiques P2, distinctes de la progression
 
-Le fichier de préférences distinct, `preferences.json`, se trouve sous
-`$XDG_DATA_HOME/cli-drill/` ou, par défaut, `~/.local/share/cli-drill/`. Le choix de ce répertoire réutilise la résolution
-de données existante ; il ne rétablit ni le TOML dotfiles ni `--config`.
-`--progress` ne déplace que la progression. Le premier lancement
-n'en crée pas automatiquement.
+Le fichier de préférences distinct, `preferences.json`, partage le
+répertoire de données par défaut de la progression. `--progress` modifie
+uniquement la sélection de la progression. Le premier lancement est en
+lecture seule. En cas d’indisponibilité des préférences, l’application
+utilise les valeurs par défaut en mémoire et bloque leur sauvegarde.
+[Politique XDG](CLISATI_TRANSITION.md#politique-xdg-et-correction-app-06).
 
 | Champ prévu | Rôle et valeur par défaut en mémoire |
 | --- | --- |

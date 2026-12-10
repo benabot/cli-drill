@@ -122,7 +122,7 @@ validés. La dépendance transitive `atotto/clipboard` est acceptée.
 La recette physique Ghostty est facultative et n’a pas été réalisée.
 [Rapport S3](docs/CLIPBOARD_SAFETY.md).
 
-## S4 — Robustesse des entrées et diagnostics, accepté pour intégration
+## S4 — Robustesse des entrées et diagnostics, intégré et publié
 
 Sur `fix/input-diagnostics-safety` depuis `e03e9e2`, le correctif local
 borne les lignes de la CLI, la saisie des champs TUI et la réception des
@@ -131,20 +131,19 @@ Bubble Tea. Un collage hors délai reste isolé jusqu’à sa fermeture.
 Les diagnostics CLI et TUI échappent les contrôles des valeurs dynamiques.
 [Contrat, preuves et limites S4](docs/INPUT_DIAGNOSTICS_SAFETY.md).
 
-Le mainteneur accepte S4 pour intégration dans `dev`. APP-03 est corrigé
+Le mainteneur a accepté S4. APP-03 est corrigé
 dans le périmètre retenu et APP-05 sur les parcours examinés. Les
 validations automatisées et les limites résiduelles du collage terminal
 sont acceptées. La validation native est limitée à macOS ARM64.
 
-L’intégration de S4 clôturera le chantier de sécurité applicative S1 à S4.
-La prochaine mission, P4.3.1, couvre le cadrage Clisati, la disponibilité
-du nom, les chemins XDG et les permissions, dont APP-06. Les réserves de
-portabilité, les validations natives complémentaires et la sécurité de
+S4 a été intégré et publié sur `dev` à `dc8a9c7`, ce qui clôt les lots
+S1 à S4. Les réserves de portabilité, les validations natives
+complémentaires et la sécurité de
 distribution restent planifiées en P5. Un seul audit différentiel final
 reste prévu avant publication.
 [Décision d’acceptation](docs/DECISIONS.md#acceptation-s4).
 
-## P4.3 — Transition vers Clisati, planifiée
+## P4.3 — Transition vers Clisati
 
 Le mainteneur a renommé le [dépôt GitHub](https://github.com/benabot/clisati)
 et changé le remote SSH. La configuration locale
@@ -156,10 +155,21 @@ leurs worktrees, leurs configurations de développement et l’historique Git.
 
 Le logiciel s’appelle encore CLI-Drill. Le binaire `cli-drill`, le module
 `github.com/benabot/cli-drill`, le point d’entrée `cmd/cli-drill/`, les
-ressources EN/FR, les bannières et les chemins de stockage sont ceux
-de la version revue. P4.3 préparera Clisati et la compatibilité des
-préférences et de la progression JSON v1, avec les identifiants
-pédagogiques existants. P5 et P6 suivront sous l’identité Clisati.
+ressources EN/FR et les bannières sont ceux de la version revue.
+
+P4.3.1 est livrée localement sur `fix/p431-clisati-foundations`. APP-06
+est corrigé sur les chemins `cli-drill/`. Les emplacements par défaut
+exigent une base absolue, et les parents manquants et nouveaux fichiers
+ordinaires utilisent respectivement les modes `0700` et `0600`. La recette
+TDD et les contrôles Go ont réussi sur macOS ARM64. La recherche de nom
+reste préliminaire, avec une réserve sur DATA INPI et la recherche en
+similarité. La politique de coexistence proposée pour P4.3.2 préserve
+les deux fichiers JSON v1 et les identifiants pédagogiques.
+
+Après revue et intégration de P4.3.1, P4.3.2 appliquera le renommage
+technique et la sélection du dossier de données. P5 et P6 suivront
+sous l’identité Clisati.
+[Rapport P4.3.1](docs/CLISATI_TRANSITION.md) ·
 [Étapes P4.3](TODO.md#p43--renommage-et-identité-clisati).
 
 ## Historique des jalons P0 à P2
@@ -1028,6 +1038,17 @@ et GitHub Actions devra garder certificats privés, clés et identifiants
 de notarisation hors de Git. La forme du tap et les modalités de lancement
 restent à instruire.
 [Décision de distribution](docs/DECISIONS.md#2026-12-10--clisati-licence-mit-et-chaîne-de-distribution).
+
+Le lancement P6 est planifié autour du dépôt source et de son README bilingue,
+du site officiel principal sur GitHub Pages, du Wiki utilisateur EN/FR,
+des installateurs et binaires sur GitHub Releases, et des Issues et
+Discussions. Il est prévu sans achat ni réservation de nom de domaine.
+GitHub Pages présentera Clisati en détail, en EN/FR, avec une conception
+accessible et écoconçue. Le Wiki reste la référence documentaire approfondie.
+P7 reste optionnel après la première release. La vitrine minimaliste Nuxt
+sur Netlify valoriserait le projet dans le portfolio du mainteneur et
+renverrait vers le site officiel GitHub Pages, qui conserverait son périmètre.
+[Décision de présence publique](docs/DECISIONS.md#presence-publique-clisati).
 
 ## Validation et limites de preuve
 

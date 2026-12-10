@@ -1,24 +1,32 @@
 package xdg
 
 import (
+	"errors"
 	"os"
 	"path/filepath"
 )
 
+// ErrDataHome indicates that neither XDG_DATA_HOME nor HOME supplies an absolute base.
+var ErrDataHome = errors.New("set XDG_DATA_HOME or HOME to an absolute path")
+
+// ProgressFile returns the default progress path, or an empty string if no base is available.
 func ProgressFile() string {
-	return filepath.Join(dataDir(), "cli-drill", "progress.json")
+	return dataFile("progress.json")
 }
 
+// PreferencesFile returns the default preferences path, or an empty string if no base is available.
 func PreferencesFile() string {
-	return filepath.Join(dataDir(), "cli-drill", "preferences.json")
+	return dataFile("preferences.json")
 }
 
-func dataDir() string {
-	if dir := os.Getenv("XDG_DATA_HOME"); dir != "" {
-		return dir
+func dataFile(name string) string {
+	dir := os.Getenv("XDG_DATA_HOME")
+	if !filepath.IsAbs(dir) {
+		home, err := os.UserHomeDir()
+		if err != nil || !filepath.IsAbs(home) {
+			return ""
+		}
+		dir = filepath.Join(home, ".local", "share")
 	}
-	if home, err := os.UserHomeDir(); err == nil {
-		return filepath.Join(home, ".local", "share")
-	}
-	return "."
+	return filepath.Join(dir, "cli-drill", name)
 }
