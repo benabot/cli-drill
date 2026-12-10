@@ -1,8 +1,10 @@
 # Backlog — CLI-Drill V2
 
 **Mis à jour le 10 décembre 2026.** P3 est clôturée à `93e5760`. P4.1 a été
-acceptée, intégrée et publiée sur `dev` à `d366138`. Le mainteneur a accepté
-P4.2 sur `docs/p42-release-consistency`. L’intégration du lot reste à faire.
+acceptée, intégrée et publiée sur `dev` à `d366138`. P4.2 a été
+acceptée, intégrée et publiée sur `dev` à `af762ba`. Le correctif de
+reset (S1) a été accepté après audit indépendant et attend son intégration.
+S2 est prioritaire avant P4.3.
 [Validation bilingue](docs/P34_BILINGUAL_VALIDATION.md) ·
 [Rapport P4.1](docs/P41_LEGACY_REFERENCES.md) ·
 [Rapport P4.2](docs/P42_RELEASE_CONSISTENCY.md).
@@ -340,7 +342,7 @@ de préparation déjà réalisées.
 | Moment | Travaux et conditions |
 | --- | --- |
 | Préparation commune | Instruire la licence et les cibles de distribution, auditer les références V1, inventorier les textes et concevoir la localisation. |
-| Ordre des prochains lots | Intégrer P4.2, corriger la suppression de progression, réaliser P4.3, puis préparer P5 et P6 sous l’identité Clisati. |
+| Ordre des prochains lots | Intégrer S1, réaliser S2 avant P4.3, puis préparer P5 et P6 sous l’identité Clisati. S3 et S4 sont à traiter avant diffusion. |
 | Version candidate | P3.4 et P4.2 sont acceptées. Valider le renommage en P4.3, tester les artefacts P5 et vérifier P6 sur les parcours et la version distribués. |
 | Lancement | La release publique bilingue exige traductions et recettes validées, binaires installables et vérifiés, README fidèle, Wiki EN/FR, licence et contribution. Les annonces suivent un essai complet de découverte, d'installation et de première séance. Publication et communication sur autorisation explicite. |
 
@@ -490,26 +492,52 @@ choisir le français figurent dans les notes de version P5.
   reste un écart mineur documenté, sans incidence sur l’ordre des lots.
   Le mainteneur a accepté la revue et ses résultats.
   [Rapport P4.2](docs/P42_RELEASE_CONSISTENCY.md).
-- [ ] **P4.2 — Intégration.** Le mainteneur intègre le lot documentaire local.
+- [x] **P4.2 — Intégration et publication.** Avance rapide et publication
+  de `dev` à `af762ba` par le mainteneur.
 
 <a id="correctif-prioritaire-de-reset"></a>
 
-### Correctif prioritaire de reset
+### S1 — Sécurisation de reset
 
-- [ ] **Sécurité de la suppression de progression.** Premier lot après
-  l’intégration de P4.2, avant P4.3. Branche envisagée
-  `fix/progress-reset-safety`. Analyser pourquoi `reset --yes --progress`
-  peut effacer un fichier étranger à la progression ou un répertoire vide.
-  Définir les fichiers que reset peut supprimer, rejeter les autres chemins
-  et protéger les répertoires ainsi que les préférences. Examiner les liens
-  symboliques et les chemins équivalents selon les cas pertinents. Couvrir
-  le comportement par des tests de non-régression sur données synthétiques
-  et prévoir les diagnostics EN/FR. Ce défaut bloque la diffusion publique.
-  [Constat P4.2](docs/P42_RELEASE_CONSISTENCY.md#écart-fonctionnel).
+- [x] **Correctif et validation locale.** Sur `fix/progress-reset-safety`,
+  la reconnaissance du JSON v1 précède toute suppression. Les tests sur
+  données synthétiques couvrent les cibles étrangères, les répertoires,
+  les liens terminaux, les fichiers à plusieurs liens et les préférences.
+  Confirmation et refus EN/FR vérifiés. La dernière vérification d’identité
+  réduit la fenêtre avant suppression. Le modèle reste celui d’un seul
+  écrivain. [Preuves et limites](docs/PROGRESS_RESET_SAFETY.md).
+- [x] **Audit indépendant et acceptation.** Accepté avec RST-01 et RST-02 dans
+  le modèle local à un seul écrivain. [Bilan](docs/SECURITY_AUDIT.md).
+- [ ] **Intégration.** Le mainteneur intègre `fix/progress-reset-safety`
+  avant d’ouvrir S2.
+
+### Remédiation de sécurité
+
+- [ ] **S2 — Sécurisation des écritures et du stockage**
+  (`fix/storage-write-safety`, priorité immédiate avant P4.3). Séparer
+  l’autorisation d’écriture de la lecture permissive (APP-01). Établir
+  d’abord un test de non-régression reproduisant l’écrasement sur un JSON
+  synthétique. Préserver les JSON étrangers et les champs historiques.
+  Vérifier le type des fichiers avant lecture, borner les lectures de
+  stockage (APP-03), réduire les risques de remplacement de destination
+  et clarifier la concurrence (APP-04). Réexaminer RST-01 et RST-02 si
+  pertinent et préserver les garanties de reset. Tester la CLI et la TUI
+  sur données synthétiques. Évaluer les API modernes de Go sans modifier
+  automatiquement la version minimale.
+- [ ] **S3 — Sécurisation du presse-papiers** (`fix/clipboard-safety`),
+  avant diffusion. Traiter APP-02 en évaluant le retrait ou le remplacement
+  de la dépendance externe et le collage natif du terminal. Borner la
+  taille et la durée, préserver l’ergonomie multiplateforme et tester en
+  environnement isolé.
+- [ ] **S4 — Robustesse des entrées et diagnostics**
+  (`fix/input-diagnostics-safety`), avant diffusion. Traiter le reste
+  d’APP-03 et APP-05, borner les entrées volumineuses et filtrer les
+  caractères de contrôle dans les diagnostics. Prévoir des tests de
+  robustesse et du fuzzing ciblé.
 
 ### P4.3 — Renommage et identité Clisati
 
-Après le correctif de reset, préparer le changement d’identité du logiciel
+Après S2, préparer le changement d’identité du logiciel
 avant P5. Conserver les dossiers locaux et les worktrees, la configuration
 de développement, l’historique Git, les identifiants pédagogiques et les
 références historiques. Le chantier ShellReflex reste hors périmètre.
@@ -519,15 +547,20 @@ références historiques. Le chantier ShellReflex reste hors périmètre.
   pertinents et les aspects juridiques avant diffusion. Inventorier les
   références techniques et publiques, définir la compatibilité des chemins
   XDG et préserver les préférences et la progression existantes.
+  Traiter APP-06 par une politique explicite sur les chemins relatifs,
+  les permissions et la conservation des données. Garder le dossier
+  local `cli-drill` et les worktrees existants.
 - [ ] **P4.3.2 — Renommage technique.** Passer au module
   `github.com/benabot/clisati`, au point d’entrée `cmd/clisati/` et à
   l’exécutable `clisati`. Mettre à jour imports, commandes, aides Cobra,
   complétion, ressources EN/FR, titres et messages TUI, tests, fixtures,
   scripts PTY et références applicatives à GitHub.
-- [ ] **P4.3.3 — Identité visuelle.** Créer la bannière ASCII CLISATI et une
-  nouvelle bannière graphique pour le README. Préserver la palette cyan,
-  menthe et fuchsia et l’identité graphique générale. Vérifier les
-  contraintes de largeur du terminal et le rendu avec et sans couleurs.
+- [ ] **P4.3.3 — Identité visuelle.** Présenter plusieurs propositions de
+  logo ASCII CLISATI au mainteneur. Attendre son approbation explicite avant
+  d’intégrer un logo définitif. Préparer une nouvelle bannière graphique
+  pour le README, cohérente avec la bannière GitHub. Préserver la palette
+  cyan, menthe et fuchsia. Vérifier la lisibilité à différentes largeurs,
+  sur thèmes clairs et sombres, avec et sans couleurs.
 - [ ] **P4.3.4 — Documentation.** Actualiser la documentation active, les
   exemples de commandes, `AGENTS.md` et les skills du projet. Conserver les
   décisions, rapports historiques et usages légitimes du nom CLI-Drill.
@@ -556,7 +589,11 @@ P5 commence après P4.3 et prépare la distribution de Clisati.
   validé pour publier les archives sur GitHub Releases. Documenter tests Go,
   contrôles statiques, permissions minimales des workflows et accès au tap,
   artefacts, checksums SHA-256, notes de version et critères bloquants.
-  Évaluer la provenance vérifiable des artefacts.
+  Épingler une version Go maintenue pour la sécurité, les scanners et
+  les actions GitHub à des SHA complets. Analyser les dépendances en CI,
+  limiter les permissions et isoler les secrets de publication. Vérifier
+  la provenance des artefacts et produire des attestations lorsque
+  pertinentes. Définir la politique de signalement dans `SECURITY.md`.
 - [ ] **P5.3 — Installation.** Préparer le tap Homebrew et choisir formule
   ou Cask en vérifiant l'outillage retenu. Vérifier le chemin du module,
   le versionnement et l'installation distante avec `go install` avant
@@ -572,6 +609,14 @@ checksums vérifiés, des notes cohérentes et une installation native
 reproductible pour chaque cible annoncée. Les instructions décrivent
 les canaux éprouvés.
 La release publique bilingue dépend de P3.4 et de la convergence P4 à P6.
+
+### Validation de sécurité avant lancement
+
+- [ ] Après remédiation et renommage, réaliser un audit différentiel de
+  sécurité. Vérifier la fermeture des constats bloquants, consigner les
+  risques résiduels explicitement acceptés et vérifier les artefacts
+  effectivement distribués. Élargir la revue uniquement si le diff ou
+  un nouveau risque le justifie. [Critères](docs/SECURITY_AUDIT.md#conditions-de-diffusion).
 
 ## P6 — README, Wiki et lancement GitHub
 

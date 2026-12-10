@@ -245,20 +245,6 @@ func TestReplaceFileFailuresPreserveDestinationAndCleanTemporaryFile(t *testing.
 	})
 }
 
-func TestResetRemainsExplicitlyDestructive(t *testing.T) {
-	path := filepath.Join(t.TempDir(), "progress.json")
-	writeFixture(t, path, []byte("invalid JSON"))
-	if err := Reset(path); err != nil {
-		t.Fatal(err)
-	}
-	if _, err := os.Stat(path); !errors.Is(err, os.ErrNotExist) {
-		t.Fatalf("Reset did not remove the selected file: %v", err)
-	}
-	if err := Reset(path); err != nil {
-		t.Fatalf("Reset missing file: %v", err)
-	}
-}
-
 func TestReplaceFileSyncAndCloseFailures(t *testing.T) {
 	for _, operation := range []string{"sync", "close"} {
 		t.Run(operation, func(t *testing.T) {
@@ -347,13 +333,18 @@ func assertFileBytes(t *testing.T, path string, want []byte) {
 	}
 }
 
-func assertNoTemporaryFiles(t *testing.T, dir, want string) {
+func assertNoTemporaryFiles(t *testing.T, dir string, want ...string) {
 	t.Helper()
 	entries, err := os.ReadDir(dir)
 	if err != nil {
 		t.Fatal(err)
 	}
-	if len(entries) != 1 || entries[0].Name() != want {
-		t.Fatalf("unexpected files after Save: %v", entries)
+	if len(entries) != len(want) {
+		t.Fatalf("unexpected directory entries: %v, want %v", entries, want)
+	}
+	for i, entry := range entries {
+		if entry.Name() != want[i] {
+			t.Fatalf("unexpected directory entries: %v, want %v", entries, want)
+		}
 	}
 }

@@ -24,10 +24,11 @@ puis a publié `dev` à `d366138`. Les références locales `dev` et
 Git essentiel et le diagnostic d’activation des modules avec conservation
 des identifiants. [Rapport P4.1](docs/P41_LEGACY_REFERENCES.md).
 
-## P4.2 — Cohérence de la version candidate, acceptée par le mainteneur
+## P4.2 — Cohérence de la version candidate, intégrée et publiée
 
 Le mainteneur a accepté le lot documentaire et les résultats de la revue.
-L’intégration Git reste à effectuer. La branche `docs/p42-release-consistency` part de `d366138`. Le lot
+Il l’a intégré par fast-forward et publié sur `dev` à `af762ba`. La
+branche `docs/p42-release-consistency` partait de `d366138`. Le lot
 documentaire aligne les deux sections du README sur la CLI, la TUI et la
 capture, précise les formats de visite, les données locales et les preuves
 par plateforme, et actualise les références de suivi et d’architecture.
@@ -42,14 +43,45 @@ minimum déclaré par le module. Aucune page Wiki du projet n’a été
 accessible pour cette revue.
 
 Le navigateur TUI offre une liste de chapitres avec recherche. La
-sélection par famille prévue dans la spécification reste un écart
-mineur, sans incidence sur l’accès aux exercices. Avec un chemin explicite,
-`reset --yes` peut supprimer un fichier étranger à la progression ou un
-répertoire vide. Ce défaut bloque la diffusion publique. La prochaine
-action du mainteneur est d’intégrer P4.2. Le correctif applicatif
-`fix/progress-reset-safety` est le premier lot à ouvrir ensuite, avant
-P4.3. Les modifications documentaires restent locales et non indexées.
+sélection par famille prévue dans la spécification reste un écart mineur.
+La revue a confirmé que `reset --yes --progress` pouvait supprimer un
+fichier étranger à la progression ou un répertoire vide.
 [Rapport P4.2](docs/P42_RELEASE_CONSISTENCY.md).
+
+## S1 — Correctif reset accepté après audit, en attente d’intégration
+
+Sur `fix/progress-reset-safety`, à partir de `af762ba`, le correctif
+remplace l’appel direct à `os.Remove` par une validation propre à reset.
+Un fichier régulier à lien unique doit être reconnu comme progression
+JSON v1 avant suppression. La CLI protège les préférences et leurs
+alias, exige `--yes` et localise les refus en EN/FR. Une cible absente
+reste idempotente et la lecture générale du JSON v1 garde sa
+compatibilité. Le contrôle utilise le répertoire parent ouvert et
+revérifie l’identité et les métadonnées de l’entrée avant la suppression.
+
+Les tests ciblés, les suites Go et race, vet, le build et les essais
+du binaire EN/FR sur données synthétiques ont été exécutés sur macOS
+arm64. Go 1.23.0 a servi au build et aux tests ciblés de compatibilité.
+Le rapport précise les compilations croisées et la fenêtre résiduelle
+entre la dernière vérification et la suppression. Le contrat local
+reste celui d’un seul écrivain. Le mainteneur a accepté le correctif
+après audit indépendant, avec les réserves RST-01 et RST-02 sur la
+reconnaissance du format et les substitutions concurrentes. Le correctif
+reste local et non indexé, en attente d’intégration par le mainteneur.
+[Rapport du correctif](docs/PROGRESS_RESET_SAFETY.md).
+
+L’audit indépendant a confirmé les résultats de reset sur macOS arm64.
+Les suites Go et race, les essais PTY et le fuzzing ciblé ont réussi.
+Le scan sur la chaîne récente n’a signalé aucun symbole vulnérable
+dans les cibles analysées. Le logiciel reste en préparation avant
+diffusion publique. APP-01 est le défaut d’intégrité prioritaire. Les
+autres risques concernent notamment la concurrence du stockage, le
+presse-papiers, les entrées et diagnostics et les chemins XDG.
+
+Après l’intégration de S1, la prochaine mission est **S2 — Sécurisation
+des écritures et du stockage**, avant le renommage P4.3. S3 et S4 restent
+à traiter avant diffusion. [Bilan de l’audit](docs/SECURITY_AUDIT.md) ·
+[Backlog de remédiation](TODO.md#remédiation-de-sécurité).
 
 ## P4.3 — Transition vers Clisati, planifiée
 

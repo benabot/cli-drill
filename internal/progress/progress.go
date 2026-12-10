@@ -75,6 +75,14 @@ func Load(path string) (Progress, error) {
 		return Progress{}, fmt.Errorf("load progress %q: %w", path, err)
 	}
 
+	state, err := decodeProgress(data)
+	if err != nil {
+		return Progress{}, fmt.Errorf("load progress %q: %w", path, err)
+	}
+	return state, nil
+}
+
+func decodeProgress(data []byte) (Progress, error) {
 	var structure struct {
 		Version            nonNullJSON          `json:"version"`
 		CompletedExercises []nonNullJSON        `json:"completed_exercises"`
@@ -82,19 +90,19 @@ func Load(path string) (Progress, error) {
 		Streak             nonNullJSON          `json:"streak"`
 	}
 	if err := json.Unmarshal(data, &structure); err != nil {
-		return Progress{}, fmt.Errorf("load progress %q: invalid JSON structure: %w", path, err)
+		return Progress{}, fmt.Errorf("invalid JSON structure: %w", err)
 	}
 
 	initial := Default()
 	progress := &initial
 	if err := json.Unmarshal(data, &progress); err != nil {
-		return Progress{}, fmt.Errorf("load progress %q: invalid JSON: %w", path, err)
+		return Progress{}, fmt.Errorf("invalid JSON: %w", err)
 	}
 	if progress == nil {
-		return Progress{}, fmt.Errorf("load progress %q: expected a JSON object, got null", path)
+		return Progress{}, errors.New("expected a JSON object, got null")
 	}
 	if progress.Version != 1 {
-		return Progress{}, fmt.Errorf("load progress %q: unsupported version %d (expected 1)", path, progress.Version)
+		return Progress{}, fmt.Errorf("unsupported version %d (expected 1)", progress.Version)
 	}
 	if progress.ChapterScores == nil {
 		progress.ChapterScores = map[string]ChapterScore{}
@@ -205,14 +213,6 @@ func replaceFileWithLifecycle(path string, mode os.FileMode, write, syncFile, cl
 	}
 	temporaryPath = ""
 	return nil
-}
-
-func Reset(path string) error {
-	err := os.Remove(path)
-	if errors.Is(err, os.ErrNotExist) {
-		return nil
-	}
-	return err
 }
 
 func (p *Progress) MarkCompleted(chapterID, itemID string, correct bool) {

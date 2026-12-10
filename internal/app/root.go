@@ -268,7 +268,7 @@ func newResetCommand(opts *Options) *cobra.Command {
 				return err
 			}
 			if err := progress.Reset(progressPath(runOpts)); err != nil {
-				return err
+				return localizeResetError(runOpts.Messages, err)
 			}
 			_, _ = fmt.Fprintln(runOpts.Out, runOpts.Messages.CLI().ProgressReset)
 			return nil

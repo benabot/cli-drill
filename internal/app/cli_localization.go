@@ -3,10 +3,12 @@ package app
 import (
 	"errors"
 	"fmt"
+	"os"
 	"regexp"
 	"strings"
 
 	"github.com/benabot/cli-drill/internal/i18n"
+	"github.com/benabot/cli-drill/internal/progress"
 	"github.com/spf13/cobra"
 )
 
@@ -242,6 +244,23 @@ func localizeFlagError(opts Options, err error) error {
 }
 
 // terminal diagnostics retain wrapped causes and signal exit codes.
+func localizeResetError(messages i18n.Catalog, err error) error {
+	kind := i18n.ResetIOFailed
+	switch {
+	case errors.Is(err, progress.ErrResetTarget):
+		kind = i18n.ResetInvalidTarget
+	case errors.Is(err, progress.ErrResetFormat):
+		kind = i18n.ResetInvalidFormat
+	case errors.Is(err, progress.ErrResetChanged):
+		kind = i18n.ResetTargetChanged
+	case errors.Is(err, progress.ErrResetUnavailable):
+		kind = i18n.ResetUnavailable
+	case errors.Is(err, os.ErrPermission):
+		kind = i18n.ResetPermissionDenied
+	}
+	return commandError{kind: kind, cause: err, hideCause: kind != i18n.ResetIOFailed, messages: messages}
+}
+
 func localizeTerminalError(messages i18n.Catalog, operation string, err error) error {
 	if errors.Is(err, errCaptureUnavailable) {
 		return commandError{kind: i18n.CaptureNotAvailable, cause: err, hideCause: true, messages: messages}

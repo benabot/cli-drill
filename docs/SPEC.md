@@ -360,8 +360,23 @@ ou de version non prise en charge ne doit pas être remplacé par un état vide.
 Utiliser un seul processus écrivain par fichier. Deux entraînements
 simultanés peuvent perdre des mises à jour malgré le remplacement atomique.
 Une consultation ou un premier lancement ne déclenche pas de migration écrite.
-`reset --yes` demeure la seule suppression explicitement demandée par
-l'utilisateur ; une mise à niveau ne doit jamais l'appeler implicitement.
+`reset --yes` est l’action explicite de suppression de la progression.
+Le chemin par défaut et `--progress` suivent les mêmes contrôles. Sur Unix,
+seul un fichier régulier à lien unique dont le contenu est reconnu comme
+progression CLI-Drill JSON v1 peut être supprimé. Une cible absente est
+traitée sans création. Les préférences et leurs alias, les liens
+symboliques terminaux, les fichiers à plusieurs liens physiques, les
+répertoires, les fichiers spéciaux et les contenus étrangers, invalides
+ou ambigus sont protégés. Un parent lié symboliquement reste utilisable
+s’il désigne un répertoire.
+
+La reconnaissance exige au moins `completed_exercises` ou `chapter_scores`
+et uniquement les champs du format v1, sans doublons. Les omissions et
+valeurs `null` historiques restent admises aux endroits permis par la
+lecture v1. Les erreurs et changements d’identité détectés avant la
+suppression interrompent l’opération. Le contrôle porte sur le format et
+l’état observé du fichier dans un environnement local à un seul écrivain.
+[Contrat et limites du correctif](PROGRESS_RESET_SAFETY.md).
 
 ### Préférences pédagogiques P2, distinctes de la progression
 

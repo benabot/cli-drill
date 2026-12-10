@@ -184,6 +184,14 @@ Staging, commits, merges and pushes belong to the maintainer, who prefers
 fast-forward integration into `dev`. The project uses no pull requests.
 Agents do not rebase or perform destructive Git operations.
 
+Après intégration et publication, le mainteneur vérifie que tous les
+commits de la branche sont intégrés dans `dev` et que `dev` est publiée
+sur `origin/dev`. Il supprime ensuite la branche de travail avec
+`git branch -d`, sauf raison explicite de la conserver. Seul le mainteneur
+supprime des branches. `main`, `dev` et les branches utilisées par un
+worktree sont protégées. Les branches avec des commits non intégrés ne
+sont jamais supprimées automatiquement.
+
 Preserve existing local changes, untracked files and separate worktrees.
 
 Follow the atomic branching strategy and remain within the assigned scope.

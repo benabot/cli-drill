@@ -98,9 +98,11 @@ Le curseur, l’ordre et les erreurs de la visite restent en mémoire.
 Les fichiers `progress.json` et `preferences.json` résident sous
 `$XDG_DATA_HOME/cli-drill/`, ou par défaut sous `~/.local/share/cli-drill/`.
 `--progress` choisit un autre fichier de progression. Utiliser un seul
-processus écrivain par fichier. `reset --yes` supprime la progression
-sélectionnée et protège le fichier de préférences. Avec `--progress`,
-vérifier le chemin avant de confirmer : le contenu de la cible n’est pas validé.
+processus écrivain par fichier. `reset --yes` supprime uniquement un
+fichier ordinaire à lien unique reconnu comme une progression CLI-Drill
+JSON v1. Le même contrôle s’applique avec `--progress`. Une cible absente
+est déjà réinitialisée. Les préférences, les liens symboliques terminaux
+et les fichiers à plusieurs liens physiques sont protégés.
 
 ## English
 
@@ -179,9 +181,10 @@ in memory.
 The `progress.json` and `preferences.json` files live in
 `$XDG_DATA_HOME/cli-drill/` or, by default, `~/.local/share/cli-drill/`.
 Use `--progress` to select another progress file and use one writer per file.
-`reset --yes` deletes the selected progress and protects the preferences
-file. When using `--progress`, check the path before confirming. The
-target’s contents are unchecked.
+`reset --yes` deletes only a regular file with one link that is recognized
+as CLI-Drill JSON v1 progress. The same check applies with `--progress`.
+Missing progress is already reset. Preferences, final symbolic links and
+files with multiple hard links are protected.
 
 <a id="development"></a>
 <a id="developper-et-contribuer"></a>

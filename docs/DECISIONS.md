@@ -485,3 +485,31 @@ La clôture de P3 prendra effet à l’intégration de P3.4 par le mainteneur.
 Le nettoyage P4.1 sera la prochaine mission après cette intégration.
 [Rapport P3.4](P34_BILINGUAL_VALIDATION.md#verdict) ·
 [Backlog](../TODO.md#p4--nettoyage-des-références-v1)
+
+## 2026-12-10 — Reconnaître la progression avant sa suppression
+
+Réserver `reset --yes` aux fichiers réguliers à lien unique dont le contenu
+identifie une progression CLI-Drill v1. Appliquer le même contrôle au chemin XDG
+et au chemin choisi par `--progress`. Garder la lecture v1 compatible avec les
+formats partiels, même lorsqu’un objet lisible manque d’indices pour autoriser
+sa suppression. Préserver les préférences et les cibles refusées. Traiter
+l’absence sans création.
+
+Sous Unix, conserver le descripteur du parent, ouvrir la cible sans suivre
+son lien terminal et comparer à nouveau l’identité et les métadonnées avant
+la suppression. Le modèle local à un seul écrivain reste applicable. La
+conformité au format sert à reconnaître le contenu du fichier. Elle ne
+prouve pas sa propriété. [Rapport du correctif](PROGRESS_RESET_SAFETY.md).
+
+## 2026-12-10 — Acceptation du correctif reset après audit
+
+Le mainteneur accepte les conclusions de l’audit indépendant et le correctif
+reset pour intégration, avec les réserves RST-01 sur la reconnaissance du
+format et RST-02 sur les substitutions concurrentes. L’acceptation suppose
+un répertoire local de confiance et un seul écrivain. Dans un répertoire
+hostile ou partagé, une substitution reste possible entre la dernière
+vérification et la suppression. L’intégration Git reste à effectuer.
+
+Le logiciel reste en préparation avant diffusion publique. La sécurisation
+des écritures et du stockage (S2) suit l’intégration de S1 et précède le
+renommage Clisati. [Bilan de l’audit](SECURITY_AUDIT.md).

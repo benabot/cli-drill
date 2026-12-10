@@ -166,6 +166,15 @@ L'écriture atomique ne résout pas les mises à jour de plusieurs processus :
 le nouveau MVP vise un seul écrivain par fichier, sans ajout immédiat de base
 de données ou de mécanisme de synchronisation.
 
+Pour `reset`, `app` conserve la confirmation et la protection des
+préférences. Le package `progress` valide les octets lus depuis le
+descripteur ouvert, avec une règle d’identification v1 propre à la
+suppression. Sous Unix, le même descripteur du parent sert à inspecter,
+à ouvrir sans suivre le lien terminal et à supprimer l’entrée. La
+dernière vérification de l’identité et des métadonnées et l’appel à
+`unlinkat` en mode fichier sont deux opérations distinctes. Le modèle
+local à un seul écrivain s’applique. [Rapport](PROGRESS_RESET_SAFETY.md).
+
 ## Risques de migration
 
 - Les scripts utilisant les commandes retirées et les utilisateurs habitués à

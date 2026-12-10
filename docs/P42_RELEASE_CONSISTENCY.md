@@ -1,5 +1,10 @@
 # P4.2 — Cohérence de la version candidate
 
+> Ce rapport conserve l’état observé lors de la revue et de son acceptation.
+> P4.2 a ensuite été intégrée et publiée à `af762ba`. Le
+> [rapport du correctif reset](PROGRESS_RESET_SAFETY.md) décrit le contrat
+> de suppression issu du lot suivant.
+
 ## Base et périmètre
 
 Le 10 décembre 2026, `docs/p42-release-consistency` part d’un arbre propre
