@@ -19,7 +19,7 @@ type trainingPass struct {
 }
 
 func runTraining(opts Options, selected chapter.Chapter) error {
-	state, err := progress.Load(progressPath(opts))
+	state, err := opts.loadProgress()
 	if err != nil {
 		return err
 	}
@@ -133,7 +133,7 @@ func runTrainingPass(opts Options, reader *bufio.Reader, view textTrainingView, 
 			}
 			if strings.Trim(input, " \r\n") != "" {
 				correct := item.MatchAnswer(input)
-				recorded, saveErr := progress.RecordAnswer(progressPath(opts), batch.ID, item.ID, correct)
+				recorded, saveErr := opts.recordAnswer(batch.ID, item.ID, correct)
 				if saveErr != nil {
 					return pass, saveErr
 				}

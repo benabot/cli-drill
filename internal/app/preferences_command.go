@@ -6,6 +6,7 @@ import (
 
 	"github.com/benabot/cli-drill/internal/chapter"
 	"github.com/benabot/cli-drill/internal/i18n"
+	"github.com/benabot/cli-drill/internal/storage"
 	"github.com/spf13/cobra"
 )
 
@@ -25,7 +26,7 @@ func newPreferencesCommand(opts *Options) *cobra.Command {
 			}
 			available := chapter.AvailableTools(chapters)
 			path := preferencePath(runOpts)
-			initial, loadErr := loadPreferences(path)
+			initial, loadErr := *runOpts.initialPreferences, runOpts.preferencesError
 			out := cmd.OutOrStdout()
 			changing := cmd.Flags().Changed("enable") || cmd.Flags().Changed("disable") ||
 				cmd.Flags().Changed("difficulty") || cmd.Flags().Changed("language")
@@ -81,8 +82,11 @@ func newPreferencesCommand(opts *Options) *cobra.Command {
 				_, _ = fmt.Fprintln(out, text.PreferencesUnchanged)
 				return nil
 			}
-			if err := savePreferences(path, initial, updated); err != nil {
-				return runOpts.diagnostic(i18n.PreferencesSaveFailed, "", "", err)
+			if _, err := savePreferences(path, initial, updated, progressPath(runOpts)); err != nil {
+				if !storage.WasPublished(err) {
+					return runOpts.diagnostic(i18n.PreferencesSaveFailed, "", "", err)
+				}
+				_, _ = fmt.Fprintln(cmd.ErrOrStderr(), runOpts.Messages.StoragePath(path, err))
 			}
 			_, _ = fmt.Fprintln(out, text.PreferencesSaved)
 			return nil

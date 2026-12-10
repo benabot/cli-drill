@@ -159,19 +159,18 @@ func TestCLIDiagnosticsInBothLanguages(t *testing.T) {
 }
 
 func TestBilingualCLIProgressFailure(t *testing.T) {
-	for _, tc := range []struct{ lang, message string }{
-		{"en", "train failed:"},
-		{"fr", "échec de train:"},
+	for _, tc := range []struct{ lang, message, format string }{
+		{"en", "Progress could not be loaded:", "file format is not recognized"},
+		{"fr", "Impossible de charger la progression", "format du fichier étranger"},
 	} {
 		t.Run(tc.lang, func(t *testing.T) {
 			f := newCLIFixture(t, `{"version":1,"language":"`+tc.lang+`"}`)
 			t.Run("invalid progress", func(t *testing.T) {
 				before := writeAppTestFileContent(t, f.progress, `{"version":99}`)
 				err := f.command("train").Execute()
-				var diagnostic commandError
-				if !errors.As(err, &diagnostic) || diagnostic.kind != i18n.OperationFailed ||
-					!strings.Contains(err.Error(), tc.message) ||
-					!strings.Contains(err.Error(), "unsupported version 99") {
+				var diagnostic storageDiagnostic
+				if !errors.As(err, &diagnostic) || !strings.Contains(err.Error(), tc.message) ||
+					!strings.Contains(err.Error(), tc.format) {
 					t.Fatalf("unexpected diagnostic: %v", err)
 				}
 				assertPreferencesBytes(t, f.progress, before)

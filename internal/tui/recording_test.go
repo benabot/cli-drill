@@ -2,6 +2,7 @@ package tui
 
 import (
 	"bytes"
+	"errors"
 	"os"
 	"path/filepath"
 	"reflect"
@@ -13,6 +14,7 @@ import (
 	"github.com/benabot/cli-drill/internal/exercise"
 	"github.com/benabot/cli-drill/internal/i18n"
 	"github.com/benabot/cli-drill/internal/progress"
+	"github.com/benabot/cli-drill/internal/storage"
 	tea "github.com/charmbracelet/bubbletea"
 )
 
@@ -193,6 +195,7 @@ func TestTUIRepeatedEnterAndNewSession(t *testing.T) {
 func recordingSaveFailure(t *testing.T) (model, string, string) {
 	t.Helper()
 	path := recordingPath(t)
+	m := recordingModel(t, path, homeActionStartTraining)
 	target := path + ".target"
 	if err := os.Rename(path, target); err != nil {
 		t.Fatal(err)
@@ -200,7 +203,6 @@ func recordingSaveFailure(t *testing.T) (model, string, string) {
 	if err := os.Symlink(target, path); err != nil {
 		t.Fatal(err)
 	}
-	m := recordingModel(t, path, homeActionStartTraining)
 	m.input.SetValue("pwd")
 	return m, path, target
 }
@@ -240,7 +242,7 @@ func TestTUISaveFailureCanQuitWithoutPersisting(t *testing.T) {
 		m.itemIndex != 0 || m.input.Value() != "pwd" {
 		t.Fatal("failed save advanced or consumed the answer")
 	}
-	saved := assertSavedRecording(t, path, 0, 0)
+	saved := assertSavedRecording(t, target, 0, 0)
 	if !reflect.DeepEqual(m.progress, saved) {
 		t.Fatal("unsaved answer is presented as persisted")
 	}
@@ -255,8 +257,8 @@ func TestTUISaveFailureCanQuitWithoutPersisting(t *testing.T) {
 		t.Fatalf("quitting after failure changed history: %q (%v)", got, err)
 	}
 	restarted := newModel(Options{Chapters: m.chapters, ProgressPath: path})
-	if !reflect.DeepEqual(restarted.progress, saved) {
-		t.Fatal("unsaved answer appeared after restart")
+	if !reflect.DeepEqual(restarted.progress, progress.Default()) || restarted.progressError == nil {
+		t.Fatal("restart read through the symbolic link")
 	}
 }
 
@@ -321,4 +323,76 @@ func TestTUIPerfectSessionSurvivesQuitAndRestart(t *testing.T) {
 	if !reflect.DeepEqual(restarted.progress, saved) {
 		t.Fatal("completed session lost after exit/restart")
 	}
+}
+
+func TestTUIRefusesForeignProgressOnAnswer(t *testing.T) {
+	path := filepath.Join(t.TempDir(), "training.backup")
+	foreign := []byte(`{"version":1,"other":"FOREIGN-PAYLOAD"}`)
+	if err := os.WriteFile(path, foreign, 0o600); err != nil {
+		t.Fatal(err)
+	}
+	before, err := os.Lstat(path)
+	if err != nil {
+		t.Fatal(err)
+	}
+	m := recordingModel(t, path, homeActionStartTraining)
+	m.input.SetValue("pwd")
+	m = press(t, m, tea.KeyEnter)
+	assertContains(t, m.View(), "Progress could not be saved")
+	assertNotContains(t, m.View(), "FOREIGN-PAYLOAD")
+	if m.summary.Total != 0 || m.answerState != answerPending || m.input.Value() != "pwd" {
+		t.Fatal("refused answer advanced the session")
+	}
+	after, err := os.Lstat(path)
+	if err != nil || !os.SameFile(before, after) {
+		t.Fatalf("destination identity changed: %v", err)
+	}
+	got, err := os.ReadFile(path)
+	if err != nil || !bytes.Equal(got, foreign) {
+		t.Fatalf("destination bytes changed: %v", err)
+	}
+}
+
+func TestTUIUncertainPublicationBlocksAnotherSubmission(t *testing.T) {
+	for _, kind := range []exercise.Type{exercise.TypeFreeAnswer, exercise.TypeMultipleChoice} {
+		t.Run(string(kind), func(t *testing.T) {
+			path := recordingPath(t)
+			m := recordingModel(t, path, homeActionStartTraining)
+			m.progressError, m.progressSaveError = storage.ErrUncertain, true
+			for index, item := range m.session.Items {
+				if item.ExerciseType == kind {
+					m.itemIndex = index
+					break
+				}
+			}
+			if m.currentItem().ExerciseType != kind {
+				t.Fatalf("missing exercise of type %s", kind)
+			}
+			m.input.SetValue("pwd")
+			m = press(t, m, tea.KeyEnter)
+			assertContains(t, m.View(), "save could not be verified")
+			if m.summary.Total != 0 || m.answerState != answerPending {
+				t.Fatal("an uncertain save was counted")
+			}
+			assertSavedRecording(t, path, 0, 0)
+		})
+	}
+}
+
+func TestTUIUncertainPublicationBlocksDedicatedCapture(t *testing.T) {
+	m := newModel(Options{Chapters: []chapter.Chapter{recordingChapter(), keySequenceChapter()}})
+	// A save failure in text training must survive navigation back to shortcuts.
+	m.progressError, m.progressSaveError = storage.ErrUncertain, true
+	m.goHome()
+	m.home.Select(homeActionIndex(homeActionShortcuts))
+	next, cmd := m.handleEnter()
+	m = next.(model)
+	if cmd != nil || m.result.CaptureChapter.ID != "" {
+		t.Fatal("an uncertain save handed off to dedicated capture")
+	}
+	if !errors.Is(m.progressError, storage.ErrUncertain) {
+		t.Fatal("navigation cleared the uncertain save")
+	}
+	_, cmd = m.Update(tea.KeyMsg{Type: tea.KeyCtrlC})
+	assertQuitCommand(t, cmd)
 }

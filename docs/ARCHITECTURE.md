@@ -30,7 +30,8 @@ aucun dossier utilisateur ne remplace automatiquement le corpus intégré.
 | `internal/app` | Commandes Cobra, orchestration TUI / entraînement dédié et chargement/enregistrement des préférences minimales. |
 | `internal/chapter` | Modèle pédagogique, chargement et validation YAML, projection des modules et des acquis actifs, filtrage et ordre des séances en mémoire. |
 | `internal/exercise` | Types d'exercices, correction pure et normalisation adaptée au contexte. |
-| `internal/progress` | Compteurs, compatibilité JSON et persistance sûre. |
+| `internal/progress` | Compteurs, décodage compatible et reconnaissance JSON v1 avant mutation. |
+| `internal/storage` | Lectures bornées, observation des fichiers, contrôle des collisions et mutations relatives au parent ouvert. |
 | `internal/i18n` | Catalogue de messages EN/FR pour la CLI, la TUI et la capture dédiée. |
 | `internal/tui` | Navigation, choix de séance, saisie, feedback et rendu Bubble Tea. |
 | `internal/xdg` | Résolution des chemins distincts de progression et de préférences ; respect de `XDG_DATA_HOME`. |
@@ -67,7 +68,7 @@ porte des fonctions concrètes de lecture/enregistrement et `xdg` son chemin.
 Pas de framework de configuration, de service de session ou d'interface de
 stockage générique. La préparation de séance ne déclenche aucune écriture.
 La correction reste dans `exercise` via `chapter.Item.MatchAnswer`, et chaque
-réponse passe par `progress.RecordAnswer` et le stockage sûr P1 inchangés.
+réponse passe par `progress.RecordAnswer` et le stockage commun durci en S2.
 
 ## Séquence initiale des retraits P0 — historique
 
@@ -160,20 +161,33 @@ purger, déplacer ou réécrire automatiquement les JSON, YAML ou TOML utilisate
 L'entraînement enrichit la progression sans retirer les anciens résultats ;
 les indicateurs du corpus actif filtrent les identifiants dans leur projection.
 
-Prévoir des sauvegardes atomiques et des erreurs visibles. Ne pas remplacer une
-progression invalide ou non prise en charge par une valeur par défaut écrite.
-L'écriture atomique ne résout pas les mises à jour de plusieurs processus :
-le nouveau MVP vise un seul écrivain par fichier, sans ajout immédiat de base
-de données ou de mécanisme de synchronisation.
+Les deux schémas sont validés dans leurs packages. `progress.Load` lit
+avec les défauts historiques et `progress.Save` calcule l’édition à partir
+de la progression reconnue dans l’observation qu’il essaie de remplacer.
+`app` conserve l’observation chargée avec le brouillon de préférences.
+Les lectures de consultation et les mutations ont des autorisations
+distinctes. La collision entre les deux stockages est contrôlée par
+chemins résolus et identité des entrées.
 
-Pour `reset`, `app` conserve la confirmation et la protection des
-préférences. Le package `progress` valide les octets lus depuis le
-descripteur ouvert, avec une règle d’identification v1 propre à la
-suppression. Sous Unix, le même descripteur du parent sert à inspecter,
-à ouvrir sans suivre le lien terminal et à supprimer l’entrée. La
-dernière vérification de l’identité et des métadonnées et l’appel à
-`unlinkat` en mode fichier sont deux opérations distinctes. Le modèle
-local à un seul écrivain s’applique. [Rapport](PROGRESS_RESET_SAFETY.md).
+`internal/storage` ouvre le parent, inspecte par `fstatat` sans suivre le
+lien terminal, ouvre le fichier en mode non bloquant et compare l’identité
+du descripteur avant et après lecture. La taille est bornée jusque dans
+le lecteur. Une observation de fichier existant garde aussi une empreinte
+des octets pour la vérification avant mutation. La classe du refus est
+traduite dans `i18n`.
+
+L’écriture utilise un temporaire voisin, le vérifie, le synchronise et le
+ferme. Le remplacement d’une entrée existante passe par `renameat` après
+contrôle. Pour une entrée absente, la publication refuse au niveau du
+système toute destination apparue ensuite. `reset` conserve la
+confirmation en CLI et garde le descripteur ouvert de la reconnaissance
+à `unlinkat`. Ces opérations restent dans un modèle local à un écrivain.
+Le répertoire parent n’est pas synchronisé après publication.
+Un résultat de publication incertaine empêche la TUI de relancer une
+séance, dont le passage vers la capture dédiée. Une publication confirmée
+avec avertissement reste une sauvegarde réussie pour l’application des
+préférences.
+[Contrat et limites S2](STORAGE_WRITE_SAFETY.md).
 
 ## Risques de migration
 

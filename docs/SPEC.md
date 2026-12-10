@@ -25,9 +25,9 @@ CLI-Drill est une application Go CLI/TUI locale qui enseigne la pratique du
 terminal, des commandes indispensables jusqu'à leur composition et au
 diagnostic de situations concrètes. Elle s'adresse aux débutants, aux
 développeurs, aux administrateurs et aux utilisateurs avancés. Les systèmes
-cibles du produit sont macOS, Linux et les systèmes Unix/BSD. Les plateformes
-annoncées pour la première distribution publique seront celles validées
-nativement en [P5](../TODO.md#p5--distribution-multiplateforme).
+cibles de la première diffusion sont macOS et Linux sur ARM64 et AMD64,
+sous réserve de validation native en [P5](../TODO.md#p5--distribution-multiplateforme).
+Les BSD restent expérimentaux. Windows est hors du périmètre initial.
 
 L'apprentissage repose sur la mémorisation active : exercices courts,
 progressifs, répétables, écrits et vérifiés. Saisir une commande et appuyer sur
@@ -355,28 +355,33 @@ Un regroupement par famille ou un changement de titre conserve le couple
 `chapter-id/item-id` si l'apprentissage est inchangé ; changer seulement la
 position d'un exercice ne doit jamais changer sa clé.
 
-La sauvegarde doit être atomique et ses erreurs visibles. Un fichier invalide
-ou de version non prise en charge ne doit pas être remplacé par un état vide.
-Utiliser un seul processus écrivain par fichier. Deux entraînements
-simultanés peuvent perdre des mises à jour malgré le remplacement atomique.
-Une consultation ou un premier lancement ne déclenche pas de migration écrite.
-`reset --yes` est l’action explicite de suppression de la progression.
-Le chemin par défaut et `--progress` suivent les mêmes contrôles. Sur Unix,
-seul un fichier régulier à lien unique dont le contenu est reconnu comme
-progression CLI-Drill JSON v1 peut être supprimé. Une cible absente est
-traitée sans création. Les préférences et leurs alias, les liens
-symboliques terminaux, les fichiers à plusieurs liens physiques, les
-répertoires, les fichiers spéciaux et les contenus étrangers, invalides
-ou ambigus sont protégés. Un parent lié symboliquement reste utilisable
-s’il désigne un répertoire.
+Une consultation garde la compatibilité du décodeur v1, avec une limite de
+16 Mio pour un fichier de progression. Une consultation ou un premier
+lancement ne déclenche aucune réécriture. Une réponse soumise peut être
+enregistrée si la destination est absente ou si la progression existante
+est reconnue et accessible. La reconnaissance exige les cinq champs émis
+par le sérialiseur v1 et les deux compteurs de chaque score. Elle refuse
+les champs inconnus ou dupliqués et conserve les conteneurs v1 nullables,
+les identifiants retirés et les résultats associés.
 
-La reconnaissance exige au moins `completed_exercises` ou `chapter_scores`
-et uniquement les champs du format v1, sans doublons. Les omissions et
-valeurs `null` historiques restent admises aux endroits permis par la
-lecture v1. Les erreurs et changements d’identité détectés avant la
-suppression interrompent l’opération. Le contrôle porte sur le format et
-l’état observé du fichier dans un environnement local à un seul écrivain.
-[Contrat et limites du correctif](PROGRESS_RESET_SAFETY.md).
+`reset --yes` est l’action explicite de suppression. Elle utilise la même
+reconnaissance et conserve ses contrôles propres à la suppression. Une
+cible absente est déjà réinitialisée. Les mutations refusent les liens
+terminaux, les fichiers à plusieurs liens physiques, les répertoires, les
+fichiers spéciaux et les cibles réservées aux préférences. Un parent lié
+symboliquement reste utilisable s’il désigne un répertoire. Le chemin par
+défaut et `--progress` suivent les mêmes contrôles.
+
+Les écritures vérifient l’état utilisé pour calculer la mise à jour et
+publient un fichier complet. Une première création échoue si le nom a été
+pris entre-temps. Un conflit détecté interrompt la sauvegarde et donne un
+diagnostic EN/FR. Utiliser un seul processus écrivain par fichier, dans
+un répertoire local de confiance. La dernière vérification d’une entrée
+existante et sa mutation restent deux opérations distinctes.
+Si une publication de progression reste incertaine, la TUI suspend les
+nouvelles soumissions, y compris les raccourcis. Le diagnostic invite à
+relancer l’application et à vérifier la progression sur disque.
+[Contrat de stockage](STORAGE_WRITE_SAFETY.md).
 
 ### Préférences pédagogiques P2, distinctes de la progression
 
@@ -393,8 +398,10 @@ n'en crée pas automatiquement.
 | `default_difficulty` | `beginner`, `intermediate` ou `advanced` ; défaut `beginner`. |
 
 Le niveau omis prend la valeur `beginner`. Dans un fichier existant,
-`version` est obligatoire. Un mauvais type ou une valeur explicite hors
-contrat produit un diagnostic.
+`version` est obligatoire. La lecture est bornée à 64 Kio. Les champs
+inconnus, les doublons, les mauvais types et les valeurs hors contrat
+sont refusés. Un objet où figure seulement `version` conserve sa lecture
+avec les défauts historiques et son écriture est refusée.
 
 Ces choix d'encodage et les défauts précisent la mise en œuvre minimale de P2.0.
 Ils n'ajoutent ni préférences de durée/navigation, ni profil de shell, ni réglage

@@ -42,7 +42,8 @@ func TestInvalidProgressStructureIsPreserved(t *testing.T) {
 				assertRejectedProgress(t, path, original, err)
 			}
 			// Protect callers that supply a default state after a failed load too.
-			assertRejectedProgress(t, path, original, progress.Save(path, progress.Default()))
+			_, saveErr := progress.Save(path, func(*progress.Progress) error { return nil })
+			assertRejectedProgress(t, path, original, saveErr)
 			entries, err := os.ReadDir(filepath.Dir(path))
 			if err != nil || len(entries) != 1 {
 				t.Fatalf("unexpected temporary files: %v (%v)", entries, err)
@@ -95,7 +96,10 @@ func TestTrainingPreservesHistoricalProgressStructures(t *testing.T) {
 			if err != nil || string(unchanged) != tc.input {
 				t.Fatalf("stats changed the original: %q (%v)", unchanged, err)
 			}
-			if err := executeProgressCommand(path, "train"); err != nil {
+			if err := executeProgressCommand(path, "train"); tc.name != "full v1" {
+				assertRejectedProgress(t, path, []byte(tc.input), err)
+				return
+			} else if err != nil {
 				t.Fatal(err)
 			}
 			got, err := progress.Load(path)

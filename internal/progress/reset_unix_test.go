@@ -8,6 +8,7 @@ import (
 	"path/filepath"
 	"testing"
 
+	"github.com/benabot/cli-drill/internal/storage"
 	"golang.org/x/sys/unix"
 )
 
@@ -15,10 +16,10 @@ const emptyProgressV1 = `{"version":1,"completed_exercises":[],"chapter_scores":
 
 func TestResetRecognizesV1(t *testing.T) {
 	for name, content := range map[string]string{
-		"empty":                             emptyProgressV1,
-		"recorded":                          `{"version":1,"completed_exercises":["retired/old"],"chapter_scores":{"retired":{"attempts":7,"correct":3}},"last_session":"2026-06-06T12:30:00Z","streak":4}`,
-		"omitted version and partial score": `{"completed_exercises":["retired/old"],"chapter_scores":{"retired":{"correct":1}}}`,
-		"nullable containers":               `{"completed_exercises":null,"chapter_scores":null}`,
+		"empty":               emptyProgressV1,
+		"historical slash":    `{"version":1,"completed_exercises":["/archive/old"],"chapter_scores":{"/archive":{"attempts":2,"correct":1}},"last_session":null,"streak":0}`,
+		"recorded":            `{"version":1,"completed_exercises":["retired/old"],"chapter_scores":{"retired":{"attempts":7,"correct":3}},"last_session":"2026-06-06T12:30:00Z","streak":4}`,
+		"nullable containers": `{"version":1,"completed_exercises":null,"chapter_scores":null,"last_session":null,"streak":0}`,
 	} {
 		t.Run(name, func(t *testing.T) {
 			dir := t.TempDir()
@@ -271,38 +272,30 @@ func TestResetFinalCheckRefusesChangedEntry(t *testing.T) {
 			path := filepath.Join(dir, "progress.json")
 			original := []byte(emptyProgressV1)
 			writeFixture(t, path, original)
-			dirFD, err := unix.Open(dir, unix.O_RDONLY|unix.O_DIRECTORY|unix.O_CLOEXEC, 0)
-			if err != nil {
-				t.Fatal(err)
-			}
-			defer unix.Close(dirFD)
-			file, err := os.Open(path)
-			if err != nil {
-				t.Fatal(err)
-			}
-			defer file.Close()
-			var validated unix.Stat_t
-			if err := unix.Fstat(int(file.Fd()), &validated); err != nil {
-				t.Fatal(err)
-			}
 			foreign := []byte("replacement data")
 			backup := filepath.Join(dir, "original")
-			switch change {
-			case "replaced", "removed":
-				if err := os.Rename(path, backup); err != nil {
-					t.Fatal(err)
+			err := storage.Remove(path, maxProgressBytes, "", func(data []byte) error {
+				if err := recognizeResetProgress(data); err != nil {
+					return err
 				}
-				if change == "replaced" {
+				switch change {
+				case "replaced", "removed":
+					if err := os.Rename(path, backup); err != nil {
+						t.Fatal(err)
+					}
+					if change == "replaced" {
+						writeFixture(t, path, foreign)
+					}
+				case "rewritten":
 					writeFixture(t, path, foreign)
+				case "hard link added":
+					if err := os.Link(path, backup); err != nil {
+						t.Fatal(err)
+					}
 				}
-			case "rewritten":
-				writeFixture(t, path, foreign)
-			case "hard link added":
-				if err := os.Link(path, backup); err != nil {
-					t.Fatal(err)
-				}
-			}
-			if err := unlinkResetEntry(dirFD, "progress.json", validated); !errors.Is(err, ErrResetChanged) {
+				return nil
+			})
+			if !errors.Is(err, ErrResetChanged) {
 				t.Fatalf("entry change was not refused: %v", err)
 			}
 			switch change {
@@ -319,5 +312,20 @@ func TestResetFinalCheckRefusesChangedEntry(t *testing.T) {
 				assertFileBytes(t, backup, original)
 			}
 		})
+	}
+}
+
+func TestMutationRecognitionRequiresSerializedProgressShape(t *testing.T) {
+	for _, content := range []string{
+		`{"version":1,"completed_exercises":[]}`,
+		`{"version":1,"completed_exercises":null,"chapter_scores":null,"last_session":null}`,
+		`{"version":1,"completed_exercises":[],"chapter_scores":{"old":{"correct":0}},"last_session":null,"streak":0}`,
+	} {
+		if _, err := decodeProgress([]byte(content)); err != nil {
+			t.Fatalf("compatibility decoder rejected a partial v1 fixture: %v", err)
+		}
+		if err := recognizeResetProgress([]byte(content)); !errors.Is(err, ErrResetFormat) {
+			t.Error("mutation recognizer accepted a partial v1 fixture")
+		}
 	}
 }

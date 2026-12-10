@@ -1,88 +1,63 @@
 package progress
 
 import (
-	"bytes"
-	"encoding/json"
-	"errors"
+	"os"
 	"strings"
-	"unicode/utf8"
+
+	"github.com/benabot/cli-drill/internal/storage"
 )
 
 var (
-	ErrResetTarget      = errors.New("reset requires a valid path to a regular file with one link")
-	ErrResetFormat      = errors.New("target is not recognized as CLI-Drill v1 progress")
-	ErrResetChanged     = errors.New("target changed during reset")
-	ErrResetUnavailable = errors.New("secure reset is unavailable on this platform")
+	ErrResetTarget      = storage.ErrTarget
+	ErrResetFormat      = storage.ErrFormat
+	ErrResetChanged     = storage.ErrChanged
+	ErrResetUnavailable = storage.ErrUnavailable
 )
 
 func recognizeResetProgress(data []byte) error {
-	if !utf8.Valid(data) {
-		return ErrResetFormat
-	}
-	// Load's defaults and acceptance of unknown keys are for reading only.
-	state, err := decodeProgress(data)
-	if err != nil {
-		return ErrResetFormat
-	}
-	fields, ok := resetObject(data)
-	if !ok || (fields["completed_exercises"] == nil && fields["chapter_scores"] == nil) {
-		return ErrResetFormat
-	}
-	for name := range fields {
-		switch name {
-		case "version", "completed_exercises", "chapter_scores", "last_session", "streak":
-		default:
-			return ErrResetFormat
-		}
-	}
-	for _, key := range state.CompletedExercises {
-		chapterID, itemID, _ := strings.Cut(key, "/")
-		if chapterID == "" || itemID == "" {
-			return ErrResetFormat
-		}
-	}
-	if len(state.ChapterScores) > 0 {
-		chapters, ok := resetObject(fields["chapter_scores"])
-		if !ok {
-			return ErrResetFormat
-		}
-		for chapterID, raw := range chapters {
-			score, ok := resetObject(raw)
-			if !ok || chapterID == "" {
-				return ErrResetFormat
-			}
-			for name := range score {
-				if name != "attempts" && name != "correct" {
-					return ErrResetFormat
-				}
-			}
-		}
-	}
-	return nil
+	_, err := recognizeProgress(data)
+	return err
 }
 
-// decodeProgress has already validated the JSON and its field types. Keep the
-// raw keys here so reset can reject duplicates and non-canonical field names.
-func resetObject(data []byte) (map[string]json.RawMessage, bool) {
-	decoder := json.NewDecoder(bytes.NewReader(data))
-	if token, err := decoder.Token(); err != nil || token != json.Delim('{') {
-		return nil, false
+func recognizeProgress(data []byte) (Progress, error) {
+	fields, err := storage.Object(data)
+	if err != nil || len(fields) != 5 || fields["version"] == nil ||
+		fields["completed_exercises"] == nil || fields["chapter_scores"] == nil ||
+		fields["last_session"] == nil || fields["streak"] == nil {
+		return Progress{}, storage.ErrFormat
 	}
-	fields := make(map[string]json.RawMessage)
-	for decoder.More() {
-		token, err := decoder.Token()
-		if err != nil {
-			return nil, false
-		}
-		name, ok := token.(string)
-		if !ok || fields[name] != nil {
-			return nil, false
-		}
-		var value json.RawMessage
-		if err := decoder.Decode(&value); err != nil {
-			return nil, false
-		}
-		fields[name] = value
+	state, err := decodeProgress(data)
+	if err != nil || state.Streak < 0 {
+		return Progress{}, storage.ErrFormat
 	}
-	return fields, true
+	for _, key := range state.CompletedExercises {
+		// Historical chapter and item IDs could themselves contain slashes.
+		if len(key) < 3 || !strings.Contains(key[1:len(key)-1], "/") {
+			return Progress{}, storage.ErrFormat
+		}
+	}
+	if string(fields["chapter_scores"]) == "null" {
+		return state, nil
+	}
+	chapters, err := storage.Object(fields["chapter_scores"])
+	if err != nil {
+		return Progress{}, storage.ErrFormat
+	}
+	for chapterID, raw := range chapters {
+		score, err := storage.Object(raw)
+		counters := state.ChapterScores[chapterID]
+		if err != nil || chapterID == "" || len(score) != 2 || score["attempts"] == nil || score["correct"] == nil ||
+			counters.Correct < 0 || counters.Correct > counters.Attempts {
+			return Progress{}, storage.ErrFormat
+		}
+	}
+	return state, nil
+}
+
+// Reset checks the format explicitly before deleting. Absence is idempotent.
+func Reset(path string, protected ...string) error {
+	if err := storage.Remove(path, maxProgressBytes, protectedPath(protected), recognizeResetProgress); err != nil {
+		return &os.PathError{Op: "reset progress", Path: path, Err: err}
+	}
+	return nil
 }

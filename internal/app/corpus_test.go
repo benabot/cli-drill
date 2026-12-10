@@ -46,7 +46,7 @@ func TestWave3MixedTrainingRecordsKeysAndText(t *testing.T) {
 	allowSimulatedCapture(t)
 	path := filepath.Join(t.TempDir(), "progress.json")
 	const chapterID = "01-raccourcis-terminal"
-	writeAppTestFileContent(t, path, `{"version":1,"completed_exercises":["retired/item","01-raccourcis-terminal/ctrl-a"],"chapter_scores":{"retired":{"attempts":7,"correct":3},"01-raccourcis-terminal":{"attempts":1,"correct":1}},"streak":4}`)
+	writeAppTestFileContent(t, path, `{"version":1,"completed_exercises":["retired/item","01-raccourcis-terminal/ctrl-a"],"chapter_scores":{"retired":{"attempts":7,"correct":3},"01-raccourcis-terminal":{"attempts":1,"correct":1}},"last_session":null,"streak":4}`)
 	chapters, err := chapter.LoadFS(data.Chapters(), "*.yaml")
 	if err != nil {
 		t.Fatal(err)

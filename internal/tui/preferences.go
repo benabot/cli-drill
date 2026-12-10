@@ -7,6 +7,7 @@ import (
 
 	"github.com/benabot/cli-drill/internal/chapter"
 	"github.com/benabot/cli-drill/internal/i18n"
+	"github.com/benabot/cli-drill/internal/storage"
 	"github.com/charmbracelet/bubbles/list"
 	tea "github.com/charmbracelet/bubbletea"
 	"github.com/charmbracelet/lipgloss"
@@ -118,16 +119,17 @@ func (p *preferencesScreen) changeSelected() {
 	p.resize(p.width, p.height)
 }
 
-func (p *preferencesScreen) saveDraft() {
+func (p *preferencesScreen) saveDraft() bool {
 	if !p.editable() || !p.dirty() {
-		return
+		return false
 	}
 	p.saveError = p.save(p.enabled, p.difficulty, p.language)
-	if p.saveError == nil {
+	p.saved = p.saveError == nil || storage.WasPublished(p.saveError)
+	if p.saved {
 		p.savedTools, p.savedLevel, p.savedLanguage = slices.Clone(p.enabled), p.difficulty, p.language
-		p.saved = true
 	}
 	p.resize(p.width, p.height)
+	return p.saved
 }
 
 func (p preferencesScreen) notes() string {
@@ -136,9 +138,11 @@ func (p preferencesScreen) notes() string {
 	status := text.NoChanges
 	switch {
 	case p.loadError != nil:
-		status = styles.Warning.Render(text.LoadFailed + " " + p.loadError.Error())
+		status = styles.Warning.Render(text.LoadFailed + " " + p.messages.StorageCause(p.loadError))
+	case storage.WasPublished(p.saveError):
+		status = styles.Warning.Render(p.messages.StorageCause(p.saveError))
 	case p.saveError != nil:
-		status = styles.Warning.Render(text.SaveFailed + p.saveError.Error())
+		status = styles.Warning.Render(text.SaveFailed + p.messages.StorageCause(p.saveError))
 	case p.saved:
 		status = styles.Info.Render(p.messages.CLI().PreferencesSaved)
 	case p.dirty():
@@ -184,8 +188,7 @@ func (m model) updatePreferences(msg tea.KeyMsg) (tea.Model, tea.Cmd) {
 		m.scrollOffset = 0
 		m.preferences.changeSelected()
 	case "s":
-		m.preferences.saveDraft()
-		if m.preferences.saved && m.preferences.saveError == nil {
+		if m.preferences.saveDraft() {
 			m.applyLanguage(m.preferences.language)
 		}
 		if m.preferences.saveError != nil {

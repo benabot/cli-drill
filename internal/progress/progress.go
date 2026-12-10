@@ -4,9 +4,11 @@ import (
 	"encoding/json"
 	"errors"
 	"fmt"
+	"math"
 	"os"
-	"path/filepath"
 	"time"
+
+	"github.com/benabot/cli-drill/internal/storage"
 )
 
 type Progress struct {
@@ -66,18 +68,20 @@ func (score *scoreJSON) UnmarshalJSON(data []byte) error {
 	return json.Unmarshal(data, (*fields)(score))
 }
 
+// Allow substantial growth beyond the current corpus while bounding each read.
+const maxProgressBytes = 16 << 20
+
 func Load(path string) (Progress, error) {
-	data, err := os.ReadFile(path)
-	if errors.Is(err, os.ErrNotExist) {
+	data, snapshot, err := storage.Read(path, maxProgressBytes)
+	if err != nil {
+		return Progress{}, &os.PathError{Op: "load progress", Path: path, Err: err}
+	}
+	if !snapshot.Exists() {
 		return Default(), nil
 	}
-	if err != nil {
-		return Progress{}, fmt.Errorf("load progress %q: %w", path, err)
-	}
-
 	state, err := decodeProgress(data)
 	if err != nil {
-		return Progress{}, fmt.Errorf("load progress %q: %w", path, err)
+		return Progress{}, &os.PathError{Op: "load progress", Path: path, Err: storage.ErrFormat}
 	}
 	return state, nil
 }
@@ -110,109 +114,68 @@ func decodeProgress(data []byte) (Progress, error) {
 	return *progress, nil
 }
 
-func Save(path string, progress Progress) error {
-	if progress.Version != 1 {
-		return fmt.Errorf("save progress %q: unsupported version %d (expected 1)", path, progress.Version)
-	}
-	data, err := json.MarshalIndent(progress, "", "  ")
+// Save calculates the next state from the same observation that authorizes
+// replacement. The edit is called once, after the current format is recognized.
+func Save(path string, edit func(*Progress) error, protected ...string) (Progress, error) {
+	state, err := save(path, edit, protectedPath(protected))
 	if err != nil {
-		return fmt.Errorf("save progress %q: encode JSON: %w", path, err)
-	}
-	data = append(data, '\n')
-
-	mode := os.FileMode(0o600)
-	info, err := os.Lstat(path)
-	if err == nil {
-		// Replacing a symlink would replace the link, not its target. Refuse it
-		// and other non-regular files instead of silently changing their meaning.
-		if !info.Mode().IsRegular() {
-			return fmt.Errorf("save progress %q: expected a regular file", path)
-		}
-		if _, err := Load(path); err != nil {
-			return fmt.Errorf("save progress %q: refusing to overwrite unreadable or invalid progress: %w", path, err)
-		}
-		// Check the existing file's write permission without touching its bytes.
-		// Rename alone only requires write permission on the parent directory.
-		existing, err := os.OpenFile(path, os.O_WRONLY, 0)
-		if err != nil {
-			return fmt.Errorf("save progress %q: open existing file for writing: %w", path, err)
-		}
-		if err := existing.Close(); err != nil {
-			return fmt.Errorf("save progress %q: close existing file: %w", path, err)
-		}
-		mode = info.Mode().Perm()
-	} else if !errors.Is(err, os.ErrNotExist) {
-		return fmt.Errorf("save progress %q: inspect existing file: %w", path, err)
-	}
-	if err := replaceFile(path, mode, func(file *os.File) error {
-		_, err := file.Write(data)
-		return err
-	}); err != nil {
-		return fmt.Errorf("save progress %q: %w", path, err)
-	}
-	return nil
-}
-
-// RecordAnswer persists one submitted answer using the v1 counting rules.
-// Only a successfully saved state is returned; callers must not replay it on
-// feedback or navigation. The storage contract remains one writer per file.
-func RecordAnswer(path, chapterID, itemID string, correct bool) (Progress, error) {
-	state, err := Load(path)
-	if err != nil {
-		return Progress{}, err
-	}
-	state.MarkCompleted(chapterID, itemID, correct)
-	if err := Save(path, state); err != nil {
-		return Progress{}, err
+		return state, &os.PathError{Op: "save progress", Path: path, Err: err}
 	}
 	return state, nil
 }
 
-// replaceFile writes to a sibling temporary file, leaving the destination intact
-// until the write, sync and close have all succeeded. Rename is atomic on Unix;
-// it does not coordinate concurrent writers or guarantee power-loss durability.
-func replaceFile(path string, mode os.FileMode, write func(*os.File) error) error {
-	return replaceFileWithLifecycle(path, mode, write, (*os.File).Sync, (*os.File).Close)
+func protectedPath(paths []string) string {
+	if len(paths) == 0 {
+		return ""
+	}
+	return paths[0]
 }
 
-// Lifecycle hooks are per call; cleanup always closes the real file itself.
-func replaceFileWithLifecycle(path string, mode os.FileMode, write, syncFile, closeFile func(*os.File) error) (result error) {
-	dir := filepath.Dir(path)
-	if err := os.MkdirAll(dir, 0o755); err != nil {
-		return err
+func save(path string, edit func(*Progress) error, protected string) (Progress, error) {
+	if err := storage.CheckDistinct(path, protected); err != nil {
+		return Progress{}, err
 	}
-	file, err := os.CreateTemp(dir, ".cli-drill-progress-*.tmp")
+	data, snapshot, err := storage.ReadForUpdate(path, maxProgressBytes)
 	if err != nil {
-		return err
+		return Progress{}, err
 	}
-	temporaryPath := file.Name()
-	defer func() {
-		if err := file.Close(); err != nil && !errors.Is(err, os.ErrClosed) {
-			result = errors.Join(result, fmt.Errorf("close temporary file: %w", err))
+	state := Default()
+	if snapshot.Exists() {
+		state, err = recognizeProgress(data)
+		if err != nil {
+			return Progress{}, err
 		}
-		if temporaryPath != "" {
-			if err := os.Remove(temporaryPath); err != nil {
-				result = errors.Join(result, fmt.Errorf("remove temporary file: %w", err))
-			}
+	}
+	if err := edit(&state); err != nil {
+		return Progress{}, err
+	}
+	data, err = json.MarshalIndent(state, "", "  ")
+	if err != nil {
+		return Progress{}, fmt.Errorf("encode progress: %w", storage.ErrFormat)
+	}
+	data = append(data, '\n')
+	if len(data) > maxProgressBytes {
+		return Progress{}, storage.ErrTooLarge
+	}
+	if _, err := recognizeProgress(data); err != nil {
+		return Progress{}, err
+	}
+	_, err = snapshot.Replace(data, 0o755, protected)
+	if err != nil && !storage.WasPublished(err) {
+		return Progress{}, err
+	}
+	return state, err
+}
+
+// RecordAnswer persists one submitted answer using the v1 counting rules.
+func RecordAnswer(path, chapterID, itemID string, correct bool, protected ...string) (Progress, error) {
+	return Save(path, func(state *Progress) error {
+		if state.ChapterScores[chapterID].Attempts == math.MaxInt {
+			return storage.ErrCounterLimit
 		}
-	}()
-	if err := write(file); err != nil {
-		return fmt.Errorf("write temporary file: %w", err)
-	}
-	if err := file.Chmod(mode); err != nil {
-		return fmt.Errorf("set temporary file permissions: %w", err)
-	}
-	if err := syncFile(file); err != nil {
-		return fmt.Errorf("sync temporary file: %w", err)
-	}
-	if err := closeFile(file); err != nil {
-		return fmt.Errorf("close temporary file: %w", err)
-	}
-	if err := os.Rename(temporaryPath, path); err != nil {
-		return err
-	}
-	temporaryPath = ""
-	return nil
+		state.MarkCompleted(chapterID, itemID, correct)
+		return nil
+	}, protected...)
 }
 
 func (p *Progress) MarkCompleted(chapterID, itemID string, correct bool) {

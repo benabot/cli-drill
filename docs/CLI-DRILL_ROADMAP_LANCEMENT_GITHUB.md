@@ -36,12 +36,39 @@ La stratégie XDG reste à définir en préservant les préférences et la
 progression JSON v1. Les chemins locaux, les worktrees, l’historique
 Git et les identifiants pédagogiques sont conservés.
 
-P5 préparera la licence, les cibles, GoReleaser, GitHub Actions, les
+P5 mettra en œuvre la licence et préparera les cibles, GoReleaser, GitHub Actions, les
 binaires, Homebrew et les paquets Debian sous l’identité Clisati.
 P6 appliquera cette identité aux README, au Wiki EN/FR, aux démonstrations
 CleanShot X et à la présentation GitHub. Les sections numérotées
 ci-dessous conservent le cadrage de novembre et ses exemples historiques.
 Le [backlog](../TODO.md#lancement-public-p3-p6) porte l’ordre actuel.
+Le mainteneur a accepté S2. Son intégration dans `dev` reste à effectuer
+avant S3. [Décision d’acceptation](DECISIONS.md#2026-12-10--acceptation-définitive-de-s2).
+
+### Distribution retenue pour Clisati
+
+- **Licence MIT (`SPDX: MIT`).** Ajouter `LICENSE` à la racine et un badge
+  MIT dans chaque README public (anglais et français). Vérifier les licences
+  et obligations des dépendances tierces et inclure les notices nécessaires
+  dans les artefacts.
+- **Cibles initiales.** Valider nativement macOS et Linux sur ARM64 et
+  AMD64. Garder les BSD expérimentaux jusqu’à qualification native et
+  placer Windows hors du périmètre initial.
+- **Chaîne Go.** Garder Go 1.23.0 jusqu’à la clôture de S2. Retenir Go 1.26
+  comme minimum si la branche est encore maintenue lors de la diffusion.
+  Épingler en CI/CD une version corrective stable et maintenue pour les
+  artefacts, tester le minimum et la version stable retenue et réévaluer
+  `os.Root` pendant la modernisation.
+- **Binaires et installateur macOS.** Vérifier les identités Developer ID
+  Application et Developer ID Installer du mainteneur. Signer les binaires
+  macOS ARM64 et AMD64 avec Hardened Runtime lorsque applicable. Produire
+  un installateur universel `.pkg` signé, le notariser avec `notarytool`,
+  joindre le ticket avec `stapler` et vérifier signatures et Gatekeeper.
+  Valider l’installation, la mise à jour et la désinstallation en préservant
+  les données utilisateur. Intégrer le processus à GitHub Actions et
+  GoReleaser, avec protection des certificats privés, clés privées et
+  identifiants de notarisation. Ces éléments restent hors de Git.
+  [Notarisation Apple](https://developer.apple.com/documentation/security/notarizing-macos-software-before-distribution).
 
 ## 1. Objectif général
 
@@ -125,7 +152,8 @@ Ses problèmes identifiés :
 - Une note d'avertissement indique que certaines commandes ont été supprimées, puis des sections ultérieures les expliquent toujours.
 - Installation trop détaillée dès la page d'accueil ; informations d'architecture et de stockage trop présentes.
 - Risque de chiffres ou de badges obsolètes à mesure que la V2 évolue.
-- Le snapshot indiquait **l'absence de fichier de licence** : point à vérifier et trancher avant lancement.
+- Le snapshot de novembre indiquait l’absence de fichier de licence.
+  Le mainteneur a depuis choisi MIT et sa mise en œuvre reste prévue en P5.
 
 Ces constats se rapportent au **snapshot fourni**, pas à une vérification du dépôt distant au jour d'une future exécution.
 
@@ -365,7 +393,7 @@ Le parcours historique décrit dans le README nécessite Go, Git, le clonage et 
 | macOS Apple Silicon (ARM64) | Binaire GitHub Release et Homebrew | **À construire / vérifier** |
 | macOS Intel (AMD64) | Binaire GitHub Release et Homebrew | **À construire / vérifier** |
 | Linux AMD64 | Archive GitHub Release ; paquet `.deb` | **À construire / vérifier** |
-| Linux ARM64 | Archive ; `.deb` éventuel | **À prioriser ensuite** |
+| Linux ARM64 | Archive ; `.deb` éventuel | **À prioriser ensuite** dans le cadrage de novembre. La [décision du 10 décembre 2026](#distribution-retenue-pour-clisati) inclut désormais Linux ARM64 dans la première diffusion. |
 | Développeur Go | `go install` distant | **À vérifier sur le module réel** |
 | Fedora/RHEL | Paquet `.rpm` | **Plus tard** |
 | Debian/Ubuntu, installation par nom | Dépôt APT signé ou inclusion dans les dépôts | **Plus tard** |
@@ -429,7 +457,7 @@ GoReleaser doit être évalué avec la **version et la configuration réellement
 
 ### Validation de release et sécurité
 
-- Choisir une **licence** et la documenter.
+- Mettre en œuvre la [licence MIT choisie](#distribution-retenue-pour-clisati).
 - Compiler à partir d'un **tag Git immuable/validé**, pas d'un état local arbitraire.
 - Lancer les tests Go et les vérifications statiques avant publication.
 - Vérifier les versions et systèmes réellement supportés.
@@ -440,7 +468,7 @@ GoReleaser doit être évalué avec la **version et la configuration réellement
 
 ### Ce qui n'est pas prioritaire
 
-- Installateur graphique `.pkg` ou `.dmg` : peu adapté à un utilitaire de terminal.
+- Image disque `.dmg` : différée. Le `.pkg` universel est retenu pour P5.
 - Script `curl | sh` présenté comme voie principale : à éviter ; un script exigerait une attention supplémentaire aux checksums, plateformes, chemins et erreurs.
 - Dépôt APT signé, paquets RPM et soumission à `homebrew/core` : à étudier **après** l'existence d'une distribution fiable et demandée.
 
@@ -455,7 +483,7 @@ GoReleaser doit être évalué avec la **version et la configuration réellement
 - [ ] Valider un premier lancement utilisable sans configuration.
 - [ ] Vérifier les parcours de raccourcis réels, l'arrêt propre et le comportement hors ligne.
 - [ ] Supprimer du futur README les références aux commandes et fonctionnalités abandonnées.
-- [ ] Choisir et intégrer une licence adaptée à la stratégie open source.
+- [ ] Intégrer la licence MIT déjà choisie et les notices tierces nécessaires.
 
 ### Phase B — Expérience GitHub et README (P0 lancement)
 

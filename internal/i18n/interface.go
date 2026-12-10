@@ -234,14 +234,14 @@ func (c Catalog) HistoryTotals(acquired, chapters int) string {
 func (c Catalog) ProgressProblem(saving bool, err error) string {
 	if c.french {
 		if saving {
-			return "Impossible d’enregistrer la progression : " + err.Error()
+			return "Impossible d’enregistrer la progression : " + c.StorageCause(err)
 		}
-		return "Impossible de charger la progression : " + err.Error()
+		return "Impossible de charger la progression : " + c.StorageCause(err)
 	}
 	if saving {
-		return "Progress could not be saved: " + err.Error()
+		return "Progress could not be saved: " + c.StorageCause(err)
 	}
-	return "Progress could not be loaded: " + err.Error()
+	return "Progress could not be loaded: " + c.StorageCause(err)
 }
 func (c Catalog) PasteRejected() string {
 	if c.french {

@@ -11,6 +11,7 @@ import (
 	"github.com/benabot/cli-drill/internal/exercise"
 	"github.com/benabot/cli-drill/internal/i18n"
 	"github.com/benabot/cli-drill/internal/progress"
+	"github.com/benabot/cli-drill/internal/storage"
 	"github.com/charmbracelet/bubbles/list"
 	"github.com/charmbracelet/bubbles/textinput"
 	tea "github.com/charmbracelet/bubbletea"
@@ -90,11 +91,12 @@ func homeItems(messages i18n.Catalog) []list.Item {
 }
 
 type Options struct {
-	In           io.Reader
-	Out          io.Writer
-	Chapters     []chapter.Chapter
-	Messages     i18n.Catalog
-	ProgressPath string
+	In              io.Reader
+	Out             io.Writer
+	Chapters        []chapter.Chapter
+	Messages        i18n.Catalog
+	ProgressPath    string
+	PreferencesPath string
 	// LoadPreferences returns the stored language; an empty string preserves an absent choice.
 	LoadPreferences    func() ([]string, chapter.Difficulty, string, error)
 	SavePreferences    func([]string, chapter.Difficulty, string) error
@@ -173,6 +175,7 @@ type model struct {
 	chapters           []chapter.Chapter
 	progress           progress.Progress
 	progressPath       string
+	preferencesPath    string
 	progressError      error
 	progressSaveError  bool
 	chapterIndex       int
@@ -276,6 +279,7 @@ func newModel(opts Options) model {
 		chapters:           opts.Chapters,
 		progress:           localProgress,
 		progressPath:       opts.ProgressPath,
+		preferencesPath:    opts.PreferencesPath,
 		progressError:      progressErr,
 		filter:             chapter.SessionFilter{AvailableTools: preferences.available, Difficulty: chapter.DifficultyBeginner},
 		captureUnavailable: opts.CaptureUnavailable,
@@ -452,10 +456,10 @@ func (m model) viewBody() string {
 		view = m.trainingSummaryView()
 	}
 	if m.progressError != nil {
-		view += "\n\n" + newTUIStyles().Warning.Render(m.messages.ProgressProblem(m.progressSaveError, m.progressError))
+		view += "\n\n" + newTUIStyles().Warning.Render(m.progressDiagnostic())
 	}
 	if m.preferencesError != nil {
-		view += "\n\n" + newTUIStyles().Warning.Render(m.messages.Diagnostic(i18n.PreferencesUnavailable, "", "")+" "+m.preferencesError.Error())
+		view += "\n\n" + newTUIStyles().Warning.Render(m.messages.Diagnostic(i18n.PreferencesUnavailable, "", "")+" "+m.messages.StorageCause(m.preferencesError))
 	}
 	if m.showHelp {
 		view += "\n\n" + m.helpView()
@@ -613,14 +617,17 @@ func (m model) answerOrAdvance() model {
 	} else {
 		correct = current.MatchAnswer(answered)
 	}
-	recorded, err := progress.RecordAnswer(m.progressPath, m.session.ID, current.ID, correct)
-	if err != nil {
+	if m.progressPublicationUncertain() {
+		return m
+	}
+	recorded, err := progress.RecordAnswer(m.progressPath, m.session.ID, current.ID, correct, m.preferencesPath)
+	if err != nil && !storage.WasPublished(err) {
 		m.progressError, m.progressSaveError = err, true
 		m.scrollOffset = m.page().lastOffset()
 		return m
 	}
 	m.progress = recorded
-	m.progressError = nil
+	m.progressError = err
 	m.scrollOffset = 0
 	m.summary.Record(*current, answered, correct)
 	if correct {
@@ -629,6 +636,10 @@ func (m model) answerOrAdvance() model {
 		m.answerState = answerIncorrect
 	}
 	return m
+}
+
+func (m model) progressPublicationUncertain() bool {
+	return errors.Is(m.progressError, storage.ErrUncertain)
 }
 
 func (m model) currentItem() *chapter.Item {
@@ -971,6 +982,13 @@ func footerText(context footerContext, messages i18n.Catalog) string {
 	default:
 		return text.Navigation
 	}
+}
+
+func (m model) progressDiagnostic() string {
+	if storage.WasPublished(m.progressError) {
+		return m.messages.StorageCause(m.progressError)
+	}
+	return m.messages.ProgressProblem(m.progressSaveError, m.progressError)
 }
 
 func loadProgress(path string) (progress.Progress, error) {

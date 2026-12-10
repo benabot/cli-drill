@@ -43,7 +43,8 @@ Couverture d’instructions mesurée : progression **84,7 %**, application
 ## Verdict et suivi
 
 Le mainteneur accepte le correctif reset après audit indépendant, avec les
-réserves **RST-01** et **RST-02**. L’intégration Git reste à effectuer.
+réserves **RST-01** et **RST-02**. Il a ensuite intégré et publié S1 sur
+`dev` à `317d1db`.
 [Décision](DECISIONS.md#2026-12-10--acceptation-du-correctif-reset-après-audit)
 · [Contrat de reset](PROGRESS_RESET_SAFETY.md).
 
@@ -64,8 +65,9 @@ dans la conversation de l’audit. [Backlog de remédiation](../TODO.md#remédia
 
 ## Conditions de diffusion
 
-L’état audité reste en préparation. Intégrer S1, réaliser S2 avant P4.3,
-puis traiter les risques restants selon le backlog. P5 doit utiliser une
+Le logiciel reste en préparation. L’acceptation de S2 est acquise et son
+intégration reste à effectuer avant P4.3. S3 est la prochaine mission
+après intégration. P5 doit utiliser une
 chaîne Go maintenue et épinglée, vérifier les dépendances et la provenance
 des artefacts et définir le canal de signalement des vulnérabilités.
 Après remédiation et renommage, un audit différentiel vérifiera la fermeture
@@ -76,3 +78,40 @@ L’exécution native a porté sur macOS arm64. Les autres résultats de
 plateforme relèvent des scans source ou de la compilation. Le PTY est
 une simulation, le fuzzing était borné et la couverture ne mesure pas
 l’absence de vulnérabilité. Ce bilan n’est pas une certification.
+
+
+## Remédiation S2 du 10 décembre 2026
+
+S2 est implémenté localement depuis `317d1db`. Le tableau ci-dessous
+actualise le suivi. Les constats et résultats de l’audit initial restent
+consignés ci-dessus.
+
+| Constat | État du correctif local |
+| --- | --- |
+| APP-01 | L’écriture exige une progression reconnue ou une destination encore absente. Les cas étrangers et ambigus sont protégés. |
+| APP-03 | Les lectures de stockage contrôlent le type, l’identité et les limites de 16 Mio et 64 Kio. Les autres entrées relèvent de S4. |
+| APP-04 | Les conflits observables bloquent la publication. La première création est sans écrasement. Une fenêtre résiduelle existe pour une entrée existante. |
+| RST-01 | La reconnaissance est resserrée sur la forme émise par les sérialiseurs v1 historiques. |
+| RST-02 | Le parent et la cible sont épinglés pour la suppression, avec relecture bornée et vérification avant unlink. La mutation par nom reste distincte du contrôle. |
+
+Les tests, analyses, différences de plateforme et limites figurent dans le
+[rapport S2](STORAGE_WRITE_SAFETY.md).
+
+### Suite de la revue indépendante
+
+Le complément traite le refus d’écriture NetBSD en l’absence de preuve
+d’une configuration sans ACL, la suspension des soumissions TUI après
+publication incertaine et l’application immédiate de la langue après une
+publication confirmée avec avertissement. La preuve expérimentale APP-01
+couvre le refus et la préservation des données synthétiques en CLI et
+TUI côté S2. Le RED d’enregistrement sur la base reste non exécuté.
+Après la relecture finale ciblée, le mainteneur accepte S2, l’architecture
+`internal/storage` et l’absence du RED expérimental de bout en bout
+d’APP-01. APP-01, APP-03 pour le stockage, RST-01 et les trois corrections
+S2-ACL-01, S2-TUI-01 et S2-TUI-02 sont acceptés comme corrigés. APP-04 et
+RST-02 sont réduits. Leurs risques résiduels sont acceptés dans le modèle
+local à un seul écrivain. La validation native NetBSD et S2-PORT-01
+relèvent de P5. L’intégration Git dans `dev` reste à effectuer par le
+mainteneur.
+[Décision](DECISIONS.md#2026-12-10--acceptation-définitive-de-s2) ·
+[Complément S2 et preuves](STORAGE_WRITE_SAFETY.md#complément-après-revue-indépendante).

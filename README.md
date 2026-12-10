@@ -70,10 +70,10 @@ Lorsque le bilan propose une action, `c` continue s’il reste des exercices,
 **Keyboard shortcuts** (**Raccourcis clavier**) donne accès à la capture
 dédiée. Elle exige un terminal compatible et dépend des octets transmis
 par le clavier et l’émulateur. Pour désactiver les couleurs, lancer avec
-`NO_COLOR=1`. Les cibles du projet sont macOS, Linux et Unix/BSD.
-Les essais physiques concernent macOS. Les résultats Linux/BSD disponibles
-proviennent de compilations croisées à un jalon antérieur.
-[Plateformes et limites vérifiées](docs/P42_RELEASE_CONSISTENCY.md#preuves-et-limites).
+`NO_COLOR=1`. La première diffusion vise macOS et Linux sur ARM64 et
+AMD64. Les BSD restent expérimentaux et Windows est hors du périmètre
+initial. Les validations natives de S2 concernent macOS ARM64.
+[Plateformes et limites vérifiées](docs/STORAGE_WRITE_SAFETY.md).
 
 ### Préférences et progression
 
@@ -98,11 +98,15 @@ Le curseur, l’ordre et les erreurs de la visite restent en mémoire.
 Les fichiers `progress.json` et `preferences.json` résident sous
 `$XDG_DATA_HOME/cli-drill/`, ou par défaut sous `~/.local/share/cli-drill/`.
 `--progress` choisit un autre fichier de progression. Utiliser un seul
-processus écrivain par fichier. `reset --yes` supprime uniquement un
-fichier ordinaire à lien unique reconnu comme une progression CLI-Drill
-JSON v1. Le même contrôle s’applique avec `--progress`. Une cible absente
-est déjà réinitialisée. Les préférences, les liens symboliques terminaux
-et les fichiers à plusieurs liens physiques sont protégés.
+processus écrivain par fichier. L’entraînement et `reset --yes` ne
+modifient qu’un fichier ordinaire à lien unique reconnu comme progression
+CLI-Drill JSON v1. Une première sauvegarde crée un fichier privé si la
+destination est toujours absente. Un fichier étranger, ambigu, trop
+volumineux ou modifié en cours d’enregistrement reste intact en cas de
+refus. Une cible absente est déjà réinitialisée. Les liens symboliques
+terminaux sont refusés à la lecture. Les préférences ont leur propre
+format et leur propre fichier. Sur NetBSD, la sauvegarde exige un volume
+FFS dont le système confirme que les ACL POSIX.1e et NFSv4 sont désactivées.
 
 ## English
 
@@ -154,9 +158,9 @@ summary. When it offers an action, use `c` to continue if exercises remain,
 **Keyboard shortcuts** (**Raccourcis clavier**) opens the dedicated capture
 path. It requires a compatible terminal and depends on the bytes sent by the
 keyboard and terminal emulator. Set `NO_COLOR=1` to disable colours. The
-project targets macOS, Linux and Unix/BSD. Physical testing covers macOS.
-The available Linux/BSD results come from cross-compilation at an earlier
-milestone. [Platform checks and limits](docs/P42_RELEASE_CONSISTENCY.md#preuves-et-limites).
+first release targets macOS and Linux on ARM64 and AMD64. BSD is experimental
+and Windows is outside the initial release scope. Native S2 validation ran
+on macOS ARM64. [Platform checks and limits](docs/STORAGE_WRITE_SAFETY.md).
 
 ### Preferences and progress
 
@@ -181,10 +185,13 @@ in memory.
 The `progress.json` and `preferences.json` files live in
 `$XDG_DATA_HOME/cli-drill/` or, by default, `~/.local/share/cli-drill/`.
 Use `--progress` to select another progress file and use one writer per file.
-`reset --yes` deletes only a regular file with one link that is recognized
-as CLI-Drill JSON v1 progress. The same check applies with `--progress`.
-Missing progress is already reset. Preferences, final symbolic links and
-files with multiple hard links are protected.
+Training and `reset --yes` only change a regular file with one link that is
+recognized as CLI-Drill JSON v1 progress. The first save creates a private
+file if the destination is still absent. A refused save leaves foreign,
+ambiguous, oversized or concurrently changed data intact. Missing progress
+is already reset. Reads refuse final symbolic links. Preferences use their
+own format and file. On NetBSD, saving requires an FFS volume for which the
+system confirms that both POSIX.1e and NFSv4 ACLs are disabled.
 
 <a id="development"></a>
 <a id="developper-et-contribuer"></a>

@@ -5,18 +5,20 @@ import (
 	"errors"
 	"fmt"
 	"os"
-	"path/filepath"
 	"slices"
 	"strings"
 
 	"github.com/benabot/cli-drill/internal/chapter"
+	"github.com/benabot/cli-drill/internal/storage"
 )
 
 type preferences struct {
 	Version           int                `json:"version"`
 	EnabledTools      []string           `json:"enabled_tools"`
 	DefaultDifficulty chapter.Difficulty `json:"default_difficulty"`
-	Language          string             `json:"language,omitempty"` // Empty means no saved choice.
+	snapshot          storage.Snapshot
+	recognized        bool
+	Language          string `json:"language,omitempty"` // Empty means no saved choice.
 }
 
 var errInvalidLanguage = errors.New("language must be en or fr")
@@ -48,61 +50,51 @@ func validDefaultDifficulty(level chapter.Difficulty) bool {
 func loadPreferences(path string) (preferences, error) {
 	state, err := readPreferences(path)
 	if err != nil {
-		return defaultPreferences(), fmt.Errorf("load preferences %q: %w", path, err)
+		return defaultPreferences(), &os.PathError{Op: "load preferences", Path: path, Err: err}
 	}
 	return state, nil
 }
 
+const maxPreferencesBytes = 64 << 10
+
 func readPreferences(path string) (preferences, error) {
+	data, snapshot, err := storage.Read(path, maxPreferencesBytes)
 	state := defaultPreferences()
-	info, err := os.Lstat(path)
-	if errors.Is(err, os.ErrNotExist) {
+	if err != nil {
+		return state, err
+	}
+	state.snapshot = snapshot
+	if !snapshot.Exists() {
 		state.EnabledTools = []string{"git"}
 		return state, nil
 	}
+	fields, err := storage.Object(data)
 	if err != nil {
 		return state, err
-	}
-	if !info.Mode().IsRegular() {
-		return state, errors.New("expected a regular file")
-	}
-	data, err := os.ReadFile(path)
-	if err != nil {
-		return state, err
-	}
-	var fields map[string]json.RawMessage
-	if err := json.Unmarshal(data, &fields); err != nil {
-		return state, fmt.Errorf("invalid JSON: %w", err)
-	}
-	if fields == nil {
-		return state, errors.New("expected a JSON object")
-	}
-	raw, present := fields["version"]
-	if !present {
-		return state, errors.New("missing version (expected 1)")
 	}
 	var version *int
-	if err := json.Unmarshal(raw, &version); err != nil || version == nil {
-		return state, errors.New("version must be an integer")
-	}
-	if *version != state.Version {
-		return state, fmt.Errorf("unsupported version %d (expected 1)", *version)
+	if json.Unmarshal(fields["version"], &version) != nil || version == nil || *version != state.Version {
+		return state, storage.ErrFormat
 	}
 	for name := range fields {
 		switch name {
 		case "version", "enabled_tools", "default_difficulty", "language":
 		default:
-			return state, fmt.Errorf("unknown field %q for version 1", name)
+			return state, storage.ErrFormat
 		}
 	}
+	// The v1 readers historically supplied defaults for omitted fields.
+	// An object containing just a generic version does not authorize writes.
+	state.recognized = len(fields) > 1
+
 	if raw, present := fields["enabled_tools"]; present {
 		var tools []*string
 		if err := json.Unmarshal(raw, &tools); err != nil || tools == nil {
-			return state, errors.New("enabled_tools must be an array of strings")
+			return state, storage.ErrFormat
 		}
 		for _, tool := range tools {
 			if tool == nil {
-				return state, errors.New("enabled_tools must be an array of strings")
+				return state, storage.ErrFormat
 			}
 			state.EnabledTools = append(state.EnabledTools, *tool)
 		}
@@ -110,16 +102,19 @@ func readPreferences(path string) (preferences, error) {
 	if raw, present := fields["default_difficulty"]; present {
 		state.DefaultDifficulty = ""
 		if err := json.Unmarshal(raw, &state.DefaultDifficulty); err != nil {
-			return state, errors.New("default_difficulty must be beginner, intermediate or advanced")
+			return state, storage.ErrFormat
 		}
 	}
 	if raw, present := fields["language"]; present {
 		// A present field must contain a choice, including when JSON null decodes to an empty string.
 		if err := json.Unmarshal(raw, &state.Language); err != nil || !validLanguage(state.Language) {
-			return state, errInvalidLanguage
+			return state, storage.ErrFormat
 		}
 	}
-	return state, state.validate()
+	if err := state.validate(); err != nil {
+		return state, storage.ErrFormat
+	}
+	return state, nil
 }
 
 func (p preferences) validate() error {
@@ -132,10 +127,12 @@ func (p preferences) validate() error {
 	if p.Language != "" && !validLanguage(p.Language) {
 		return errInvalidLanguage
 	}
-	for i, tool := range p.EnabledTools {
-		if strings.TrimSpace(tool) == "" || slices.Contains(p.EnabledTools[:i], tool) {
+	seen := make(map[string]bool, len(p.EnabledTools))
+	for _, tool := range p.EnabledTools {
+		if strings.TrimSpace(tool) == "" || seen[tool] {
 			return errors.New("enabled_tools must contain non-empty, unique identifiers")
 		}
+		seen[tool] = true
 	}
 	return nil
 }
@@ -147,79 +144,34 @@ func samePreferences(a, b preferences) bool {
 		slices.Equal(a.EnabledTools, b.EnabledTools)
 }
 
-// savePreferences rechecks the destination before replacing it. As with
-// progress, atomic replacement assumes a single writer; it is not a lock.
-func savePreferences(path string, original, state preferences) error {
-	if err := writePreferences(path, original, state); err != nil {
-		return fmt.Errorf("save preferences %q: %w", path, err)
+// Save against the snapshot used to compute the edit, including when its
+// decoded value was identical to the defaults or another file on disk.
+func savePreferences(path string, original, state preferences, protected string) (preferences, error) {
+	saved, err := writePreferences(original, state, protected)
+	if err != nil {
+		return saved, &os.PathError{Op: "save preferences", Path: path, Err: err}
 	}
-	return nil
+	return saved, nil
 }
 
-func writePreferences(path string, original, state preferences) error {
+func writePreferences(original, state preferences, protected string) (preferences, error) {
 	if err := state.validate(); err != nil {
-		return err
+		return preferences{}, err
 	}
-	current, err := readPreferences(path)
-	if err != nil {
-		return fmt.Errorf("refusing to overwrite unreadable or invalid preferences: %w", err)
+	if original.snapshot.Exists() && !original.recognized {
+		return preferences{}, storage.ErrFormat
 	}
-	if !samePreferences(current, original) {
-		return errors.New("preferences changed on disk; reload before saving")
-	}
-
-	// Rename alone does not check write permission on the file it replaces.
-	existing, err := os.OpenFile(path, os.O_WRONLY, 0)
-	if err == nil {
-		if err := existing.Close(); err != nil {
-			return err
-		}
-	} else if !errors.Is(err, os.ErrNotExist) {
-		return err
-	}
-
 	if state.EnabledTools == nil {
 		state.EnabledTools = []string{}
 	}
 	data, err := json.MarshalIndent(state, "", "  ")
 	if err != nil {
-		return err
+		return preferences{}, storage.ErrFormat
 	}
-	return replacePreferencesFile(path, append(data, '\n'))
-}
-
-func replacePreferencesFile(path string, data []byte) (result error) {
-	dir := filepath.Dir(path)
-	if err := os.MkdirAll(dir, 0o700); err != nil {
-		return err
+	snapshot, err := original.snapshot.Replace(append(data, '\n'), 0o700, protected)
+	if err != nil && !storage.WasPublished(err) {
+		return preferences{}, err
 	}
-	file, err := os.CreateTemp(dir, ".cli-drill-preferences-*.tmp")
-	if err != nil {
-		return err
-	}
-	temp := file.Name()
-	defer func() {
-		if err := file.Close(); err != nil && !errors.Is(err, os.ErrClosed) {
-			result = errors.Join(result, fmt.Errorf("close temporary file: %w", err))
-		}
-		if temp != "" {
-			if err := os.Remove(temp); err != nil {
-				result = errors.Join(result, fmt.Errorf("remove temporary file: %w", err))
-			}
-		}
-	}()
-	if _, err := file.Write(data); err != nil {
-		return err
-	}
-	if err := file.Sync(); err != nil {
-		return err
-	}
-	if err := file.Close(); err != nil {
-		return err
-	}
-	if err := os.Rename(temp, path); err != nil {
-		return err
-	}
-	temp = ""
-	return nil
+	state.snapshot, state.recognized = snapshot, true
+	return state, err
 }

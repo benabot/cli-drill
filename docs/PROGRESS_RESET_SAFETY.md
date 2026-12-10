@@ -1,5 +1,10 @@
 # Sécurisation de la suppression de progression
 
+Ce document conserve la recette de S1, intégrée et publiée à `317d1db`.
+Pour le contrat courant, le [rapport S2](STORAGE_WRITE_SAFETY.md) précise
+la reconnaissance v1 renforcée, la lecture bornée et la vérification
+du contenu avant suppression.
+
 ## Constat
 
 P4.2 a été acceptée, intégrée par fast-forward et publiée à `af762ba`.
@@ -95,8 +100,9 @@ et la suppression. Un répertoire hostile ou partagé permet encore des
 substitutions concurrentes. La reconnaissance du format ne prouve pas
 la propriété du fichier.
 
-S1 reste local et non indexé. Après son intégration par le mainteneur,
-S2 sécurisera les écritures et le stockage avant P4.3. L’acceptation
-couvre le correctif reset. Le logiciel reste en préparation avant
-diffusion publique. [Bilan de l’audit](SECURITY_AUDIT.md) ·
-[Backlog](../TODO.md#correctif-prioritaire-de-reset).
+Le mainteneur a intégré S1 par fast-forward et publié `dev` à `317d1db`.
+S2 étend les vérifications au stockage et resserre la reconnaissance
+avant suppression. L’acceptation de S1 couvre le correctif reset.
+Le logiciel reste en préparation avant diffusion publique.
+[Bilan de l’audit](SECURITY_AUDIT.md) ·
+[Backlog](../TODO.md#s1--sécurisation-de-reset).

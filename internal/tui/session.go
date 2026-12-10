@@ -66,6 +66,9 @@ func (m *model) changeSessionChoice(key string) bool {
 }
 
 func (m model) launchSession() (model, tea.Cmd) {
+	if m.progressPublicationUncertain() {
+		return m, nil
+	}
 	current := m.currentChapter()
 	if current == nil {
 		return m, nil

@@ -7,9 +7,50 @@ import (
 	"testing"
 
 	"github.com/benabot/cli-drill/internal/chapter"
+	"github.com/benabot/cli-drill/internal/i18n"
+	"github.com/benabot/cli-drill/internal/storage"
 	tea "github.com/charmbracelet/bubbletea"
 	"github.com/charmbracelet/lipgloss"
 )
+
+func TestPreferencesApplyLanguageAfterConfirmedPublicationWithWarning(t *testing.T) {
+	for _, tc := range []struct{ from, to, warning, failure string }{
+		{"en", "fr", "le nettoyage du lien temporaire a échoué", "Impossible d’enregistrer"},
+		{"fr", "en", "temporary link cleanup failed", "could not be saved"},
+	} {
+		t.Run(tc.to, func(t *testing.T) {
+			savedLanguage, writes := tc.from, 0
+			m := newModel(Options{
+				Messages: i18n.New(tc.from),
+				LoadPreferences: func() ([]string, chapter.Difficulty, string, error) {
+					return nil, chapter.DifficultyBeginner, savedLanguage, nil
+				},
+				SavePreferences: func(_ []string, _ chapter.Difficulty, language string) error {
+					savedLanguage = language
+					writes++
+					return &storage.PublishedError{}
+				},
+			})
+			m.openPreferences()
+			m.preferences.list.Select(len(m.preferences.available) + 1)
+			m = press(t, m, tea.KeyEnter)
+			m = press(t, m, tea.KeyRunes, 's')
+			if savedLanguage != tc.to || m.messages.Language() != tc.to || m.result.Language != tc.to ||
+				m.preferences.savedLanguage != tc.to || m.preferences.dirty() {
+				t.Fatalf("published=%q active=%q result=%q draft=%q dirty=%v",
+					savedLanguage, m.messages.Language(), m.result.Language,
+					m.preferences.savedLanguage, m.preferences.dirty())
+			}
+			notes := strings.Join(strings.Fields(m.preferences.notes()), " ")
+			assertContains(t, notes, tc.warning)
+			assertNotContains(t, notes, tc.failure)
+			m = press(t, m, tea.KeyRunes, 's')
+			if writes != 1 || !storage.WasPublished(m.preferences.saveError) {
+				t.Fatalf("after unchanged submit: writes=%d diagnostic=%v", writes, m.preferences.saveError)
+			}
+		})
+	}
+}
 
 func TestPreferencesDraftCancelAndExplicitSave(t *testing.T) {
 	enabled := []string{"retired-cli"}

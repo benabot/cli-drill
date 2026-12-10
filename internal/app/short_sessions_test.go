@@ -144,7 +144,7 @@ func TestAllAcquiredOffersReviewWithoutChangingProgress(t *testing.T) {
 	for _, item := range filter.EligibleItems(ch, chapter.TextExercises) {
 		state.MarkCompleted(ch.ID, item.ID, true)
 	}
-	if err := progress.Save(path, state); err != nil {
+	if _, err := progress.Save(path, func(saved *progress.Progress) error { *saved = state; return nil }); err != nil {
 		t.Fatal(err)
 	}
 	before, err := os.ReadFile(path)

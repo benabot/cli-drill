@@ -32,7 +32,7 @@ func TestBilingualTUIReviewVisit(t *testing.T) {
 			initial := progress.Default()
 			initial.MarkCompleted("retired", "item", true)
 			initial.MarkCompleted(source.ID, "base-1", true)
-			if err := progress.Save(path, initial); err != nil {
+			if _, err := progress.Save(path, func(saved *progress.Progress) error { *saved = initial; return nil }); err != nil {
 				t.Fatal(err)
 			}
 			opts := Options{

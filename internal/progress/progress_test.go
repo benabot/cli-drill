@@ -3,7 +3,6 @@ package progress
 import (
 	"bytes"
 	"encoding/json"
-	"errors"
 	"os"
 	"path/filepath"
 	"reflect"
@@ -29,7 +28,7 @@ func TestSaveAndLoadProgress(t *testing.T) {
 	progress := Default()
 	progress.MarkCompleted("01-raccourcis-terminal", "ctrl-a", true)
 
-	if err := Save(path, progress); err != nil {
+	if err := saveTestState(path, progress); err != nil {
 		t.Fatalf("Save returned error: %v", err)
 	}
 
@@ -81,7 +80,7 @@ func TestHistoricalProgressRoundTrip(t *testing.T) {
 		t.Fatalf("historical Load = %#v, %v", loaded, err)
 	}
 	assertFileBytes(t, path, original)
-	if err := Save(path, loaded); err != nil {
+	if err := saveTestState(path, loaded); err != nil {
 		t.Fatal(err)
 	}
 	got, err := Load(path)
@@ -111,7 +110,7 @@ func TestInvalidProgressIsNeverOverwritten(t *testing.T) {
 			if _, err := Load(path); err == nil || !strings.Contains(err.Error(), path) {
 				t.Errorf("Load must return a contextual error: %v", err)
 			}
-			if err := Save(path, Default()); err == nil {
+			if err := saveTestState(path, Default()); err == nil {
 				t.Error("Save must refuse an invalid existing file")
 			}
 			assertFileBytes(t, path, []byte(input))
@@ -128,7 +127,7 @@ func TestReadErrorDoesNotRemovePath(t *testing.T) {
 	if _, err := Load(path); err == nil {
 		t.Fatal("expected a read error for a directory")
 	}
-	if err := Save(path, Default()); err == nil {
+	if err := saveTestState(path, Default()); err == nil {
 		t.Fatal("expected a save error for a directory")
 	}
 	info, err := os.Stat(path)
@@ -141,11 +140,11 @@ func TestSaveErrorsBeforeReplacement(t *testing.T) {
 	for _, invalidVersion := range []int{0, 2} {
 		t.Run("version="+strconv.Itoa(invalidVersion), func(t *testing.T) {
 			path := filepath.Join(t.TempDir(), "progress.json")
-			original := []byte(`{"version":1,"streak":7}`)
+			original := []byte(emptyProgressV1)
 			writeFixture(t, path, original)
 			invalid := Default()
 			invalid.Version = invalidVersion
-			if err := Save(path, invalid); err == nil {
+			if err := saveTestState(path, invalid); err == nil {
 				t.Error("expected unsupported version error")
 			}
 			assertFileBytes(t, path, original)
@@ -154,12 +153,12 @@ func TestSaveErrorsBeforeReplacement(t *testing.T) {
 	}
 	t.Run("serialization", func(t *testing.T) {
 		path := filepath.Join(t.TempDir(), "progress.json")
-		original := []byte(`{"version":1,"streak":7}`)
+		original := []byte(emptyProgressV1)
 		writeFixture(t, path, original)
 		invalid := Default()
 		when := time.Date(10000, 1, 1, 0, 0, 0, 0, time.UTC)
 		invalid.LastSession = &when
-		if err := Save(path, invalid); err == nil {
+		if err := saveTestState(path, invalid); err == nil {
 			t.Fatal("expected JSON serialization error")
 		}
 		assertFileBytes(t, path, original)
@@ -168,7 +167,7 @@ func TestSaveErrorsBeforeReplacement(t *testing.T) {
 	t.Run("parent is a file", func(t *testing.T) {
 		parent := filepath.Join(t.TempDir(), "parent")
 		writeFixture(t, parent, []byte("keep"))
-		if err := Save(filepath.Join(parent, "progress.json"), Default()); err == nil {
+		if err := saveTestState(filepath.Join(parent, "progress.json"), Default()); err == nil {
 			t.Fatal("expected path error")
 		}
 		assertFileBytes(t, parent, []byte("keep"))
@@ -177,7 +176,7 @@ func TestSaveErrorsBeforeReplacement(t *testing.T) {
 
 func TestSaveCreatesParentDirectories(t *testing.T) {
 	path := filepath.Join(t.TempDir(), "new", "nested", "progress.json")
-	if err := Save(path, Default()); err != nil {
+	if err := saveTestState(path, Default()); err != nil {
 		t.Fatal(err)
 	}
 	got, err := Load(path)
@@ -187,135 +186,12 @@ func TestSaveCreatesParentDirectories(t *testing.T) {
 	assertNoTemporaryFiles(t, filepath.Dir(path), "progress.json")
 }
 
-func TestReplaceFileFailuresPreserveDestinationAndCleanTemporaryFile(t *testing.T) {
-	for _, failure := range []string{"partial write", "closed file"} {
-		t.Run(failure, func(t *testing.T) {
-			dir := t.TempDir()
-			path := filepath.Join(dir, "progress.json")
-			original := []byte(`{"version":1,"streak":7}`)
-			writeFixture(t, path, original)
-			injected := errors.New("write interrupted")
-			err := replaceFile(path, 0o600, func(file *os.File) error {
-				if filepath.Dir(file.Name()) != dir {
-					t.Fatalf("temporary file is on a different directory: %s", file.Name())
-				}
-				if _, err := file.Write([]byte(`{"version":`)); err != nil {
-					return err
-				}
-				if failure == "partial write" {
-					return injected
-				}
-				if err := file.Close(); err != nil {
-					return err
-				}
-				_, err := file.Write([]byte("1}"))
-				return err
-			})
-			if err == nil {
-				t.Fatal("expected a write failure")
-			}
-			if failure == "partial write" && !errors.Is(err, injected) {
-				t.Fatalf("lost write error: %v", err)
-			}
-			if failure == "closed file" && !errors.Is(err, os.ErrClosed) {
-				t.Fatalf("lost file error: %v", err)
-			}
-			assertFileBytes(t, path, original)
-			assertNoTemporaryFiles(t, dir, "progress.json")
-		})
-	}
-	t.Run("rename", func(t *testing.T) {
-		dir := t.TempDir()
-		path := filepath.Join(dir, "progress.json")
-		if err := os.Mkdir(path, 0o700); err != nil {
-			t.Fatal(err)
-		}
-		err := replaceFile(path, 0o600, func(file *os.File) error {
-			_, err := file.Write([]byte(`{"version":1}`))
-			return err
-		})
-		if err == nil {
-			t.Fatal("expected rename error when replacing a directory")
-		}
-		info, err := os.Stat(path)
-		if err != nil || !info.IsDir() {
-			t.Fatalf("original directory changed: %v", err)
-		}
-		assertNoTemporaryFiles(t, dir, "progress.json")
+func saveTestState(path string, value Progress) error {
+	_, err := Save(path, func(state *Progress) error {
+		*state = value
+		return nil
 	})
-}
-
-func TestReplaceFileSyncAndCloseFailures(t *testing.T) {
-	for _, operation := range []string{"sync", "close"} {
-		t.Run(operation, func(t *testing.T) {
-			t.Parallel()
-			dir := t.TempDir()
-			path := filepath.Join(dir, "progress.json")
-			original := []byte(`{"version":1,"streak":7}`)
-			writeFixture(t, path, original)
-			injected := errors.New(operation + " failed")
-			var calls []string
-			err := replaceFileWithLifecycle(path, 0o600, func(file *os.File) error {
-				_, err := file.Write([]byte(`{"version":1,"streak":8}`))
-				return err
-			}, func(file *os.File) error {
-				calls = append(calls, "sync")
-				assertFileBytes(t, path, original)
-				if operation == "sync" {
-					return injected
-				}
-				return file.Sync()
-			}, func(file *os.File) error {
-				calls = append(calls, "close")
-				assertFileBytes(t, path, original)
-				// A real Close may report an error after releasing the descriptor.
-				return errors.Join(file.Close(), injected)
-			})
-			if !errors.Is(err, injected) || !strings.Contains(err.Error(), operation+" temporary file") {
-				t.Fatalf("lost %s error: %v", operation, err)
-			}
-			wantCalls := []string{"sync"}
-			if operation == "close" {
-				wantCalls = append(wantCalls, "close")
-			}
-			if !reflect.DeepEqual(calls, wantCalls) {
-				t.Fatalf("operations reached: %v, want %v", calls, wantCalls)
-			}
-			assertFileBytes(t, path, original)
-			assertNoTemporaryFiles(t, dir, "progress.json")
-		})
-	}
-}
-
-func TestReplaceFileSyncsAndClosesBeforeRename(t *testing.T) {
-	t.Parallel()
-	dir := t.TempDir()
-	path := filepath.Join(dir, "progress.json")
-	original := []byte(`{"version":1,"streak":7}`)
-	replacement := []byte(`{"version":1,"streak":8}`)
-	writeFixture(t, path, original)
-	var calls []string
-	err := replaceFileWithLifecycle(path, 0o600, func(file *os.File) error {
-		_, err := file.Write(replacement)
-		return err
-	}, func(file *os.File) error {
-		calls = append(calls, "sync")
-		assertFileBytes(t, path, original)
-		assertFileBytes(t, file.Name(), replacement)
-		return file.Sync()
-	}, func(file *os.File) error {
-		calls = append(calls, "close")
-		assertFileBytes(t, path, original)
-		return file.Close()
-	})
-	if err != nil {
-		t.Fatal(err)
-	}
-	if !reflect.DeepEqual(calls, []string{"sync", "close"}) {
-		t.Fatalf("operations before rename: %v", calls)
-	}
-	assertFileBytes(t, path, replacement)
-	assertNoTemporaryFiles(t, dir, "progress.json")
+	return err
 }
 
 func writeFixture(t *testing.T, path string, data []byte) {

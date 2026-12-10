@@ -266,8 +266,8 @@ func TestCLIPropagatesSaveFailure(t *testing.T) {
 				t.Fatal(err)
 			}
 			output, err := runRecordingCLI(path, strings.NewReader(tc.input), "train", tc.chapter)
-			if err == nil || !strings.Contains(err.Error(), "save progress") {
-				t.Fatalf("lost save error: %v", err)
+			if err == nil || !strings.Contains(err.Error(), "Progress could not be loaded") {
+				t.Fatalf("lost storage error: %v", err)
 			}
 			if strings.Contains(output, "Correct.") {
 				t.Fatal("success feedback appeared before a failed save")
@@ -323,5 +323,32 @@ func TestTUIKeyIntentPersistsBeforeReturningToTUI(t *testing.T) {
 	}
 	if calls != 2 {
 		t.Fatalf("expected a return to TUI, got %d launches", calls)
+	}
+}
+
+func TestCLIRefusesForeignProgressOnAnswer(t *testing.T) {
+	isolateChapterHome(t)
+	dir := t.TempDir()
+	path := filepath.Join(dir, "training.backup")
+	foreign := `{"version":1,"other":"FOREIGN-PAYLOAD"}`
+	writeAppTestFileContent(t, path, foreign)
+	writeAppTestFileContent(t, filepath.Join(dir, "neighbor"), "untouched")
+	before, err := os.Lstat(path)
+	if err != nil {
+		t.Fatal(err)
+	}
+	out, err := runRecordingCLI(path, strings.NewReader("pwd\n"), "train")
+	if err == nil || !strings.Contains(err.Error(), "not recognized") ||
+		strings.Contains(out+err.Error(), "FOREIGN-PAYLOAD") || strings.Contains(out, "Batch summary") {
+		t.Fatalf("unexpected result: %v\n%s", err, out)
+	}
+	after, err := os.Lstat(path)
+	if err != nil || !os.SameFile(before, after) {
+		t.Fatalf("destination identity changed: %v", err)
+	}
+	assertPreferencesBytes(t, path, []byte(foreign))
+	assertPreferencesBytes(t, filepath.Join(dir, "neighbor"), []byte("untouched"))
+	if _, err := os.Lstat(filepath.Join(dir, "preferences.json")); !errors.Is(err, os.ErrNotExist) {
+		t.Fatalf("unexpected preferences: %v", err)
 	}
 }

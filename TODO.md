@@ -3,8 +3,9 @@
 **Mis à jour le 10 décembre 2026.** P3 est clôturée à `93e5760`. P4.1 a été
 acceptée, intégrée et publiée sur `dev` à `d366138`. P4.2 a été
 acceptée, intégrée et publiée sur `dev` à `af762ba`. Le correctif de
-reset (S1) a été accepté après audit indépendant et attend son intégration.
-S2 est prioritaire avant P4.3.
+reset (S1) a été accepté, intégré et publié sur `dev` à `317d1db`.
+S2 est accepté. Le mainteneur doit encore l’intégrer dans `dev`.
+S3 suivra cette intégration.
 [Validation bilingue](docs/P34_BILINGUAL_VALIDATION.md) ·
 [Rapport P4.1](docs/P41_LEGACY_REFERENCES.md) ·
 [Rapport P4.2](docs/P42_RELEASE_CONSISTENCY.md).
@@ -341,8 +342,8 @@ de préparation déjà réalisées.
 
 | Moment | Travaux et conditions |
 | --- | --- |
-| Préparation commune | Instruire la licence et les cibles de distribution, auditer les références V1, inventorier les textes et concevoir la localisation. |
-| Ordre des prochains lots | Intégrer S1, réaliser S2 avant P4.3, puis préparer P5 et P6 sous l’identité Clisati. S3 et S4 sont à traiter avant diffusion. |
+| Préparation commune | Mettre en œuvre la licence MIT choisie et qualifier les cibles de distribution, auditer les références V1, inventorier les textes et concevoir la localisation. |
+| Ordre des prochains lots | Intégrer S2, puis engager S3. P4.3 prépare P5 et P6 sous l’identité Clisati. S3 et S4 sont à traiter avant diffusion. |
 | Version candidate | P3.4 et P4.2 sont acceptées. Valider le renommage en P4.3, tester les artefacts P5 et vérifier P6 sur les parcours et la version distribués. |
 | Lancement | La release publique bilingue exige traductions et recettes validées, binaires installables et vérifiés, README fidèle, Wiki EN/FR, licence et contribution. Les annonces suivent un essai complet de découverte, d'installation et de première séance. Publication et communication sur autorisation explicite. |
 
@@ -508,24 +509,26 @@ choisir le français figurent dans les notes de version P5.
   écrivain. [Preuves et limites](docs/PROGRESS_RESET_SAFETY.md).
 - [x] **Audit indépendant et acceptation.** Accepté avec RST-01 et RST-02 dans
   le modèle local à un seul écrivain. [Bilan](docs/SECURITY_AUDIT.md).
-- [ ] **Intégration.** Le mainteneur intègre `fix/progress-reset-safety`
-  avant d’ouvrir S2.
+- [x] **Intégration et publication.** Le mainteneur a intégré S1 par
+  fast-forward et publié `dev` à `317d1db`.
 
 ### Remédiation de sécurité
 
-- [ ] **S2 — Sécurisation des écritures et du stockage**
-  (`fix/storage-write-safety`, priorité immédiate avant P4.3). Séparer
-  l’autorisation d’écriture de la lecture permissive (APP-01). Établir
-  d’abord un test de non-régression reproduisant l’écrasement sur un JSON
-  synthétique. Préserver les JSON étrangers et les champs historiques.
-  Vérifier le type des fichiers avant lecture, borner les lectures de
-  stockage (APP-03), réduire les risques de remplacement de destination
-  et clarifier la concurrence (APP-04). Réexaminer RST-01 et RST-02 si
-  pertinent et préserver les garanties de reset. Tester la CLI et la TUI
-  sur données synthétiques. Évaluer les API modernes de Go sans modifier
-  automatiquement la version minimale.
+- [x] **S2 — Implémentation et validation locales du stockage**
+  (`fix/storage-write-safety`). Reconnaissance v1 avant mutation, lectures
+  bornées, contrôles d’identité et publication atomique. APP-01, le volet
+  stockage d’APP-03 et RST-01 sont traités. APP-04 et RST-02 sont réduits
+  dans le modèle à un écrivain. Les résultats, alertes et limites par
+  plateforme figurent dans le [rapport S2](docs/STORAGE_WRITE_SAFETY.md).
+- [x] **S2 — Acceptation.** Le mainteneur accepte le lot et l’architecture
+  `internal/storage`, les risques résiduels APP-04 et RST-02 et l’absence
+  du RED expérimental de bout en bout pour APP-01. S2-ACL-01, S2-TUI-01 et
+  S2-TUI-02 sont corrigés. La validation native NetBSD et S2-PORT-01
+  relèvent de P5. [Décision](docs/DECISIONS.md#2026-12-10--acceptation-définitive-de-s2).
+- [ ] **S2 — Intégration.** Le mainteneur intègre le lot dans `dev`.
 - [ ] **S3 — Sécurisation du presse-papiers** (`fix/clipboard-safety`),
-  avant diffusion. Traiter APP-02 en évaluant le retrait ou le remplacement
+  prochaine mission après l’intégration de S2, avant diffusion. Traiter
+  APP-02 en évaluant le retrait ou le remplacement
   de la dépendance externe et le collage natif du terminal. Borner la
   taille et la durée, préserver l’ergonomie multiplateforme et tester en
   environnement isolé.
@@ -578,28 +581,42 @@ références historiques. Le chantier ShellReflex reste hors périmètre.
 
 P5 commence après P4.3 et prépare la distribution de Clisati.
 
-- [ ] **P5.1 — Licence et cibles.** Choisir la licence avant diffusion
-  publique officielle. Définir les versions minimales et la matrice de
-  recette native. Préparer les cibles macOS ARM64/AMD64 et Linux AMD64/ARM64.
-  Distinguer les recettes macOS P2.6/P3 et les compilations croisées P2.6.
-  Confirmer la chaîne Go minimale et les preuves natives par cible annoncée,
-  y compris BSD si retenu. [Entrées pour P5.1](docs/P42_RELEASE_CONSISTENCY.md#entrées-pour-p51).
+- [ ] **P5.1 — Mise en œuvre MIT et qualification des cibles.** Ajouter
+  `LICENSE` (`SPDX: MIT`), prévoir le badge dans les deux README et vérifier
+  les obligations et notices tierces à inclure dans les artefacts. Valider
+  nativement macOS et Linux sur ARM64 et AMD64. Les BSD restent
+  expérimentaux et Windows hors du périmètre initial. Définir la politique
+  BSD, évaluer les ACL triviales FreeBSD, le remplacement de l’appel
+  système Darwin déprécié et `os.Root`. Retenir Go 1.26 comme minimum
+  si cette branche est encore maintenue lors de la diffusion.
 - [ ] **P5.2 — Chaîne de release.** Préparer et éprouver GoReleaser et GitHub
   Actions sur une version candidate de Clisati. Partir d’un tag
   validé pour publier les archives sur GitHub Releases. Documenter tests Go,
   contrôles statiques, permissions minimales des workflows et accès au tap,
   artefacts, checksums SHA-256, notes de version et critères bloquants.
-  Épingler une version Go maintenue pour la sécurité, les scanners et
-  les actions GitHub à des SHA complets. Analyser les dépendances en CI,
+  Épingler la version corrective stable et maintenue de Go utilisée pour
+  produire les artefacts. Tester en CI le minimum Go et la version stable
+  retenue. Épingler les scanners et les actions GitHub, ces dernières à des
+  SHA complets. Analyser les dépendances en CI,
   limiter les permissions et isoler les secrets de publication. Vérifier
   la provenance des artefacts et produire des attestations lorsque
   pertinentes. Définir la politique de signalement dans `SECURITY.md`.
+  **Distribution native macOS.** Vérifier les identités Developer
+  ID Application et Developer ID Installer fournies par le mainteneur.
+  Signer les binaires ARM64/AMD64 avec Hardened Runtime lorsque applicable.
+  Produire et signer un `.pkg` universel, notariser avec `notarytool`,
+  joindre le ticket avec `stapler` et vérifier signatures et Gatekeeper.
+  Intégrer le processus à GitHub Actions et GoReleaser. Protéger les
+  certificats privés, clés privées et identifiants de notarisation. Ces
+  éléments restent hors de Git.
 - [ ] **P5.3 — Installation.** Préparer le tap Homebrew et choisir formule
   ou Cask en vérifiant l'outillage retenu. Vérifier le chemin du module,
   le versionnement et l'installation distante avec `go install` avant
   de l'annoncer. Tester sur les cibles annoncées l'installation, la
   vérification d'intégrité, l'aide, la TUI et le premier entraînement
-  hors ligne, ainsi que la mise à jour et la désinstallation.
+  hors ligne, ainsi que la mise à jour et la désinstallation. Valider le
+  parcours `.pkg` sur macOS en vérifiant la préservation des données
+  utilisateur pour ces trois opérations.
 - [ ] **P5.4 — Paquets Debian, complément.** Définir la matrice `.deb`,
   produire et tester les paquets de release installés depuis un fichier
   local. La distribution par un dépôt APT reste différée.

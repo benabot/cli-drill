@@ -9,6 +9,7 @@ import (
 
 	"github.com/benabot/cli-drill/internal/i18n"
 	"github.com/benabot/cli-drill/internal/progress"
+	"github.com/benabot/cli-drill/internal/storage"
 	"github.com/spf13/cobra"
 )
 
@@ -24,6 +25,10 @@ type commandError struct {
 func (e commandError) Error() string {
 	message := e.messages.Diagnostic(e.kind, e.value, e.context)
 	if e.cause != nil && !e.hideCause {
+		switch e.kind {
+		case i18n.PreferencesUnavailable, i18n.PreferencesSaveFailed, i18n.ResetIOFailed:
+			return message + ": " + e.messages.StorageCause(e.cause)
+		}
 		return message + ": " + e.cause.Error()
 	}
 	return message
@@ -62,7 +67,7 @@ func configureCLI(root *cobra.Command, opts *Options) {
 	root.Args = func(cmd *cobra.Command, args []string) error {
 		if len(args) > 0 {
 			if opts.preferencesError != nil {
-				warnPreferences(cmd, opts.preferencesError)
+				warnPreferences(cmd, opts.Messages, opts.preferencesError)
 			}
 			return opts.diagnostic(i18n.UnknownCommand, args[0], cmd.CommandPath(), nil)
 		}
@@ -70,7 +75,7 @@ func configureCLI(root *cobra.Command, opts *Options) {
 	}
 	root.SetFlagErrorFunc(func(cmd *cobra.Command, err error) error {
 		if opts.preferencesError != nil {
-			warnPreferences(cmd, opts.preferencesError)
+			warnPreferences(cmd, opts.Messages, opts.preferencesError)
 		}
 		return localizeFlagError(*opts, err)
 	})
@@ -101,7 +106,7 @@ func configureCLI(root *cobra.Command, opts *Options) {
 	})
 	root.SetHelpFunc(func(cmd *cobra.Command, _ []string) {
 		if opts.preferencesError != nil {
-			warnPreferences(cmd, opts.preferencesError)
+			warnPreferences(cmd, opts.Messages, opts.preferencesError)
 		}
 		description := cmd.Long
 		if description == "" {
@@ -122,7 +127,7 @@ func configureCLI(root *cobra.Command, opts *Options) {
 		if err != nil || len(rest) > 0 {
 			// Cobra's help command reports unknown topics without a failing exit status.
 			if opts.preferencesError != nil {
-				warnPreferences(cmd, opts.preferencesError)
+				warnPreferences(cmd, opts.Messages, opts.preferencesError)
 			}
 			fmt.Fprintln(cmd.OutOrStderr(), opts.Messages.Diagnostic(i18n.UnknownCommand, strings.Join(args, " "), root.Name()))
 			return root.Usage()
@@ -148,7 +153,7 @@ func configureCLI(root *cobra.Command, opts *Options) {
 			cmd.Args = func(cmd *cobra.Command, args []string) error {
 				if len(args) > max {
 					if opts.preferencesError != nil {
-						warnPreferences(cmd, opts.preferencesError)
+						warnPreferences(cmd, opts.Messages, opts.preferencesError)
 					}
 					return opts.diagnostic(i18n.ExtraArguments, strings.Join(args[max:], " "), cmd.CommandPath(), nil)
 				}
@@ -161,7 +166,7 @@ func configureCLI(root *cobra.Command, opts *Options) {
 					}
 					if len(changed) > 1 {
 						if opts.preferencesError != nil {
-							warnPreferences(cmd, opts.preferencesError)
+							warnPreferences(cmd, opts.Messages, opts.preferencesError)
 						}
 						return opts.diagnostic(i18n.IncompatiblePreferences, strings.Join(changed, ", "), "", nil)
 					}
@@ -247,6 +252,10 @@ func localizeFlagError(opts Options, err error) error {
 func localizeResetError(messages i18n.Catalog, err error) error {
 	kind := i18n.ResetIOFailed
 	switch {
+	case errors.Is(err, storage.ErrCollision):
+		kind = i18n.ProgressCollision
+	case errors.Is(err, storage.ErrTooLarge):
+		return storageDiagnostic{message: messages.StorageCause(err), cause: err}
 	case errors.Is(err, progress.ErrResetTarget):
 		kind = i18n.ResetInvalidTarget
 	case errors.Is(err, progress.ErrResetFormat):
@@ -262,6 +271,9 @@ func localizeResetError(messages i18n.Catalog, err error) error {
 }
 
 func localizeTerminalError(messages i18n.Catalog, operation string, err error) error {
+	if _, ok := err.(storageDiagnostic); ok {
+		return err
+	}
 	if errors.Is(err, errCaptureUnavailable) {
 		return commandError{kind: i18n.CaptureNotAvailable, cause: err, hideCause: true, messages: messages}
 	}

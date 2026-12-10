@@ -111,9 +111,9 @@ func TestNarrowBrowserAndMissingModulesHelp(t *testing.T) {
 }
 
 func TestNarrowProgressErrorRemainsReadable(t *testing.T) {
-	for _, tc := range []struct{ lang, load, save, submit string }{
-		{"en", "Progress could not be loaded", "Progress could not be saved", "enter submit"},
-		{"fr", "Impossible de charger la progression", "Impossible d’enregistrer la progression", "enter valider"},
+	for _, tc := range []struct{ lang, load, save, submit, format string }{
+		{"en", "Progress could not be loaded", "Progress could not be saved", "enter submit", "is incompatible"},
+		{"fr", "Impossible de charger la progression", "Impossible d’enregistrer la progression", "enter valider", "invalide ou incompatible"},
 	} {
 		t.Run(tc.lang, func(t *testing.T) {
 			path := filepath.Join(t.TempDir(), strings.Repeat("long-path-", 12)+".json")
@@ -126,7 +126,7 @@ func TestNarrowProgressErrorRemainsReadable(t *testing.T) {
 			m = resizeTest(t, m, 40, 12)
 			view := allTestPages(t, m, 40, 12)
 			assertContains(t, strings.Join(strings.Fields(view), " "), tc.load)
-			assertContains(t, strings.Join(strings.Fields(view), " "), "unsupported version 99")
+			assertContains(t, strings.Join(strings.Fields(view), " "), tc.format)
 			assertContains(t, view, tc.submit)
 			m.input.SetValue("Ctrl+A")
 			m = press(t, m, tea.KeyEnter)

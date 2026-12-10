@@ -7,7 +7,6 @@ import (
 	"io"
 	"io/fs"
 	"os"
-	"path/filepath"
 	"strings"
 	"time"
 
@@ -15,6 +14,7 @@ import (
 	"github.com/benabot/cli-drill/internal/exercise"
 	"github.com/benabot/cli-drill/internal/i18n"
 	"github.com/benabot/cli-drill/internal/progress"
+	"github.com/benabot/cli-drill/internal/storage"
 	"github.com/benabot/cli-drill/internal/tui"
 	"github.com/benabot/cli-drill/internal/xdg"
 	"github.com/charmbracelet/x/term"
@@ -173,7 +173,7 @@ func newTrainCommand(opts *Options) *cobra.Command {
 				}
 				return reason
 			}
-			state, err := progress.Load(progressPath(runOpts))
+			state, err := runOpts.loadProgress()
 			if err != nil {
 				return err
 			}
@@ -205,13 +205,13 @@ func preferencesFor(cmd *cobra.Command, opts Options) preferences {
 	}
 	state, err := loadPreferences(preferencePath(opts))
 	if err != nil {
-		warnPreferences(cmd, err)
+		warnPreferences(cmd, opts.Messages, err)
 	}
 	return state
 }
 
-func warnPreferences(cmd *cobra.Command, err error) {
-	_, _ = fmt.Fprintf(cmd.ErrOrStderr(), "%s %v\n", (i18n.Catalog{}).Diagnostic(i18n.PreferencesUnavailable, "", ""), err)
+func warnPreferences(cmd *cobra.Command, messages i18n.Catalog, err error) {
+	_, _ = fmt.Fprintf(cmd.ErrOrStderr(), "%s %s\n", messages.Diagnostic(i18n.PreferencesUnavailable, "", ""), messages.StorageCause(err))
 }
 
 func cliSessionFilter(chapters []chapter.Chapter, prefs preferences) chapter.SessionFilter {
@@ -239,7 +239,7 @@ func newStatsCommand(opts *Options) *cobra.Command {
 			if err := checkProgressOverride(runOpts); err != nil {
 				return err
 			}
-			state, err := progress.Load(progressPath(runOpts))
+			state, err := runOpts.loadProgress()
 			if err != nil {
 				return err
 			}
@@ -264,10 +264,7 @@ func newResetCommand(opts *Options) *cobra.Command {
 			if !yes {
 				return runOpts.diagnostic(i18n.ResetConfirmation, "", "", nil)
 			}
-			if err := checkProgressOverride(runOpts); err != nil {
-				return err
-			}
-			if err := progress.Reset(progressPath(runOpts)); err != nil {
+			if err := progress.Reset(progressPath(runOpts), preferencePath(runOpts)); err != nil {
 				return localizeResetError(runOpts.Messages, err)
 			}
 			_, _ = fmt.Fprintln(runOpts.Out, runOpts.Messages.CLI().ProgressReset)
@@ -325,7 +322,7 @@ func runKeySequenceExercise(opts Options, reader *bufio.Reader, selected chapter
 		if !correct && (input == "←" || input == "→") {
 			continue
 		}
-		recorded, err := progress.RecordAnswer(progressPath(opts), selected.ID, item.ID, correct)
+		recorded, err := opts.recordAnswer(selected.ID, item.ID, correct)
 		if err != nil {
 			return keySequenceResult{Action: keySequenceQuit}, err
 		}
@@ -597,7 +594,7 @@ func commandOptions(cmd *cobra.Command, opts Options) Options {
 		opts.Messages = i18n.New(state.effectiveLanguage())
 	}
 	if opts.preferencesError != nil {
-		warnPreferences(cmd, opts.preferencesError)
+		warnPreferences(cmd, opts.Messages, opts.preferencesError)
 	}
 	return opts
 }
@@ -609,41 +606,58 @@ func progressPath(opts Options) string {
 	return xdg.ProgressFile()
 }
 
-// The schemas both use version 1. Do not let an explicit progress path make
-// preferences look like an empty progress file that training or reset can replace.
 func checkProgressOverride(opts Options) error {
-	if opts.ProgressPath == "" {
-		return nil
-	}
-	override := opts.ProgressPath
-	prefs := preferencePath(opts)
-	a, aErr := filepath.Abs(override)
-	b, bErr := filepath.Abs(prefs)
-	conflict := aErr == nil && bErr == nil && a == b
-	if !conflict {
-		overrideInfo, overrideErr := os.Stat(override)
-		prefsInfo, prefsErr := os.Stat(prefs)
-		conflict = overrideErr == nil && prefsErr == nil && os.SameFile(overrideInfo, prefsInfo)
-	}
-	if !conflict && filepath.Base(override) == filepath.Base(prefs) {
-		// Also protect the reserved filename through a parent alias before
-		// preferences.json itself exists.
-		overrideDir, overrideErr := os.Stat(filepath.Dir(override))
-		prefsDir, prefsErr := os.Stat(filepath.Dir(prefs))
-		conflict = overrideErr == nil && prefsErr == nil && os.SameFile(overrideDir, prefsDir)
-	}
-	if conflict {
-		return opts.diagnostic(i18n.ProgressCollision, "", "", nil)
+	if err := storage.CheckDistinct(progressPath(opts), preferencePath(opts)); err != nil {
+		if errors.Is(err, storage.ErrCollision) {
+			return opts.diagnostic(i18n.ProgressCollision, "", "", nil)
+		}
+		return opts.progressError(false, err)
 	}
 	return nil
 }
+
+func (opts Options) loadProgress() (progress.Progress, error) {
+	state, err := progress.Load(progressPath(opts))
+	if err != nil {
+		return state, opts.progressError(false, err)
+	}
+	return state, nil
+}
+
+func (opts Options) recordAnswer(chapterID, itemID string, correct bool) (progress.Progress, error) {
+	state, err := progress.RecordAnswer(progressPath(opts), chapterID, itemID, correct, preferencePath(opts))
+	if storage.WasPublished(err) {
+		_, _ = fmt.Fprintln(opts.Out, opts.Messages.StoragePath(progressPath(opts), err))
+		return state, nil
+	}
+	if err != nil {
+		return state, opts.progressError(true, err)
+	}
+	return state, nil
+}
+
+func (opts Options) progressError(saving bool, err error) error {
+	if _, ok := err.(*os.PathError); !ok {
+		err = &os.PathError{Op: "progress", Path: progressPath(opts), Err: err}
+	}
+	return storageDiagnostic{message: opts.Messages.ProgressProblem(saving, err), cause: err}
+}
+
+type storageDiagnostic struct {
+	message string
+	cause   error
+}
+
+func (err storageDiagnostic) Error() string { return err.message }
+func (err storageDiagnostic) Unwrap() error { return err.cause }
 
 func tuiOptions(chapters []chapter.Chapter, progressPath, preferencesPath string) tui.Options {
 	var loaded preferences
 	var loadErr error
 	return tui.Options{
-		Chapters:     chapters,
-		ProgressPath: progressPath,
+		Chapters:        chapters,
+		ProgressPath:    progressPath,
+		PreferencesPath: preferencesPath,
 		LoadPreferences: func() ([]string, chapter.Difficulty, string, error) {
 			loaded, loadErr = loadPreferences(preferencesPath)
 			return loaded.EnabledTools, loaded.DefaultDifficulty, loaded.Language, loadErr
@@ -654,11 +668,14 @@ func tuiOptions(chapters []chapter.Chapter, progressPath, preferencesPath string
 			}
 			updated := loaded
 			updated.EnabledTools, updated.DefaultDifficulty, updated.Language = tools, level, language
-			if err := savePreferences(preferencesPath, loaded, updated); err != nil {
-				return err
+			saved, err := savePreferences(preferencesPath, loaded, updated, progressPath)
+			if err == nil || storage.WasPublished(err) {
+				loaded = saved
 			}
-			loaded = updated
-			return nil
+			if errors.Is(err, storage.ErrUncertain) {
+				loadErr = err
+			}
+			return err
 		},
 	}
 }

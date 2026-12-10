@@ -11,6 +11,7 @@ import (
 
 	"github.com/benabot/cli-drill/data"
 	"github.com/benabot/cli-drill/internal/chapter"
+	"github.com/benabot/cli-drill/internal/storage"
 	"github.com/benabot/cli-drill/internal/xdg"
 )
 
@@ -28,7 +29,7 @@ func TestPreferencesLoadAndExplicitSave(t *testing.T) {
 	updated := initial
 	updated.EnabledTools = []string{"fd", "retired", "fzf"}
 	updated.DefaultDifficulty = chapter.DifficultyAdvanced
-	if err := savePreferences(path, initial, updated); err != nil {
+	if _, err := savePreferences(path, initial, updated, ""); err != nil {
 		t.Fatal(err)
 	}
 	reloaded, err := loadPreferences(path)
@@ -42,7 +43,7 @@ func TestPreferencesLoadAndExplicitSave(t *testing.T) {
 	if info.Mode().Perm()&0o077 != 0 {
 		t.Fatalf("preferences are not private: %v", info.Mode())
 	}
-	if err := savePreferences(path, initial, initial); err == nil {
+	if _, err := savePreferences(path, initial, initial, ""); err == nil {
 		t.Fatal("stale editor overwrote newer preferences")
 	}
 }
@@ -75,7 +76,7 @@ func TestPreferencesOptionalFieldsAndInvalidFiles(t *testing.T) {
 			if _, err := loadPreferences(path); err == nil {
 				t.Fatal("invalid preferences loaded")
 			}
-			if err := savePreferences(path, state, state); err == nil {
+			if _, err := savePreferences(path, state, state, ""); err == nil {
 				t.Fatal("invalid file overwritten")
 			}
 			assertPreferencesBytes(t, path, []byte(contents))
@@ -302,16 +303,16 @@ func TestPreferencesLanguageCLIRejectsInvalidChanges(t *testing.T) {
 
 func TestPreferencesLanguageConflict(t *testing.T) {
 	path := filepath.Join(t.TempDir(), "preferences.json")
-	writeAppTestFile(t, filepath.Dir(path), filepath.Base(path), `{"version":1}`)
+	writeAppTestFile(t, filepath.Dir(path), filepath.Base(path), `{"version":1,"enabled_tools":[]}`)
 	initial, err := loadPreferences(path)
 	if err != nil {
 		t.Fatal(err)
 	}
-	explicit := []byte(`{"version":1,"language":"en"}`)
+	explicit := []byte(`{"version":1,"enabled_tools":[],"language":"en"}`)
 	writeAppTestFile(t, filepath.Dir(path), filepath.Base(path), string(explicit))
 	updated := initial
 	updated.Language = "fr"
-	if err := savePreferences(path, initial, updated); err == nil || !strings.Contains(err.Error(), "changed on disk") {
+	if _, err := savePreferences(path, initial, updated, ""); err == nil || !strings.Contains(err.Error(), "changed on disk") {
 		t.Fatalf("stale edit over an explicit en choice: %v", err)
 	}
 	assertPreferencesBytes(t, path, explicit)
@@ -401,7 +402,7 @@ func TestPreferencesCLIReportsUnusableStorage(t *testing.T) {
 	contents := `{"version":2}`
 	writeAppTestFile(t, filepath.Dir(path), filepath.Base(path), contents)
 	out, err := runPreferencesCLI(t, "prefs")
-	if err != nil || !strings.Contains(out, "defaults") || !strings.Contains(out, "version") || !strings.Contains(out, "beginner") {
+	if err != nil || !strings.Contains(out, "defaults") || !strings.Contains(out, "file format is not recognized") || !strings.Contains(out, "beginner") {
 		t.Fatalf("invalid file diagnostic: %q (%v)", out, err)
 	}
 	out, err = runPreferencesCLI(t, "prefs", "--enable", "fd")
@@ -410,14 +411,14 @@ func TestPreferencesCLIReportsUnusableStorage(t *testing.T) {
 	}
 	assertPreferencesBytes(t, path, []byte(contents))
 
-	// A broken parent symlink allows the missing-file read but makes creation fail.
+	// A broken parent symlink must be refused without treating it as missing.
 	blocked := filepath.Join(t.TempDir(), "missing")
 	if err := os.Symlink(blocked, filepath.Join(filepath.Dir(blocked), "cli-drill")); err != nil {
 		t.Fatal(err)
 	}
 	t.Setenv("XDG_DATA_HOME", filepath.Dir(blocked))
 	out, err = runPreferencesCLI(t, "prefs", "--enable", "fd")
-	if err == nil || !strings.Contains(err.Error(), "save preferences") || strings.Contains(out, "Preferences saved.") {
+	if err == nil || !strings.Contains(err.Error(), "expected a regular file") || strings.Contains(out, "Preferences saved.") {
 		t.Fatalf("failed write: %q (%v)", out, err)
 	}
 	if _, err := os.Stat(blocked); !errors.Is(err, os.ErrNotExist) {
@@ -442,5 +443,95 @@ func assertPreferencesBytes(t *testing.T, path string, want []byte) {
 	got, err := os.ReadFile(path)
 	if err != nil || !bytes.Equal(got, want) {
 		t.Fatalf("%s changed: %q (%v)", path, got, err)
+	}
+}
+
+func TestPreferencesRejectEquivalentReplacement(t *testing.T) {
+	path := filepath.Join(t.TempDir(), "preferences.json")
+	original := `{"version":1,"enabled_tools":["retired"],"default_difficulty":"advanced","language":"fr"}`
+	writeAppTestFileContent(t, path, original)
+	state, err := loadPreferences(path)
+	if err != nil {
+		t.Fatal(err)
+	}
+	if err := os.Rename(path, path+".old"); err != nil {
+		t.Fatal(err)
+	}
+	writeAppTestFileContent(t, path, original)
+	identity, err := os.Lstat(path)
+	if err != nil {
+		t.Fatal(err)
+	}
+	updated := state
+	updated.DefaultDifficulty = chapter.DifficultyBeginner
+	if _, err := savePreferences(path, state, updated, ""); !errors.Is(err, storage.ErrChanged) {
+		t.Fatalf("same-value replacement not detected: %v", err)
+	}
+	after, err := os.Lstat(path)
+	if err != nil || !os.SameFile(identity, after) {
+		t.Fatalf("preferences identity changed: %v", err)
+	}
+	assertPreferencesBytes(t, path, []byte(original))
+	assertPreferencesBytes(t, path+".old", []byte(original))
+}
+
+func TestPreferencesFormatRefusalsInCLI(t *testing.T) {
+	for name, payload := range map[string]string{
+		"generic":         `{"version":1}`,
+		"duplicate":       `{"version":1,"language":"en","language":"fr"}`,
+		"foreign":         `{"version":1,"language":"en","notes":"FOREIGN-PAYLOAD"}`,
+		"invalid Unicode": `{"version":1,"language":"en","enabled_tools":["\ud800"]}`,
+	} {
+		t.Run(name, func(t *testing.T) {
+			f := newCLIFixture(t, payload)
+			err := f.command("prefs", "--difficulty", "advanced").Execute()
+			var status interface{ ExitCode() int }
+			if !errors.Is(err, storage.ErrFormat) || !errors.As(err, &status) || status.ExitCode() != 1 ||
+				strings.Contains(f.out.String(), "Preferences saved.") || strings.Contains(err.Error(), "FOREIGN-PAYLOAD") {
+				t.Fatalf("unexpected result: %v\n%s", err, f.out.String())
+			}
+			f.unchanged(t, payload)
+		})
+	}
+}
+
+func TestPreferencesStorageLimitAndMode(t *testing.T) {
+	path := filepath.Join(t.TempDir(), "preferences.json")
+	body := `{"version":1,"enabled_tools":[],"default_difficulty":"advanced","language":"fr"}`
+	exact := body + strings.Repeat(" ", maxPreferencesBytes-len(body))
+	writeAppTestFileContent(t, path, exact)
+	original, err := loadPreferences(path)
+	if err != nil || original.Language != "fr" {
+		t.Fatalf("preferences at limit: %v", err)
+	}
+	updated := original
+	updated.EnabledTools = []string{strings.Repeat("x", maxPreferencesBytes)}
+	if _, err := savePreferences(path, original, updated, ""); !errors.Is(err, storage.ErrTooLarge) {
+		t.Fatalf("oversized preferences output: %v", err)
+	}
+	assertPreferencesBytes(t, path, []byte(exact))
+
+	writeAppTestFileContent(t, path, exact+" ")
+	if _, err := loadPreferences(path); !errors.Is(err, storage.ErrTooLarge) {
+		t.Fatalf("oversized preferences read: %v", err)
+	}
+	assertPreferencesBytes(t, path, []byte(exact+" "))
+
+	writeAppTestFileContent(t, path, body)
+	if err := os.Chmod(path, 0o640); err != nil {
+		t.Fatal(err)
+	}
+	original, err = loadPreferences(path)
+	if err != nil {
+		t.Fatal(err)
+	}
+	updated = original
+	updated.Language = "en"
+	if _, err := savePreferences(path, original, updated, ""); err != nil {
+		t.Fatal(err)
+	}
+	info, err := os.Stat(path)
+	if err != nil || info.Mode().Perm() != 0o640 {
+		t.Fatalf("preferences mode: %v (%v)", info, err)
 	}
 }

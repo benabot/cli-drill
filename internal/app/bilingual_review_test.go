@@ -32,7 +32,7 @@ func TestBilingualCLIReviewVisit(t *testing.T) {
 				t.Fatal(err)
 			}
 			initial.MarkCompleted(source.ID, "base-1", true)
-			if err := progress.Save(f.progress, initial); err != nil {
+			if _, err := progress.Save(f.progress, func(saved *progress.Progress) error { *saved = initial; return nil }); err != nil {
 				t.Fatal(err)
 			}
 			messages := i18n.New(lang)

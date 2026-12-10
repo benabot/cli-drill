@@ -513,3 +513,90 @@ vérification et la suppression. L’intégration Git reste à effectuer.
 Le logiciel reste en préparation avant diffusion publique. La sécurisation
 des écritures et du stockage (S2) suit l’intégration de S1 et précède le
 renommage Clisati. [Bilan de l’audit](SECURITY_AUDIT.md).
+
+
+## 2026-12-10 — Autoriser explicitement les mutations de stockage
+
+S1 a été intégré par fast-forward et publié à `317d1db`. S2 garde le
+schéma et la lecture compatible de la progression v1. Une écriture ou
+une suppression exige la forme que produisaient les sérialiseurs v1.
+Les champs étrangers ou ambigus entraînent un refus qui préserve les
+octets existants. Les préférences contextualisent les champs facultatifs
+du schéma v1 et exigent un indice propre à ce schéma avant écriture.
+
+Les deux stockages réutilisent des primitives concrètes de contrôle
+d’identité et de publication, avec des plafonds propres aux données.
+Le modèle local à un écrivain reste suffisant pour les parcours prévus.
+La publication atomique s’accompagne d’un refus en cas de conflit détecté.
+La fenêtre résiduelle sur un nom existant reste décrite, ainsi que les
+limites des ACL, des systèmes de fichiers et de durabilité.
+
+S2 conserve Go 1.23.0 comme minimum de compilation. Pour la future
+distribution, une décision distincte devra adopter un minimum Go maintenu
+et épingler une chaîne de compilation corrigée. Les primitives résiduelles
+qui dépassent les garanties d’`os.Root` sont précisées dans le
+[rapport S2](STORAGE_WRITE_SAFETY.md).
+
+## 2026-12-10 — Clisati, licence MIT et chaîne de distribution
+
+Le mainteneur choisit définitivement la licence MIT (`SPDX: MIT`).
+P5.1 mettra en place le fichier `LICENSE` à la racine, vérifiera les
+licences et obligations des dépendances et identifiera les notices à
+inclure dans les artefacts. Les deux README publics afficheront le badge MIT.
+
+La première diffusion vise macOS ARM64 et AMD64, ainsi que Linux ARM64 et
+AMD64. Les BSD restent expérimentaux jusqu’à qualification native.
+Windows est hors périmètre initial. P5 vérifiera les cibles annoncées,
+les ACL triviales FreeBSD et l’alternative à l’appel Darwin déprécié.
+
+S2 conserve Go 1.23.0. Pour la future diffusion, Go 1.26 est la version
+minimale retenue sous réserve de son maintien en sécurité à cette date.
+La CI/CD épinglera la version corrective stable et maintenue utilisée pour
+produire les artefacts, et testera le minimum et la version stable retenue.
+La modernisation de la chaîne sera l’occasion de réévaluer `os.Root`.
+
+Le mainteneur dispose de certificats Apple Developer. P5 vérifiera les
+identités Developer ID Application et Developer ID Installer, signera les
+binaires macOS ARM64 et AMD64 avec Hardened Runtime lorsque applicable et
+produira un installateur universel `.pkg` signé. La recette inclura la
+notarisation avec `notarytool`, l’intégration du ticket avec `stapler` et
+la vérification des signatures et de Gatekeeper. Les tests d’installation,
+de mise à jour et de désinstallation vérifieront la préservation des
+données utilisateur. L’intégration GitHub Actions et GoReleaser devra
+protéger les certificats privés, clés privées et identifiants de notarisation.
+Ces éléments secrets restent hors de Git. La signature et la distribution
+relèvent de P5.
+[Feuille de route GitHub](CLI-DRILL_ROADMAP_LANCEMENT_GITHUB.md#distribution-retenue-pour-clisati)
+· [Notarisation Apple](https://developer.apple.com/documentation/security/notarizing-macos-software-before-distribution).
+
+## 2026-12-10 — Acceptation définitive de S2
+
+Le mainteneur accepte le lot `fix/storage-write-safety` depuis `317d1db`
+et l’architecture `internal/storage`, après l’audit indépendant, les
+corrections complémentaires et la relecture finale ciblée. La dernière
+relecture n’a identifié aucun nouveau défaut bloquant. Le mainteneur doit
+encore intégrer S2 dans `dev`. S3 est la prochaine mission après intégration.
+
+- APP-01, APP-03 pour le stockage et RST-01 sont corrigés.
+- APP-04 et RST-02 sont réduits. Le mainteneur accepte les risques
+  résiduels dans un répertoire local de confiance à un seul écrivain.
+- S2-ACL-01 est corrigé. La validation native NetBSD est différée à P5.
+- S2-TUI-01 et S2-TUI-02 sont corrigés. S2-PORT-01 est reporté à P5.
+
+Le mainteneur accepte explicitement l’absence du RED expérimental de bout
+en bout pour APP-01. Le dossier repose sur la cause racine établie par le
+code, le RED de reconnaissance, les GREEN indépendants en CLI et TUI
+EN/FR, la préservation des octets, des inodes et des fichiers voisins,
+et la compatibilité historique vérifiée. Le RED de bout en bout reste
+non exécuté.
+
+Les orientations de distribution du 10 décembre sont confirmées. La
+licence MIT et la cible Go 1.26 sous réserve de maintenance restent à
+mettre en œuvre. La première diffusion vise macOS et Linux ARM64/AMD64,
+avec des BSD expérimentaux. P5 prévoit le tap Homebrew, les paquets
+Debian en complément, des binaires macOS signés et un installateur
+universel signé et notarisé. GitHub Actions et GoReleaser serviront à la
+distribution. Les certificats privés, clés privées et secrets de
+notarisation restent hors de Git.
+[Rapport S2](STORAGE_WRITE_SAFETY.md#suivi-et-livraison) ·
+[Feuille de route](CLI-DRILL_ROADMAP_LANCEMENT_GITHUB.md#distribution-retenue-pour-clisati).

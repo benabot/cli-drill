@@ -48,7 +48,7 @@ La revue a confirmé que `reset --yes --progress` pouvait supprimer un
 fichier étranger à la progression ou un répertoire vide.
 [Rapport P4.2](docs/P42_RELEASE_CONSISTENCY.md).
 
-## S1 — Correctif reset accepté après audit, en attente d’intégration
+## S1 — Correctif reset intégré et publié
 
 Sur `fix/progress-reset-safety`, à partir de `af762ba`, le correctif
 remplace l’appel direct à `os.Remove` par une validation propre à reset.
@@ -66,21 +66,46 @@ Le rapport précise les compilations croisées et la fenêtre résiduelle
 entre la dernière vérification et la suppression. Le contrat local
 reste celui d’un seul écrivain. Le mainteneur a accepté le correctif
 après audit indépendant, avec les réserves RST-01 et RST-02 sur la
-reconnaissance du format et les substitutions concurrentes. Le correctif
-reste local et non indexé, en attente d’intégration par le mainteneur.
+reconnaissance du format et les substitutions concurrentes. Il a intégré
+S1 par fast-forward et publié `dev` à `317d1db`.
 [Rapport du correctif](docs/PROGRESS_RESET_SAFETY.md).
 
 L’audit indépendant a confirmé les résultats de reset sur macOS arm64.
 Les suites Go et race, les essais PTY et le fuzzing ciblé ont réussi.
 Le scan sur la chaîne récente n’a signalé aucun symbole vulnérable
 dans les cibles analysées. Le logiciel reste en préparation avant
-diffusion publique. APP-01 est le défaut d’intégrité prioritaire. Les
+diffusion publique. APP-01 était le défaut d’intégrité prioritaire relevé. Les
 autres risques concernent notamment la concurrence du stockage, le
 presse-papiers, les entrées et diagnostics et les chemins XDG.
 
-Après l’intégration de S1, la prochaine mission est **S2 — Sécurisation
-des écritures et du stockage**, avant le renommage P4.3. S3 et S4 restent
-à traiter avant diffusion. [Bilan de l’audit](docs/SECURITY_AUDIT.md) ·
+## S2 — Sécurisation des écritures et du stockage, acceptée
+
+Sur `fix/storage-write-safety` depuis `317d1db`, l’écriture et le reset
+exigent le format v1 émis par les sérialiseurs historiques. Les statistiques
+gardent la lecture compatible des formes partielles. Progression et
+préférences partagent les lectures bornées, les contrôles d’identité et la
+publication relative au parent ouvert. Les nouveaux fichiers sont privés.
+Les préférences utilisent l’observation chargée pour éditer le brouillon.
+
+Les contrôles Go natifs, les essais du binaire CLI et TUI sous PTY EN/FR,
+le fuzzing ciblé, le build et les tests ciblés Go 1.23.0, et les compilations
+croisées sont détaillés avec les alertes résiduelles et les limites dans le
+[rapport S2](docs/STORAGE_WRITE_SAFETY.md). Le complément après revue
+indépendante exige sur NetBSD des confirmations sur descripteur avant
+écriture. La TUI bloque les nouvelles soumissions quand une publication
+est incertaine et applique immédiatement la langue après une publication
+confirmée avec avertissement. Les contrôles ciblés sont détaillés dans le
+[complément S2](docs/STORAGE_WRITE_SAFETY.md#complément-après-revue-indépendante).
+Le 10 décembre 2026, le mainteneur a accepté S2 et l’architecture
+`internal/storage` après la relecture finale ciblée. APP-04 et RST-02
+restent réduits et leurs risques résiduels sont acceptés dans le modèle
+local à un seul écrivain. Le mainteneur accepte l’absence du RED de bout
+en bout d’APP-01. La validation native NetBSD et S2-PORT-01 restent
+différés à P5. L’intégration dans `dev` reste à effectuer par le mainteneur.
+S3 est la prochaine mission après cette intégration. S4 reste à traiter
+avant diffusion.
+[Décision d’acceptation](docs/DECISIONS.md#2026-12-10--acceptation-définitive-de-s2) ·
+[Bilan de l’audit](docs/SECURITY_AUDIT.md) ·
 [Backlog de remédiation](TODO.md#remédiation-de-sécurité).
 
 ## P4.3 — Transition vers Clisati, planifiée
@@ -951,9 +976,22 @@ CLI-Drill est en pré-release, sans utilisateurs externes. La
 exclut la garantie de rétrogradation. La mise à niveau doit préserver les
 préférences valides et le schéma JSON v1 de progression.
 
-Restent à instruire la licence, les versions minimales et cibles de support,
-la forme du tap Homebrew, les contrôles bloquants de release et les modalités de lancement, avec bêta
-technique ou sortie publique unique.
+La licence MIT de Clisati est décidée. La mise en œuvre reste en P5 et P6,
+dont `LICENSE`, les badges EN/FR et les obligations tierces dans les
+artefacts. S2 utilise encore Go 1.23.0. P5 vise Go 1.26 comme minimum
+si elle reste maintenue, avec une version corrective stable épinglée et
+une CI qui teste ces deux versions. La réévaluation d’`os.Root` relève de P5.
+
+La première diffusion vise macOS et Linux ARM64/AMD64. Les BSD restent
+expérimentaux et Windows hors du périmètre initial. P5 prévoit des binaires
+macOS signés et un `.pkg` universel signé et notarisé, à partir des
+identités Apple Developer du mainteneur. La recette couvrira Hardened Runtime
+lorsque applicable, le ticket, Gatekeeper, l’installation, la mise à jour et
+la désinstallation avec préservation des données. L’intégration GoReleaser
+et GitHub Actions devra garder certificats privés, clés et identifiants
+de notarisation hors de Git. La forme du tap et les modalités de lancement
+restent à instruire.
+[Décision de distribution](docs/DECISIONS.md#2026-12-10--clisati-licence-mit-et-chaîne-de-distribution).
 
 ## Validation et limites de preuve
 
