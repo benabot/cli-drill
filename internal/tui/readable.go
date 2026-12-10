@@ -57,6 +57,9 @@ func (m model) wrapActions(text string) string {
 func (m model) page() readablePage {
 	body := m.viewBody()
 	styles := newTUIStyles()
+	if m.pasteNotice != "" {
+		body = styles.Warning.Render(m.pasteNotice) + "\n" + body
+	}
 	actions := styles.Footer.Render(m.wrapActions(m.footer()))
 	bottom := actions
 	var input string

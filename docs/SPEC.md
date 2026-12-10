@@ -227,6 +227,13 @@ correction avec explication, puis permettre de poursuivre. Une action de
 navigation ne devient jamais une réponse. Les touches imprimables doivent
 atteindre la réponse ou le filtre actif avant les raccourcis globaux.
 
+La TUI accepte le collage natif encadré par le terminal dans une réponse
+textuelle ouverte ou dans le filtre actif des chapitres. Le collage insère
+une seule ligne et requiert une action distincte pour valider la réponse
+ou le filtre. Un refus conserve le brouillon et les tentatives. Une
+publication de progression incertaine suspend aussi le collage de réponse.
+[Contrat et limites S3](CLIPBOARD_SAFETY.md).
+
 Chaque bilan affiche les exercices réalisés, les bonnes réponses, les erreurs
 et les acquis cumulés de l'historique. `c` continue s'il reste des exercices
 dans la visite, `r` reprend les seules erreurs et `q` termine. Entrée continue
@@ -492,6 +499,9 @@ et la recette bilingue.
   d'installation des outils enseignés.
 - Aucune exécution d'alias, de fonction utilisateur ou de commande saisie.
   Aucune modification de dotfiles, de `.zshrc` ou de données héritées par migration.
+- Le collage est fourni par le terminal, sans accès applicatif au
+  presse-papiers. La capture dédiée écarte les collages signalés par le
+  terminal et conserve l’usage des touches réelles, dont Ctrl+V.
 - Ne jamais lire les chemins sensibles interdits dans les
   [consignes du dépôt](../AGENTS.md#regles-de-securite).
 - Conserver les contrôles techniques nécessaires : terminal attaché en entrée

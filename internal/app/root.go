@@ -532,7 +532,7 @@ func readTrainingInput(opts Options, reader *bufio.Reader, exerciseType exercise
 
 func readKeySequence(opts Options, reader *bufio.Reader) (string, error) {
 	if file, ok := opts.In.(*os.File); ok && isTerminalFD(file.Fd()) {
-		return readRawKeyFromTerminal(file)
+		return readRawKeyFromTerminal(file, opts.Out)
 	}
 
 	return readCaptureKey(func(time.Duration) (byte, error) {

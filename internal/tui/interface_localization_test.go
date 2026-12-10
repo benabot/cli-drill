@@ -239,15 +239,28 @@ func TestLocalizedFilterEmptyAndLongFeedback(t *testing.T) {
 	}
 }
 
-func TestClipboardDiagnosticUsesSessionLanguage(t *testing.T) {
+func TestPasteDiagnosticsUseSessionLanguage(t *testing.T) {
 	for _, lang := range []string{"en", "fr"} {
 		m := startTestTraining(t, newTestModel(t, Options{Messages: i18n.New(lang)}))
-		cause := errors.New("synthetic clipboard failure")
-		updated, _ := m.Update(trainingPasteMsg{err: cause})
-		m = updated.(model)
-		if !errors.Is(m.input.Err, cause) {
-			t.Fatal("lost clipboard cause")
+		for _, tc := range []struct {
+			msg    tea.KeyMsg
+			en, fr string
+		}{
+			{tea.KeyMsg{Type: tea.KeyCtrlV}, "Paste with your terminal shortcut.", "Colle avec le raccourci de ton terminal."},
+			{terminalPaste("p\nwd"), "single line", "une seule ligne"},
+			{terminalPaste("p\x00wd"), "control characters", "caractères de contrôle"},
+			{terminalPaste(strings.Repeat("x", 1025)), "1024 characters and 2048 bytes", "1024 caractères et 2048 octets"},
+		} {
+			updated, _ := m.Update(tc.msg)
+			m = updated.(model)
+			want := tc.en
+			if lang == "fr" {
+				want = tc.fr
+			}
+			assertContains(t, m.View(), want)
 		}
-		assertContains(t, m.trainingView(), m.messages.UI().ClipboardFailed)
+		m.goHome()
+		updated, _ := m.Update(terminalPaste("p"))
+		assertContains(t, updated.(model).View(), m.messages.UI().PasteUnavailable)
 	}
 }

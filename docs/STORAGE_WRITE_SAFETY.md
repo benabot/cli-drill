@@ -5,7 +5,7 @@
 fast-forward et publié sur `dev` à cette base. Au démarrage, `HEAD`,
 `dev` et la référence locale `origin/dev` concordaient et l’arbre était
 propre. Le mainteneur a accepté S2 après la relecture finale ciblée.
-L’intégration dans `dev` reste à effectuer par le mainteneur.
+Le mainteneur a intégré et publié S2 sur `dev` à `c4f0135`.
 
 ## Cause et architecture
 
@@ -315,8 +315,8 @@ par le code, du RED de reconnaissance, des GREEN indépendants CLI et TUI
 EN/FR, de la préservation des octets, des inodes et des fichiers voisins,
 et de la compatibilité historique vérifiée.
 
-L’intégration dans `dev` reste à effectuer par le mainteneur. S3 suivra
-cette intégration. [Décision d’acceptation](DECISIONS.md#2026-12-10--acceptation-définitive-de-s2).
+Le mainteneur a intégré et publié S2 sur `dev` à `c4f0135`, puis supprimé
+sa branche de travail. [Décision d’acceptation](DECISIONS.md#2026-12-10--acceptation-définitive-de-s2).
 
 Message de commit retenu `fix(storage): prevent unsafe progress writes and harden file access`.
 

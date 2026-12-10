@@ -51,7 +51,7 @@ réserves **RST-01** et **RST-02**. Il a ensuite intégré et publié S1 sur
 | Constats | Classement et suivi |
 | --- | --- |
 | **APP-01** | Défaut confirmé d’intégrité des données. Priorité S2, avant P4.3 et avant toute diffusion. |
-| **APP-02** | Frontière de confiance confirmée pour le presse-papiers. Durcissement S3. |
+| **APP-02** | Corrigé. Le mainteneur a accepté S3 pour intégration dans `dev`. |
 | **APP-03** | Défaut de robustesse des lectures et des entrées. S2 pour le stockage, S4 pour les autres entrées. |
 | **APP-04** | Risque de concurrence et de changement de destination. S2. |
 | **APP-05** | Risque lié au rendu des diagnostics. S4. |
@@ -65,9 +65,10 @@ dans la conversation de l’audit. [Backlog de remédiation](../TODO.md#remédia
 
 ## Conditions de diffusion
 
-Le logiciel reste en préparation. L’acceptation de S2 est acquise et son
-intégration reste à effectuer avant P4.3. S3 est la prochaine mission
-après intégration. P5 doit utiliser une
+Le logiciel reste en préparation. S2 est accepté, intégré et publié
+sur `dev` à `c4f0135`. S3 est accepté pour intégration dans `dev`. S4 est la
+prochaine mission après cette intégration et reste à traiter avant
+diffusion. P5 doit utiliser une
 chaîne Go maintenue et épinglée, vérifier les dépendances et la provenance
 des artefacts et définir le canal de signalement des vulnérabilités.
 Après remédiation et renommage, un audit différentiel vérifiera la fermeture
@@ -82,11 +83,11 @@ l’absence de vulnérabilité. Ce bilan n’est pas une certification.
 
 ## Remédiation S2 du 10 décembre 2026
 
-S2 est implémenté localement depuis `317d1db`. Le tableau ci-dessous
+S2 a été implémenté depuis `317d1db` et publié sur `dev` à `c4f0135`. Le tableau ci-dessous
 actualise le suivi. Les constats et résultats de l’audit initial restent
 consignés ci-dessus.
 
-| Constat | État du correctif local |
+| Constat | État du correctif S2 |
 | --- | --- |
 | APP-01 | L’écriture exige une progression reconnue ou une destination encore absente. Les cas étrangers et ambigus sont protégés. |
 | APP-03 | Les lectures de stockage contrôlent le type, l’identité et les limites de 16 Mio et 64 Kio. Les autres entrées relèvent de S4. |
@@ -111,7 +112,24 @@ d’APP-01. APP-01, APP-03 pour le stockage, RST-01 et les trois corrections
 S2-ACL-01, S2-TUI-01 et S2-TUI-02 sont acceptés comme corrigés. APP-04 et
 RST-02 sont réduits. Leurs risques résiduels sont acceptés dans le modèle
 local à un seul écrivain. La validation native NetBSD et S2-PORT-01
-relèvent de P5. L’intégration Git dans `dev` reste à effectuer par le
-mainteneur.
+relèvent de P5. Le mainteneur a publié `dev` à `c4f0135` et supprimé la
+branche de travail de S2.
 [Décision](DECISIONS.md#2026-12-10--acceptation-définitive-de-s2) ·
 [Complément S2 et preuves](STORAGE_WRITE_SAFETY.md#complément-après-revue-indépendante).
+
+## Remédiation S3 du 10 décembre 2026
+
+Les parcours TUI de réponse et de filtrage ont déclenché `pbpaste` sur la
+base synthétique. Le correctif les remplace par la réception du collage
+encadré du terminal. Le test PTY exécute les commandes effectivement
+retournées par les modèles et les sentinelles n’observent plus
+d’invocation. Le graphe Go contient toujours `atotto/clipboard` via
+Bubbles. Le mainteneur valide les preuves RED → GREEN et le collage
+natif sous PTY, accepte la dépendance transitive et clôt APP-02. La
+recette physique Ghostty est facultative et n’a pas été réalisée.
+
+APP-03 reste ouvert sur la réception terminal et les autres entrées
+hors stockage. L’ouverture fragmentée du collage encadré dans Bubble Tea
+ainsi que la mémoire et la durée de réception sont reportées à S4, qui
+traite aussi APP-05. Les alertes historiques des
+scanners restent consignées. [Rapport S3](CLIPBOARD_SAFETY.md).

@@ -3,6 +3,7 @@ package app
 import (
 	"bufio"
 	"bytes"
+	"io"
 	"os"
 	"path/filepath"
 	"regexp"
@@ -367,7 +368,7 @@ func TestReadKeySequenceUsesRawReaderForTerminalInput(t *testing.T) {
 	})
 	defer restoreTerminal()
 	called := false
-	restoreRaw := stubRawKeyReader(func(file *os.File) (string, error) {
+	restoreRaw := stubRawKeyReader(func(file *os.File, _ io.Writer) (string, error) {
 		called = true
 		if file != os.Stdin {
 			t.Fatalf("raw reader received %v, want os.Stdin", file)
@@ -929,7 +930,7 @@ func stubTerminalDetector(fn func(uintptr) bool) func() {
 	}
 }
 
-func stubRawKeyReader(fn func(*os.File) (string, error)) func() {
+func stubRawKeyReader(fn func(*os.File, io.Writer) (string, error)) func() {
 	previous := readRawKeyFromTerminal
 	readRawKeyFromTerminal = fn
 	return func() {

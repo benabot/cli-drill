@@ -33,6 +33,7 @@ type preferencesScreen struct {
 func newPreferencesScreen(opts Options, delegate list.DefaultDelegate) preferencesScreen {
 	delegate.ShowDescription = false
 	menu := list.New(nil, delegate, 76, 16)
+	menu.FilterInput.KeyMap.Paste.SetEnabled(false)
 	menu.Title = opts.Messages.Home().Preferences.Title
 	menu.Styles.Title = newTUIStyles().ScreenTitle
 	menu.SetShowStatusBar(false)
@@ -176,9 +177,6 @@ func (m *model) openPreferences() {
 }
 
 func (m model) updatePreferences(msg tea.KeyMsg) (tea.Model, tea.Cmd) {
-	if msg.Paste {
-		return m, nil
-	}
 	switch msg.String() {
 	case "ctrl+c", "q":
 		return m, tea.Quit

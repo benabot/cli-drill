@@ -6,9 +6,14 @@ import (
 	"time"
 
 	"github.com/benabot/cli-drill/internal/exercise"
+	"github.com/benabot/cli-drill/internal/i18n"
+	"github.com/charmbracelet/x/ansi"
 )
 
 const escapeGap = 50 * time.Millisecond
+const capturePasteStartGap = time.Second
+
+var errIncompleteCapturePaste = errors.New("incomplete bracketed paste")
 
 // A zero wait blocks for a key. A positive wait returns EOF on an inter-byte
 // timeout. An empty key means the input was consumed but isn't a drill answer.
@@ -70,11 +75,21 @@ func readCaptureEscape(next func(time.Duration) (byte, error)) (string, error) {
 }
 
 func readCaptureCSI(next func(time.Duration) (byte, error), csi, unmodified bool) (string, error) {
-	const pasteStart = "200~"
+	pasteStart := ansi.BracketedPasteStart[2:]
 	const plainPress = "1;1:1"
 	var prefix [len(plainPress)]byte
 	for i := 0; ; i++ {
-		b, err := next(escapeGap)
+		// Once CSI starts, allow a slower delivery of a possible paste
+		// opener. A timeout on that prefix must stop this capture.
+		possiblePaste := csi && i < len(pasteStart) && string(prefix[:i]) == pasteStart[:i]
+		wait := escapeGap
+		if possiblePaste {
+			wait = capturePasteStartGap
+		}
+		b, err := next(wait)
+		if possiblePaste && errors.Is(err, io.EOF) {
+			return "", incompleteCapturePaste()
+		}
 		if err != nil {
 			return "", err
 		}
@@ -118,10 +133,15 @@ func discardCaptureString(next func(time.Duration) (byte, error), osc bool) erro
 }
 
 func discardCapturePaste(next func(time.Duration) (byte, error)) error {
-	const end = "\x1b[201~"
+	const end = ansi.BracketedPasteEnd
 	matched := 0
 	for {
-		b, err := next(escapeGap)
+		// A paused paste still owns the input. Keep draining with no
+		// per-byte timeout and allow the terminal reader to handle signals.
+		b, err := next(0)
+		if errors.Is(err, io.EOF) {
+			return incompleteCapturePaste()
+		}
 		if err != nil {
 			return err
 		}
@@ -136,6 +156,10 @@ func discardCapturePaste(next func(time.Duration) (byte, error)) error {
 			matched = 0
 		}
 	}
+}
+
+func incompleteCapturePaste() error {
+	return terminalOperationError{kind: i18n.CapturePasteIncomplete, cause: errIncompleteCapturePaste}
 }
 
 func capturedKeyLabel(key string) string {

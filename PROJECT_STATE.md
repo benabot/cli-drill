@@ -78,7 +78,7 @@ diffusion publique. APP-01 était le défaut d’intégrité prioritaire relevé
 autres risques concernent notamment la concurrence du stockage, le
 presse-papiers, les entrées et diagnostics et les chemins XDG.
 
-## S2 — Sécurisation des écritures et du stockage, acceptée
+## S2 — Sécurisation des écritures et du stockage, intégrée et publiée
 
 Sur `fix/storage-write-safety` depuis `317d1db`, l’écriture et le reset
 exigent le format v1 émis par les sérialiseurs historiques. Les statistiques
@@ -101,12 +101,28 @@ Le 10 décembre 2026, le mainteneur a accepté S2 et l’architecture
 restent réduits et leurs risques résiduels sont acceptés dans le modèle
 local à un seul écrivain. Le mainteneur accepte l’absence du RED de bout
 en bout d’APP-01. La validation native NetBSD et S2-PORT-01 restent
-différés à P5. L’intégration dans `dev` reste à effectuer par le mainteneur.
-S3 est la prochaine mission après cette intégration. S4 reste à traiter
-avant diffusion.
+différés à P5. Le mainteneur a intégré S2 et publié `dev` à `c4f0135`, puis
+supprimé sa branche de travail.
 [Décision d’acceptation](docs/DECISIONS.md#2026-12-10--acceptation-définitive-de-s2) ·
 [Bilan de l’audit](docs/SECURITY_AUDIT.md) ·
 [Backlog de remédiation](TODO.md#remédiation-de-sécurité).
+
+## S3 — Collage du terminal, accepté pour intégration
+
+Sur `fix/clipboard-safety` depuis `c4f0135`, les deux chemins d’accès au
+presse-papiers (réponse et filtre TUI) sont fermés localement. La TUI
+reçoit les collages encadrés du terminal, contrôle l’insertion entière
+et conserve les raccourcis de capture réelle. La capture écarte les
+collages encadrés même quand le contenu ou la fin arrive en plusieurs fois.
+
+Le mainteneur accepte S3 pour intégration dans `dev`. APP-02 est corrigé.
+Les preuves RED → GREEN et le collage natif sous PTY macOS ARM64 sont
+validés. La dépendance transitive `atotto/clipboard` est acceptée.
+La recette physique Ghostty est facultative et n’a pas été réalisée.
+Après intégration de S3, la prochaine mission est S4 (APP-03 pour le
+parseur Bubble Tea), qui couvre l’ouverture fragmentée du collage
+encadré ainsi que la mémoire et la durée de réception.
+[Rapport S3](docs/CLIPBOARD_SAFETY.md).
 
 ## P4.3 — Transition vers Clisati, planifiée
 

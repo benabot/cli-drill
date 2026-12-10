@@ -103,12 +103,10 @@ func TestTUICorrectionWithHistoricalExercises(t *testing.T) {
 func TestTUIRejectsMultilinePasteBeforeSanitizing(t *testing.T) {
 	for _, tc := range []struct {
 		name, text string
-		clipboard  bool
 	}{
-		{"terminal LF", "fd -t d\n| fzf", false},
-		{"terminal CR", "fd -t d\r| fzf", false},
-		{"terminal CRLF", "fd -t d\r\n| fzf", false},
-		{"clipboard LF", "fd -t d\n| fzf", true},
+		{"terminal LF", "fd -t d\n| fzf"},
+		{"terminal CR", "fd -t d\r| fzf"},
+		{"terminal CRLF", "fd -t d\r\n| fzf"},
 	} {
 		t.Run(tc.name, func(t *testing.T) {
 			path := recordingPath(t)
@@ -117,11 +115,7 @@ func TestTUIRejectsMultilinePasteBeforeSanitizing(t *testing.T) {
 			ch.Items[0].Answer.Primary = "fd -t d | fzf"
 			m := startTestTraining(t, newModel(Options{Chapters: []chapter.Chapter{ch}, ProgressPath: path}))
 			m.input.SetValue("fd -t d | fzf")
-			var message tea.Msg = tea.KeyMsg{Type: tea.KeyRunes, Runes: []rune(tc.text), Paste: true}
-			if tc.clipboard {
-				message = trainingPasteMsg{text: tc.text}
-			}
-			updated, _ := m.Update(message)
+			updated, _ := m.Update(terminalPaste(tc.text))
 			m = updated.(model)
 			if m.input.Value() != "fd -t d | fzf" || m.input.Err == nil || !strings.Contains(m.View(), "single line") {
 				t.Fatalf("paste changed input or warning is absent: %q / %v", m.input.Value(), m.input.Err)
@@ -133,11 +127,7 @@ func TestTUIRejectsMultilinePasteBeforeSanitizing(t *testing.T) {
 			if got, err := os.ReadFile(path); err != nil || string(got) != recordingHistory {
 				t.Fatalf("rejected paste changed original progress: %s (%v)", got, err)
 			}
-			message = tea.KeyMsg{Type: tea.KeyRunes, Runes: []rune(" "), Paste: true}
-			if tc.clipboard {
-				message = trainingPasteMsg{text: " "}
-			}
-			updated, _ = m.Update(message)
+			updated, _ = m.Update(terminalPaste(" "))
 			m = updated.(model)
 			m = press(t, m, tea.KeyEnter)
 			assertSavedRecording(t, path, 1, 1, "text/simple-shell-sim")

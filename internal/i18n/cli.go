@@ -96,6 +96,7 @@ const (
 	RestoreTerminalFailed
 	CaptureInterrupted
 	CaptureNotAvailable
+	CapturePasteIncomplete
 )
 
 func (c Catalog) Diagnostic(kind Diagnostic, value, context string) string {
@@ -161,6 +162,8 @@ func (c Catalog) Diagnostic(kind Diagnostic, value, context string) string {
 			return c.CaptureUnavailable()
 		case CaptureInterrupted:
 			return fmt.Sprintf("capture clavier interrompue (%s)", value)
+		case CapturePasteIncomplete:
+			return "capture arrêtée après un collage incomplet"
 		}
 	}
 	switch kind {
@@ -222,6 +225,8 @@ func (c Catalog) Diagnostic(kind Diagnostic, value, context string) string {
 		return c.CaptureUnavailable()
 	case CaptureInterrupted:
 		return fmt.Sprintf("keyboard capture interrupted (%s)", value)
+	case CapturePasteIncomplete:
+		return "capture stopped after an incomplete paste"
 	default:
 		return fmt.Sprintf("%s failed", value)
 	}

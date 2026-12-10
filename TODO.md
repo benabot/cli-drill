@@ -4,8 +4,8 @@
 acceptée, intégrée et publiée sur `dev` à `d366138`. P4.2 a été
 acceptée, intégrée et publiée sur `dev` à `af762ba`. Le correctif de
 reset (S1) a été accepté, intégré et publié sur `dev` à `317d1db`.
-S2 est accepté. Le mainteneur doit encore l’intégrer dans `dev`.
-S3 suivra cette intégration.
+S2 est accepté, intégré et publié sur `dev` à `c4f0135`.
+S3 est accepté pour intégration dans `dev`. S4 suivra cette intégration.
 [Validation bilingue](docs/P34_BILINGUAL_VALIDATION.md) ·
 [Rapport P4.1](docs/P41_LEGACY_REFERENCES.md) ·
 [Rapport P4.2](docs/P42_RELEASE_CONSISTENCY.md).
@@ -343,7 +343,7 @@ de préparation déjà réalisées.
 | Moment | Travaux et conditions |
 | --- | --- |
 | Préparation commune | Mettre en œuvre la licence MIT choisie et qualifier les cibles de distribution, auditer les références V1, inventorier les textes et concevoir la localisation. |
-| Ordre des prochains lots | Intégrer S2, puis engager S3. P4.3 prépare P5 et P6 sous l’identité Clisati. S3 et S4 sont à traiter avant diffusion. |
+| Ordre des prochains lots | Intégrer S3, puis engager S4 avant diffusion. P4.3 prépare P5 et P6 sous l’identité Clisati. |
 | Version candidate | P3.4 et P4.2 sont acceptées. Valider le renommage en P4.3, tester les artefacts P5 et vérifier P6 sur les parcours et la version distribués. |
 | Lancement | La release publique bilingue exige traductions et recettes validées, binaires installables et vérifiés, README fidèle, Wiki EN/FR, licence et contribution. Les annonces suivent un essai complet de découverte, d'installation et de première séance. Publication et communication sur autorisation explicite. |
 
@@ -525,18 +525,25 @@ choisir le français figurent dans les notes de version P5.
   du RED expérimental de bout en bout pour APP-01. S2-ACL-01, S2-TUI-01 et
   S2-TUI-02 sont corrigés. La validation native NetBSD et S2-PORT-01
   relèvent de P5. [Décision](docs/DECISIONS.md#2026-12-10--acceptation-définitive-de-s2).
-- [ ] **S2 — Intégration.** Le mainteneur intègre le lot dans `dev`.
-- [ ] **S3 — Sécurisation du presse-papiers** (`fix/clipboard-safety`),
-  prochaine mission après l’intégration de S2, avant diffusion. Traiter
-  APP-02 en évaluant le retrait ou le remplacement
-  de la dépendance externe et le collage natif du terminal. Borner la
-  taille et la durée, préserver l’ergonomie multiplateforme et tester en
-  environnement isolé.
+- [x] **S2 — Intégration et publication.** Le mainteneur a publié `dev` à
+  `c4f0135` et supprimé la branche de travail S2.
+- [x] **S3 — Correctif et validation locale** (`fix/clipboard-safety`).
+  APP-02 corrigé par le collage natif encadré et la suppression des accès
+  applicatifs au presse-papiers. La TUI borne l’insertion et la capture
+  rejette les collages encadrés. [Preuves et limites](docs/CLIPBOARD_SAFETY.md).
+- [x] **S3 — Acceptation.** Preuves RED → GREEN, collage natif sous PTY et
+  dépendance transitive `atotto/clipboard` acceptés. Recette physique
+  Ghostty facultative, non réalisée.
+- [ ] **S3 — Intégration dans `dev` et publication par le mainteneur.**
 - [ ] **S4 — Robustesse des entrées et diagnostics**
-  (`fix/input-diagnostics-safety`), avant diffusion. Traiter le reste
+  (`fix/input-diagnostics-safety`), prochaine mission après intégration de
+  S3, avant diffusion. Traiter le reste
   d’APP-03 et APP-05, borner les entrées volumineuses et filtrer les
   caractères de contrôle dans les diagnostics. Prévoir des tests de
-  robustesse et du fuzzing ciblé.
+  robustesse et du fuzzing ciblé. Couvrir le cadrage d’une ouverture de
+  collage fragmentée dans Bubble Tea et borner la mémoire et la durée de
+  réception avant la livraison d’un événement. Examiner aussi la CLI
+  textuelle et la récupération après une trame incomplète.
 
 ### P4.3 — Renommage et identité Clisati
 

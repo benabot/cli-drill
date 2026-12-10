@@ -13,32 +13,36 @@ type InterfaceText struct {
 	OtherLevels, NoEligible, AllAcquired, CaptureMode, ModulesHelp           string
 	BasedOnFilters, HistoryRetained, ToReview, YourAnswer, EmptyAnswer       string
 	Help, HelpBody, DetailFooter, Continue, Review, Finish                   string
-	ClipboardFailed                                                          string
+	PasteWithTerminal, PasteUnavailable, PasteControls                       string
 }
 
 func (c Catalog) UI() InterfaceText {
 	if c.french {
 		return InterfaceText{
-			ClipboardFailed: "Impossible de lire le presse-papiers",
-			Actions:         "Actions", Tagline: "Apprendre le terminal par la pratique.", FilterPrompt: "Filtre : ", NoChapters: "Aucun chapitre disponible.", NoMatches: "Aucun chapitre correspondant.",
+			PasteWithTerminal: "Colle avec le raccourci de ton terminal.",
+			PasteUnavailable:  "Collage indisponible ici.",
+			PasteControls:     "Collage refusé : caractères de contrôle.",
+			Actions:           "Actions", Tagline: "Apprendre le terminal par la pratique.", FilterPrompt: "Filtre : ", NoChapters: "Aucun chapitre disponible.", NoMatches: "Aucun chapitre correspondant.",
 			NoChapter: "Aucun chapitre sélectionné.", NoExercise: "Aucun exercice disponible.", Session: "Ma séance", Progress: "Ma progression", CurrentProgress: "Progression actuelle", GlobalHistory: "Historique global",
 			Question: "Question", Choices: "Choix", Answer: "Réponse", Explanation: "Explication", Chapter: "Chapitre", Training: "Entraînement",
 			OtherLevels: "Autres niveaux", NoEligible: "Aucun exercice éligible à ce niveau.", AllAcquired: "Tous les exercices de ce filtre sont acquis. Choisis Réviser avec m, ou le parcours intégral avec a.", CaptureMode: "Capture réelle des raccourcis dans un mode dédié.",
 			ModulesHelp:    "Depuis l’accueil, ouvre Préférences (p), active les modules avec Entrée puis enregistre avec s.",
 			BasedOnFilters: "Selon le niveau et les modules activés", HistoryRetained: "Les acquis restent dans l’historique après désactivation d’un module.", ToReview: "À revoir", YourAnswer: "Ta réponse : ", EmptyAnswer: "(vide)",
-			Help: "Aide", HelpBody: "enter sélectionner/démarrer\nj/k ou flèches naviguer dans les listes\n/ rechercher dans les chapitres\nPgUp/PgDn lire les contenus longs\nesc retour\ng accueil\nq quitter",
+			Help: "Aide", HelpBody: "enter sélectionner/démarrer\nj/k ou flèches naviguer dans les listes\n/ chercher ou coller dans le filtre\nPgUp/PgDn lire les contenus longs\nesc retour\ng accueil\nq quitter",
 			DetailFooter: "d Niveau · m Mode · a Format", Continue: "c Continuer", Review: "r Revoir mes erreurs", Finish: "q Terminer",
 		}
 	}
 	return InterfaceText{
-		ClipboardFailed: "Could not read clipboard",
-		Actions:         "Actions", Tagline: "Learn the terminal by doing.", FilterPrompt: "Filter: ", NoChapters: "No chapters available.", NoMatches: "No matching chapters.",
+		PasteWithTerminal: "Paste with your terminal shortcut.",
+		PasteUnavailable:  "Paste is unavailable here.",
+		PasteControls:     "Paste rejected: control characters.",
+		Actions:           "Actions", Tagline: "Learn the terminal by doing.", FilterPrompt: "Filter: ", NoChapters: "No chapters available.", NoMatches: "No matching chapters.",
 		NoChapter: "No chapter selected.", NoExercise: "No exercise available.", Session: "My session", Progress: "My progress", CurrentProgress: "Current progress", GlobalHistory: "Overall history",
 		Question: "Question", Choices: "Choices", Answer: "Answer", Explanation: "Explanation", Chapter: "Chapter", Training: "Training",
 		OtherLevels: "Other levels", NoEligible: "No eligible exercises at this difficulty.", AllAcquired: "All exercises in this filter are acquired. Choose Review with m, or the full chapter with a.", CaptureMode: "Live shortcut capture in a dedicated mode.",
 		ModulesHelp:    "From the home screen, open Preferences (p), enable modules with Enter, then save with s.",
 		BasedOnFilters: "Based on difficulty and enabled modules", HistoryRetained: "Acquired exercises remain in history after disabling a module.", ToReview: "To review", YourAnswer: "Your answer: ", EmptyAnswer: "(empty)",
-		Help: "Help", HelpBody: "enter select/start\nj/k or arrows move in lists\n/ search in chapters\nPgUp/PgDn read long content\nesc back\ng home\nq quit",
+		Help: "Help", HelpBody: "enter select/start\nj/k or arrows move in lists\n/ search or paste in chapter filter\nPgUp/PgDn read long content\nesc back\ng home\nq quit",
 		DetailFooter: "d Difficulty · m Mode · a Format", Continue: "c Continue", Review: "r Review mistakes", Finish: "q Finish",
 	}
 }
@@ -245,9 +249,16 @@ func (c Catalog) ProgressProblem(saving bool, err error) string {
 }
 func (c Catalog) PasteRejected() string {
 	if c.french {
-		return "Collage refusé : saisis la réponse sur une seule ligne."
+		return "Collage refusé : saisis le texte sur une seule ligne."
 	}
-	return "Paste rejected: enter the answer on a single line."
+	return "Paste rejected: enter the text on a single line."
+}
+
+func (c Catalog) PasteTooLong(runes, bytes int) string {
+	if c.french {
+		return fmt.Sprintf("Collage refusé : limite du champ de %d caractères et %d octets.", runes, bytes)
+	}
+	return fmt.Sprintf("Paste rejected: field limit of %d characters and %d bytes.", runes, bytes)
 }
 func (c Catalog) SessionInterrupted() string {
 	if c.french {
@@ -282,9 +293,9 @@ type CaptureText struct{ Waiting, Help, HelpAction, HideHelpAction, Quit, Next, 
 
 func (c Catalog) Capture() CaptureText {
 	if c.french {
-		return CaptureText{Waiting: "En attente d’une touche…", Help: "Aide : appuie sur le raccourci demandé. Les touches ordinaires comptent comme réponses.", HelpAction: "h aide", HideHelpAction: "h masquer l’aide", Quit: "Esc quitter", Next: "Enter suivant", Retry: "r réessayer", SolutionAction: "s solution", Received: "Reçu :", Solution: "Solution :", NotYet: "Pas encore.", Backspace: "DEL (Retour arrière)"}
+		return CaptureText{Waiting: "En attente d’une touche…", Help: "Aide : appuie sur le raccourci demandé. Les touches ordinaires comptent comme réponses. Les collages signalés par le terminal sont ignorés.", HelpAction: "h aide", HideHelpAction: "h masquer l’aide", Quit: "Esc quitter", Next: "Enter suivant", Retry: "r réessayer", SolutionAction: "s solution", Received: "Reçu :", Solution: "Solution :", NotYet: "Pas encore.", Backspace: "DEL (Retour arrière)"}
 	}
-	return CaptureText{Waiting: "Waiting for key...", Help: "Help: press the requested shortcut. Normal keys count as answers.", HelpAction: "h help", HideHelpAction: "h hide help", Quit: "Esc quit", Next: "Enter next", Retry: "r retry", SolutionAction: "s solution", Received: "Received:", Solution: "Solution:", NotYet: "Not yet.", Backspace: "DEL (Backspace)"}
+	return CaptureText{Waiting: "Waiting for key...", Help: "Help: press the requested shortcut. Normal keys count as answers. Pastes marked by the terminal are ignored.", HelpAction: "h help", HideHelpAction: "h hide help", Quit: "Esc quit", Next: "Enter next", Retry: "r retry", SolutionAction: "s solution", Received: "Received:", Solution: "Solution:", NotYet: "Not yet.", Backspace: "DEL (Backspace)"}
 }
 func (c Catalog) CapturePosition(index, total int) string {
 	if c.french {

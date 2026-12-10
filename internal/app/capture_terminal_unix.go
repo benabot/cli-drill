@@ -12,13 +12,14 @@ import (
 	"time"
 
 	"github.com/benabot/cli-drill/internal/i18n"
+	"github.com/charmbracelet/x/ansi"
 	"github.com/charmbracelet/x/term"
 	"golang.org/x/sys/unix"
 )
 
 const rawCaptureSupported = true
 
-func readRawKey(file *os.File) (_ string, result error) {
+func readRawKey(file *os.File, out io.Writer) (_ string, result error) {
 	signals := make(chan os.Signal, 1)
 	signal.Notify(signals, os.Interrupt, syscall.SIGTERM, syscall.SIGHUP, syscall.SIGQUIT, syscall.SIGTSTP)
 	defer func() {
@@ -30,6 +31,17 @@ func readRawKey(file *os.File) (_ string, result error) {
 		default:
 		}
 	}()
+
+	if writerIsTerminal(out) && os.Getenv("TERM") != "dumb" {
+		defer func() {
+			if _, err := io.WriteString(out, ansi.ResetBracketedPasteMode); err != nil {
+				result = errors.Join(result, terminalOperationError{kind: i18n.RestoreTerminalFailed, cause: err})
+			}
+		}()
+		if _, err := io.WriteString(out, ansi.SetBracketedPasteMode); err != nil {
+			return "", terminalOperationError{kind: i18n.RawCaptureFailed, cause: err}
+		}
+	}
 
 	fd := file.Fd()
 	state, err := term.MakeRaw(fd)

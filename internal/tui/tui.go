@@ -2,11 +2,9 @@ package tui
 
 import (
 	"errors"
-	"fmt"
 	"io"
 	"strings"
 
-	"github.com/atotto/clipboard"
 	"github.com/benabot/cli-drill/internal/chapter"
 	"github.com/benabot/cli-drill/internal/exercise"
 	"github.com/benabot/cli-drill/internal/i18n"
@@ -109,17 +107,6 @@ type Result struct {
 	Language       string
 }
 
-// Keep the clipboard's raw text until it passes the same checks as terminal paste.
-type trainingPasteMsg struct {
-	text string
-	err  error
-}
-
-func pasteTrainingAnswer() tea.Msg {
-	text, err := clipboard.ReadAll()
-	return trainingPasteMsg{text: text, err: err}
-}
-
 type listItem struct {
 	action            homeAction
 	title             string
@@ -194,6 +181,7 @@ type model struct {
 	detailAll          bool
 	detailScope        chapter.ExerciseScope
 	browserNotice      string
+	pasteNotice        string
 	captureUnavailable bool
 	session            chapter.Chapter
 	visit              chapter.Visit
@@ -240,6 +228,7 @@ func newModel(opts Options) model {
 		BorderForeground(lipgloss.Color("177"))
 
 	home := list.New(homeItems(opts.Messages), delegate, 80, 24)
+	home.FilterInput.KeyMap.Paste.SetEnabled(false)
 	home.Title = opts.Messages.UI().Actions
 	home.SetShowStatusBar(false)
 	home.SetFilteringEnabled(false)
@@ -258,12 +247,14 @@ func newModel(opts Options) model {
 	chapterDelegate.Styles.SelectedDesc = chapterDelegate.Styles.SelectedDesc.
 		Foreground(secondary).BorderForeground(accent)
 	chapterList := list.New(nil, chapterDelegate, 80, 20)
+	chapterList.FilterInput.KeyMap.Paste.SetEnabled(false)
 	chapterList.SetShowTitle(false)
 	chapterList.FilterInput.Prompt = opts.Messages.UI().FilterPrompt
 	chapterList.SetShowStatusBar(false)
 	chapterList.SetShowHelp(false)
 
 	input := textinput.New()
+	input.KeyMap.Paste.SetEnabled(false)
 	input.Focus()
 
 	localProgress, progressErr := loadProgress(opts.ProgressPath)
@@ -292,16 +283,17 @@ func (m model) Init() tea.Cmd {
 
 func (m model) Update(msg tea.Msg) (tea.Model, tea.Cmd) {
 	switch msg := msg.(type) {
-	case trainingPasteMsg:
-		if m.screen != screenTraining || m.answerState != answerPending || m.isMultipleChoice() {
-			return m, nil
-		}
-		if msg.err != nil {
-			m.input.Err = fmt.Errorf("%s: %w", m.messages.UI().ClipboardFailed, msg.err)
-			return m, nil
-		}
-		return m.Update(tea.KeyMsg{Type: tea.KeyRunes, Runes: []rune(msg.text), Paste: true})
 	case tea.KeyMsg:
+		if msg.Paste {
+			return m.updateTerminalPaste(msg)
+		}
+		m.pasteNotice = ""
+		if msg.Type == tea.KeyCtrlV && !msg.Alt {
+			if m.editingAnswer() || m.editingChapterFilter() {
+				m.pasteNotice = m.messages.UI().PasteWithTerminal
+			}
+			return m, nil
+		}
 		switch msg.Type {
 		case tea.KeyPgUp:
 			if m.scroll(-1) {
@@ -316,7 +308,7 @@ func (m model) Update(msg tea.Msg) (tea.Model, tea.Cmd) {
 			return m.updatePreferences(msg)
 		}
 		if m.screen == screenChapters && msg.String() != "ctrl+c" {
-			if m.chapterList.FilterState() == list.Filtering {
+			if m.editingChapterFilter() {
 				m.scrollOffset = 0
 				var cmd tea.Cmd
 				m.chapterList, cmd = m.chapterList.Update(msg)
@@ -350,7 +342,7 @@ func (m model) Update(msg tea.Msg) (tea.Model, tea.Cmd) {
 			return m, nil
 		}
 		if m.screen == screenTraining {
-			if m.answerState == answerPending && !m.isMultipleChoice() && msg.Type == tea.KeyRunes && strings.ContainsAny(string(msg.Runes), "\r\n") {
+			if m.editingAnswer() && msg.Type == tea.KeyRunes && strings.ContainsAny(string(msg.Runes), "\r\n") {
 				m.input.Err = errors.New(m.messages.PasteRejected())
 				return m, nil
 			}
@@ -362,22 +354,16 @@ func (m model) Update(msg tea.Msg) (tea.Model, tea.Cmd) {
 				return m, nil
 			case "enter":
 				return m.handleEnter()
-			case "ctrl+v":
-				if m.answerState == answerPending && !m.isMultipleChoice() {
-					return m, pasteTrainingAnswer
-				}
 			}
 			if m.answerState == answerPending {
 				if m.isMultipleChoice() {
-					if !msg.Paste {
-						switch msg.String() {
-						case "up", "k":
-							m.choiceIndex = max(0, m.choiceIndex-1)
-							m.focusChoice()
-						case "down", "j":
-							m.choiceIndex = max(0, min(len(m.currentItem().Choices)-1, m.choiceIndex+1))
-							m.focusChoice()
-						}
+					switch msg.String() {
+					case "up", "k":
+						m.choiceIndex = max(0, m.choiceIndex-1)
+						m.focusChoice()
+					case "down", "j":
+						m.choiceIndex = max(0, min(len(m.currentItem().Choices)-1, m.choiceIndex+1))
+						m.focusChoice()
 					}
 					return m, nil
 				}
@@ -387,11 +373,11 @@ func (m model) Update(msg tea.Msg) (tea.Model, tea.Cmd) {
 			}
 			return m, nil
 		}
-		if m.screen == screenHome && !msg.Paste && msg.String() == "p" {
+		if m.screen == screenHome && msg.String() == "p" {
 			m.openPreferences()
 			return m, nil
 		}
-		if m.screen == screenChapterDetail && !msg.Paste && m.changeSessionChoice(msg.String()) {
+		if m.screen == screenChapterDetail && m.changeSessionChoice(msg.String()) {
 			m.scrollOffset = 0
 			return m, nil
 		}

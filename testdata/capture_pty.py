@@ -54,7 +54,9 @@ class Capture:
 
     def send(self, value, raw=True):
         self.wait(lambda: self.is_raw() == raw)
-        os.write(self.master, value)
+        remaining = memoryview(value)
+        while remaining:
+            remaining = remaining[os.write(self.master, remaining):]
 
     def finish(self):
         self.wait(lambda: self.process.poll() is not None)
@@ -76,6 +78,12 @@ class Capture:
 def session(binary, difficulty="beginner", all_exercises=False, chapter_id="01-raccourcis-terminal", language=None, preferences_may_change=False):
     with tempfile.TemporaryDirectory(prefix="cli-drill-capture-") as temp:
         progress = Path(temp) / "progress.json"
+        marker = Path(temp) / "clipboard-called"
+        for name in ("pbpaste", "pbcopy", "xclip", "xsel", "wl-paste", "wl-copy",
+                     "termux-clipboard-get", "termux-clipboard-set", "powershell.exe", "clip.exe"):
+            sentinel = Path(temp) / name
+            sentinel.write_text('#!/bin/sh\nprintf "%s\\n" "${0##*/}" >> "$CLIPBOARD_SENTINEL"\nprintf synthetic-clipboard\n')
+            sentinel.chmod(0o700)
         preferences = Path(temp) / "cli-drill" / "preferences.json"
         if language is not None:
             preferences.parent.mkdir()
@@ -92,10 +100,12 @@ def session(binary, difficulty="beginner", all_exercises=False, chapter_id="01-r
         process = subprocess.Popen(
             args,
             stdin=slave, stdout=slave, stderr=slave,
-            env={"XDG_DATA_HOME": temp, "TERM": "xterm-256color", "NO_COLOR": "1"},
+            env={"HOME": temp, "XDG_DATA_HOME": temp, "XDG_CONFIG_HOME": temp, "XDG_STATE_HOME": temp,
+                 "PATH": temp, "CLIPBOARD_SENTINEL": str(marker), "TERM": "xterm-256color", "NO_COLOR": "1"},
         )
         capture = Capture(process, master, slave, progress, chapter_id)
         capture.preferences = preferences
+        capture.clipboard_marker = marker
         try:
             yield capture
             if not preferences_may_change:
@@ -285,6 +295,132 @@ def check_tui_full_count(binary):
     print("OK TUI: full beginner session displays Exercise 1/12")
 
 
+def check_clipboard_processes(binary):
+    observed = {}
+    for route in ("answer", "filter"):
+        with session(binary, difficulty=None, chapter_id="00-premiers-pas") as terminal:
+            terminal.expect("Start training")
+            terminal.send(b"\r" if route == "answer" else b"\x1b[B\r")
+            if route == "answer":
+                terminal.expect("Print the current working directory")
+            else:
+                terminal.expect("/ search")
+                terminal.send(b"/")
+                terminal.expect("type to filter")
+            terminal.send(b"\x16")
+            # Wait for the clipboard command on the base, or the guidance after the fix.
+            terminal.wait(lambda: terminal.clipboard_marker.exists() or b"Paste with your terminal" in terminal.pending)
+            if terminal.clipboard_marker.exists():
+                observed[route] = terminal.clipboard_marker.read_text().splitlines()
+            terminal.send(b"\x03")
+            assert terminal.finish() == 0
+            terminal.assert_score(0, 0)
+    assert not observed, observed
+    print("OK TUI: Ctrl+V in the answer and chapter filter launched no clipboard command")
+
+
+def check_capture_paste(binary):
+    start, end = b"\x1b[200~", b"\x1b[201~"
+    with session(binary) as terminal:
+        terminal.expect("Waiting for key")
+        terminal.expect("\x1b[?2004h")
+        for fragments in ((start + end,), (start[:4], start[4:], b"\x02\r\n\x16h\x03\x1b[", b"20", b"1~"),
+                          (start, b"x" * 8192, end)):
+            for fragment in fragments:
+                terminal.send(fragment)
+                if len(fragments) > 1:
+                    time.sleep(0.12)  # Deliberately exceed the key escape inter-byte gap.
+            terminal.wait(lambda: b"Waiting for key" in terminal.pending or terminal.progress.exists())
+            terminal.assert_score(0, 0)
+            terminal.expect("Waiting for key")
+            terminal.expect("\x1b[?2004h")
+        terminal.send(b"\x02")
+        terminal.expect("Received: Ctrl+B")
+        terminal.expect("Correct.")
+        terminal.send(b"\x1b")
+        assert terminal.finish() == 0
+        terminal.assert_score(1, 1)
+    with session(binary) as terminal:
+        terminal.expect("Waiting for key")
+        terminal.expect("\x1b[?2004h")
+        terminal.send(start + b"\x02\x03")
+        time.sleep(0.12)
+        terminal.assert_score(0, 0)
+        terminal.process.send_signal(signal.SIGTERM)
+        terminal.expect("\x1b[?2004l")
+        terminal.expect("keyboard capture interrupted")
+        assert terminal.finish() == 128 + signal.SIGTERM
+        terminal.assert_score(0, 0)
+    for language, waiting, diagnostic in (
+        ("en", "Waiting for key", "capture stopped after an incomplete paste"),
+        ("fr", "En attente d’une touche", "capture arrêtée après un collage incomplet"),
+    ):
+        with session(binary, language=language) as terminal:
+            terminal.expect(waiting)
+            terminal.expect("\x1b[?2004h")
+            terminal.send(start[:4])
+            terminal.expect("\x1b[?2004l")
+            terminal.expect(diagnostic)
+            assert terminal.finish() == 1
+            terminal.assert_score(0, 0)
+    print("OK capture: empty, multiline, fragmented, large and interrupted pastes, then authentic key")
+
+
+def check_tui_terminal_paste(binary):
+    start, end = b"\x1b[200~", b"\x1b[201~"
+    with session(binary, difficulty=None, chapter_id="00-premiers-pas") as terminal:
+        terminal.expect("\x1b[?2004h")
+        terminal.expect("Start training")
+        terminal.send(start + b"q\r" + end)
+        terminal.expect("Paste is unavailable here.")
+        terminal.send(b"p")
+        terminal.expect("Default difficulty")
+        terminal.send(start + b"s\r" + end)
+        terminal.expect("Paste is unavailable here.")
+        terminal.send(b"\x1b")
+        terminal.expect("Start training")
+        terminal.send(b"\x1b[B\r")
+        terminal.expect("/ search")
+        terminal.send(b"/")
+        terminal.expect("type to filter")
+        terminal.send(start + b"00-premiers-")
+        time.sleep(0.12)
+        terminal.send(b"pas" + end[:3])
+        time.sleep(0.12)
+        terminal.send(end[3:])
+        terminal.expect("00-premiers-pas")
+        terminal.send(start + b"\r\n" + end)
+        terminal.expect("single line")
+        terminal.send(b"\r")
+        terminal.expect("esc clear filter")
+        terminal.send(b"\r")
+        terminal.expect("My session")
+        terminal.send(b"\r")
+        terminal.expect("Exercise 1/6")
+        terminal.send(start + b"pw")
+        time.sleep(0.12)
+        terminal.send(b"d" + end[:2])
+        time.sleep(0.12)
+        terminal.send(end[2:])
+        terminal.expect("pwd")
+        terminal.assert_score(0, 0)
+        terminal.send(start + b"\r\nls" + end)
+        terminal.expect("single line")
+        terminal.send(b"\r")
+        terminal.send(start + b"x" * 2048 + end)
+        terminal.expect("1024 characters")
+        terminal.assert_score(0, 0)
+        terminal.send(start + b" " + end)
+        terminal.send(b"\r")
+        terminal.expect("Correct.")
+        terminal.send(b"\x03")
+        terminal.expect("\x1b[?2004l")
+        assert terminal.finish() == 0
+        terminal.assert_score(1, 1)
+        assert not terminal.clipboard_marker.exists()
+    print("OK TUI: fragmented native paste, filter, refusals, explicit submission and no external command")
+
+
 def check_text_escape(binary):
     with session(binary, chapter_id="00-premiers-pas") as terminal:
         terminal.expect("Exercise 1/6")
@@ -313,7 +449,8 @@ def check_cli_localization(binary):
             preferences.parent.mkdir()
             preferences.write_text(json.dumps({"version": 1, "language": language}))
             original = preferences.read_bytes()
-            env = {"XDG_DATA_HOME": temp, "TERM": "dumb", "LANG": "fr_FR.UTF-8" if language == "en" else "en_US.UTF-8"}
+            env = {"HOME": temp, "XDG_DATA_HOME": temp, "XDG_CONFIG_HOME": temp, "XDG_STATE_HOME": temp,
+                   "TERM": "dumb", "LANG": "fr_FR.UTF-8" if language == "en" else "en_US.UTF-8"}
             for args, text, code in (
                 (["train", "--help"], "Utilisation:" if language == "fr" else "Usage:", 0),
                 (["train", "--unknown"], "option inconnue" if language == "fr" else "unknown flag", 1),
@@ -353,6 +490,7 @@ def check_tui_language_changes(binary):
         capture.progress.write_bytes(history)
         capture.send(b"p")
         capture.expect("Difficulté par défaut")
+        capture.send(b"\x16")
         capture.send(b"G")
         capture.expect("Langue: Français")
         capture.send(b"\r")
@@ -366,6 +504,8 @@ def check_tui_language_changes(binary):
         capture.send(b"\r")
         capture.expect("Unix first steps")
         capture.expect("Print the current working directory")
+        capture.send(b"\x16")
+        capture.expect("Paste with your terminal")
         capture.send(b"\x1b")
         capture.expect("My session")
         capture.send(b"g")
@@ -385,6 +525,8 @@ def check_tui_language_changes(binary):
         capture.send(b"\r")
         capture.expect("Premiers pas Unix")
         capture.expect("Affiche le chemin du répertoire")
+        capture.send(b"\x16")
+        capture.expect("Colle avec le raccourci")
         capture.send(b"\x1b")
         capture.expect("Ma séance")
         capture.send(b"g")
@@ -421,9 +563,19 @@ def check_tui_language_changes(binary):
         capture.send(b"\x1b")
         capture.expect("Session interrompue.")
         capture.expect("Commencer")
+        capture.send(b"\x16")
+        capture.send(b"\x1b[B\r")
+        capture.expect("/ rechercher")
+        capture.send(b"/")
+        capture.expect("saisir pour filtrer")
+        capture.send(b"\x16")
+        capture.expect("Colle avec le raccourci")
+        capture.send(b"\x1b")
+        capture.expect("/ rechercher")
         capture.send(b"q")
         assert capture.finish() == 0
         assert capture.progress.read_bytes() == history
+        assert not capture.clipboard_marker.exists()
     print("OK TUI FR → EN → FR: immediate switch, cancel, failed save, capture and return, unchanged progress")
 
 
@@ -455,3 +607,6 @@ if __name__ == "__main__":
     check_short_mixed_visit(binary)
     check_tui_return(binary)
     check_tui_full_count(binary)
+    check_clipboard_processes(binary)
+    check_capture_paste(binary)
+    check_tui_terminal_paste(binary)

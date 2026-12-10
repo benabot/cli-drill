@@ -49,6 +49,13 @@ le niveau, `m` pour le mode, `a` pour le format et Entrée pour lancer.
 Utiliser `PgUp` et `PgDn` pour lire les contenus longs, `h` pour l’aide
 de navigation et Échap pour revenir.
 
+Pour coller une réponse textuelle ou remplir le filtre actif, utilise le
+collage du terminal, par exemple Cmd+V sur macOS ou Ctrl+Maj+V dans de
+nombreux terminaux Linux. Le raccourci Ctrl+V transmis à l’interface
+affiche un rappel dans ces champs. Colle une seule ligne et valide avec
+Entrée. Les collages signalés par le terminal sont ignorés pendant la
+capture de raccourcis. [Limites et comportement](docs/CLIPBOARD_SAFETY.md).
+
 ```sh
 go run ./cmd/cli-drill chapters
 go run ./cmd/cli-drill train
@@ -136,6 +143,13 @@ input and output. For text training, run `go run ./cmd/cli-drill train`.
 and open a chapter with Enter. On the chapter screen, use `d` for difficulty,
 `m` for mode, `a` for format and Enter to start. Use `PgUp` and `PgDn` to
 read long content, `h` for navigation help and Escape to go back.
+
+To paste a text answer or fill the active filter, use your terminal’s
+paste action, such as Cmd+V on macOS or Ctrl+Shift+V in many Linux
+terminals. Ctrl+V sent to the interface shows a reminder in those fields.
+Paste a single line and press Enter to submit. Pastes marked by the
+terminal are ignored during shortcut capture.
+[Behaviour and limits](docs/CLIPBOARD_SAFETY.md).
 
 ```sh
 go run ./cmd/cli-drill chapters

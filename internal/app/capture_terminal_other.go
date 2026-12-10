@@ -2,10 +2,13 @@
 
 package app
 
-import "os"
+import (
+	"io"
+	"os"
+)
 
 const rawCaptureSupported = false
 
-func readRawKey(_ *os.File) (string, error) {
+func readRawKey(_ *os.File, _ io.Writer) (string, error) {
 	return "", errCaptureUnavailable
 }

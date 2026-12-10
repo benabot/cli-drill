@@ -107,6 +107,16 @@ de capture dédié : leurs entrées et leur rendu ont des contraintes différent
 Le retour à l’accueil après capture reste orchestré par `app`. La TUI démarre
 avec `tea.WithAltScreen()`.
 
+Bubble Tea livre les collages encadrés sous forme de `KeyMsg.Paste`.
+La TUI les traite avant la navigation et vérifie le contexte, les caractères
+et la taille avant de passer le texte au widget Bubbles. Les constructeurs
+désactivent les liaisons de collage externe de tous les champs Bubbles.
+Le retour de capture reconstruit ces modèles. Un changement de langue
+actualise leurs libellés sur place. La capture dédiée active son propre
+mode de collage encadré pendant la lecture brute et consomme la trame à
+mémoire constante. Le terminal est restauré à la sortie, y compris sur
+les erreurs et signaux traités. [Frontières et limites S3](CLIPBOARD_SAFETY.md).
+
 Les contrôles techniques du terminal restent nécessaires : entrée/sortie TTY,
 dimensions, rendu couleur et sans couleur, activation et restauration du mode
 brut. L'abandon de l'introspection ne concerne que les dotfiles et la détection
@@ -210,6 +220,9 @@ Conserver Cobra, Bubble Tea, Bubbles, Lip Gloss, `x/term` et YAML.
 Le retrait de `BurntSushi/toml` après suppression de ses usages est consigné dans
 P0.3. Ne modifier ni `go.mod` ni `go.sum` dans la mission documentaire.
 Aucune nouvelle dépendance n'est nécessaire à cette cible.
+
+`atotto/clipboard` v0.1.4 reste indirecte via `bubbles/textinput` v0.21.0.
+Les chemins d’accès applicatifs ont été supprimés dans S3.
 
 ## Séquence de migration et vérification
 

@@ -286,7 +286,7 @@ func localizeTerminalError(messages i18n.Catalog, operation string, err error) e
 	}
 	var terminal terminalOperationError
 	if errors.As(err, &terminal) {
-		return commandError{kind: terminal.kind, cause: terminal.cause, messages: messages}
+		return commandError{kind: terminal.kind, cause: terminal.cause, hideCause: terminal.kind == i18n.CapturePasteIncomplete, messages: messages}
 	}
 	var signal interface{ SignalName() string }
 	if errors.As(err, &signal) {

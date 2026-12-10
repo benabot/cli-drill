@@ -574,8 +574,8 @@ relèvent de P5.
 Le mainteneur accepte le lot `fix/storage-write-safety` depuis `317d1db`
 et l’architecture `internal/storage`, après l’audit indépendant, les
 corrections complémentaires et la relecture finale ciblée. La dernière
-relecture n’a identifié aucun nouveau défaut bloquant. Le mainteneur doit
-encore intégrer S2 dans `dev`. S3 est la prochaine mission après intégration.
+relecture n’a identifié aucun nouveau défaut bloquant. Le mainteneur a
+intégré et publié S2 sur `dev` à `c4f0135`, puis supprimé sa branche de travail.
 
 - APP-01, APP-03 pour le stockage et RST-01 sont corrigés.
 - APP-04 et RST-02 sont réduits. Le mainteneur accepte les risques
@@ -600,3 +600,28 @@ distribution. Les certificats privés, clés privées et secrets de
 notarisation restent hors de Git.
 [Rapport S2](STORAGE_WRITE_SAFETY.md#suivi-et-livraison) ·
 [Feuille de route](CLI-DRILL_ROADMAP_LANCEMENT_GITHUB.md#distribution-retenue-pour-clisati).
+
+## 2026-12-10 — Collage natif du terminal dans S3
+
+Le terminal fournit le texte d’un collage par trame. La TUI réserve cette
+entrée à la réponse textuelle et au filtre de chapitres actif, vérifie
+l’insertion avant Bubbles et réserve la validation à une touche distincte.
+Les liaisons Bubbles qui demandent le texte au presse-papiers sont
+désactivées. `atotto/clipboard` demeure indirecte au travers de Bubbles.
+
+La capture dédiée consomme une trame signalée jusqu’à son marqueur de fin,
+même après une pause, ou arrête la séance en cas de perte du flux. Elle
+accepte la touche réelle Ctrl+V. Le contrôle des allocations et de la
+durée de réception en amont de Bubble Tea, ainsi que l’ouverture TUI
+fragmentée, restent dans le périmètre S4.
+
+Le mainteneur accepte S3 pour intégration dans `dev` et clôt APP-02.
+Il valide les preuves RED → GREEN et le collage natif sous PTY, et accepte
+la dépendance transitive `atotto/clipboard`. La recette physique Ghostty
+est facultative et n’a pas été réalisée. S4 est la prochaine mission
+après intégration de S3.
+
+Message de commit retenu
+`fix(clipboard): use native terminal paste and disable external clipboard access`.
+
+[Rapport S3](CLIPBOARD_SAFETY.md).
