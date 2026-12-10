@@ -97,11 +97,22 @@ const (
 	CaptureInterrupted
 	CaptureNotAvailable
 	CapturePasteIncomplete
+	CaptureSequenceIncomplete
+	InvalidCompletionInput
+	TerminalPasteIncomplete
 )
 
 func (c Catalog) Diagnostic(kind Diagnostic, value, context string) string {
+	return TerminalValue(c.diagnostic(kind, value, context))
+}
+
+func (c Catalog) diagnostic(kind Diagnostic, value, context string) string {
 	if c.french {
 		switch kind {
+		case TerminalPasteIncomplete:
+			return "saisie arrêtée après un collage incomplet"
+		case InvalidCompletionInput:
+			return "autocomplétion refusée : caractères de contrôle ou texte invalide"
 		case UnknownCommand:
 			return fmt.Sprintf("commande inconnue %q pour %q", value, context)
 		case UnknownFlag:
@@ -162,11 +173,17 @@ func (c Catalog) Diagnostic(kind Diagnostic, value, context string) string {
 			return c.CaptureUnavailable()
 		case CaptureInterrupted:
 			return fmt.Sprintf("capture clavier interrompue (%s)", value)
+		case CaptureSequenceIncomplete:
+			return "capture arrêtée après une séquence terminal incomplète ou trop longue"
 		case CapturePasteIncomplete:
 			return "capture arrêtée après un collage incomplet"
 		}
 	}
 	switch kind {
+	case TerminalPasteIncomplete:
+		return "input stopped after an incomplete paste"
+	case InvalidCompletionInput:
+		return "completion rejected: control characters or invalid text"
 	case UnknownCommand:
 		return fmt.Sprintf("unknown command %q for %q", value, context)
 	case UnknownFlag:
@@ -225,6 +242,8 @@ func (c Catalog) Diagnostic(kind Diagnostic, value, context string) string {
 		return c.CaptureUnavailable()
 	case CaptureInterrupted:
 		return fmt.Sprintf("keyboard capture interrupted (%s)", value)
+	case CaptureSequenceIncomplete:
+		return "capture stopped after an incomplete or oversized terminal sequence"
 	case CapturePasteIncomplete:
 		return "capture stopped after an incomplete paste"
 	default:

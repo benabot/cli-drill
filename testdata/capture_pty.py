@@ -363,6 +363,16 @@ def check_capture_paste(binary):
             terminal.expect(diagnostic)
             assert terminal.finish() == 1
             terminal.assert_score(0, 0)
+    with session(binary) as terminal:
+        terminal.expect("Waiting for key")
+        terminal.expect("\x1b[?2004h")
+        terminal.send(start + b"\x02\r")
+        # No terminator at all: the absolute receive budget must return
+        # control and restore termios even though the PTY remains open.
+        terminal.expect("\x1b[?2004l")
+        terminal.expect("capture stopped after an incomplete paste")
+        assert terminal.finish() == 1
+        terminal.assert_score(0, 0)
     print("OK capture: empty, multiline, fragmented, large and interrupted pastes, then authentic key")
 
 
@@ -419,6 +429,66 @@ def check_tui_terminal_paste(binary):
         terminal.assert_score(1, 1)
         assert not terminal.clipboard_marker.exists()
     print("OK TUI: fragmented native paste, filter, refusals, explicit submission and no external command")
+
+
+def check_guarded_tui_input(binary):
+    start, end = b"\x1b[200~", b"\x1b[201~"
+    with session(binary, difficulty=None, chapter_id="00-premiers-pas") as terminal:
+        terminal.expect("Start training")
+        terminal.send(b"\r")
+        terminal.expect("Exercise 1/6")
+        terminal.send(b"p")
+        terminal.expect("> p")
+        for part in (start[:1], start[1:3], start[3:]):
+            terminal.send(part)
+            time.sleep(0.015 if part == start[:1] else 0.12)
+        terminal.send(b"wd" + end)
+        terminal.expect("> pwd")
+        terminal.assert_score(0, 0)
+        terminal.send(start + b"x" * 32768 + b"\r\x03" + end)
+        terminal.expect("1024 characters")
+        terminal.send(b"\r")
+        # Give the program time to process the key and publish any attempt.
+        time.sleep(0.10)
+        terminal.pump()
+        terminal.assert_score(0, 0)
+        terminal.send(start + b"still receiving")
+        terminal.expect("paste timed out")
+        terminal.send(b"\r\x03q" + end)
+        terminal.assert_score(0, 0)
+        terminal.send(b"\r")
+        # Give the program time to process the key and publish any attempt.
+        time.sleep(0.10)
+        terminal.pump()
+        terminal.assert_score(0, 0)
+        terminal.send(b" ")
+        terminal.send(b"\r")
+        terminal.expect("Correct.")
+        terminal.send(b"\x03")
+        terminal.expect("\x1b[?2004l")
+        assert terminal.finish() == 0
+        terminal.assert_score(1, 1)
+        assert not terminal.clipboard_marker.exists()
+    with session(binary, difficulty=None, chapter_id="00-premiers-pas") as terminal:
+        terminal.expect("Start training")
+        terminal.send(b"\r")
+        terminal.expect("Exercise 1/6")
+        terminal.send(start + b"pwd\r")
+        terminal.process.send_signal(signal.SIGTERM)
+        terminal.expect("\x1b[?2004l")
+        assert terminal.finish() == 0
+        terminal.assert_score(0, 0)
+    print("OK TUI S4: split opener, oversized and timed-out frames preserve the draft and progress")
+
+
+def check_guarded_text_input(binary):
+    with session(binary, chapter_id="00-premiers-pas") as terminal:
+        terminal.expect("Exercise 1/6")
+        terminal.send(b"\x1b[200~pwd\r", raw=False)
+        terminal.expect("input stopped after an incomplete paste")
+        assert terminal.finish() == 1
+        terminal.assert_score(0, 0)
+    print("OK text CLI S4: a marked paste with no closing marker times out without an attempt")
 
 
 def check_text_escape(binary):
@@ -610,3 +680,5 @@ if __name__ == "__main__":
     check_clipboard_processes(binary)
     check_capture_paste(binary)
     check_tui_terminal_paste(binary)
+    check_guarded_tui_input(binary)
+    check_guarded_text_input(binary)

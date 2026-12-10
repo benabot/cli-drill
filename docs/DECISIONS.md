@@ -625,3 +625,37 @@ Message de commit retenu
 `fix(clipboard): use native terminal paste and disable external clipboard access`.
 
 [Rapport S3](CLIPBOARD_SAFETY.md).
+
+## 2026-12-10 — Réception bornée et diagnostics S4
+
+S3 est intégré dans `dev` à `e03e9e2`. Pour S4, la TUI Unix assemble le
+collage en amont de Bubble Tea v1.3.4. Le lecteur garde les entrées
+ordinaires réactives et laisse le modèle appliquer les contraintes de
+champ. Un refus ne réinjecte aucun octet du collage dans la navigation.
+Le délai total de réception est de trois secondes. Si une fermeture
+tarde, la TUI maintient le brouillon et ignore la suite jusqu’à la fin
+du cadre. La capture termine son parcours lorsque le cadre expire.
+
+La CLI conserve la lecture par ligne avec des limites de taille.
+Les diagnostics échappent les contrôles des valeurs dynamiques avant
+application des styles, avec conservation du texte Unicode imprimable
+et des catégories de refus S1/S2. Voir les [preuves et limites S4](INPUT_DIAGNOSTICS_SAFETY.md).
+<a id="acceptation-s4"></a>
+
+### Acceptation de S4
+
+Le mainteneur accepte S4 pour intégration dans `dev`. APP-03 est corrigé
+dans le périmètre retenu et APP-05 sur les parcours examinés. Le
+mainteneur accepte les validations automatisées, dont l’exécution native
+est limitée à macOS ARM64. Il accepte explicitement les limites
+résiduelles du collage terminal consignées dans le [rapport S4](INPUT_DIAGNOSTICS_SAFETY.md#limites-et-alternatives).
+
+L’intégration de S4 clôturera le chantier de sécurité applicative S1 à S4.
+P4.3.1 traitera le cadrage Clisati, la disponibilité du nom, les chemins
+XDG et les permissions, dont APP-06. Les réserves de portabilité, les
+validations natives complémentaires et la sécurité de distribution restent
+planifiées en P5. Un seul audit différentiel final reste prévu avant
+publication.
+
+Message de commit retenu
+`fix(security): bound terminal inputs and sanitize diagnostics`.

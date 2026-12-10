@@ -7,16 +7,19 @@ import (
 
 	"github.com/benabot/cli-drill/internal/exercise"
 	"github.com/benabot/cli-drill/internal/i18n"
-	"github.com/charmbracelet/x/ansi"
+	"github.com/benabot/cli-drill/internal/terminalinput"
 )
 
-const escapeGap = 50 * time.Millisecond
-const capturePasteStartGap = time.Second
+const captureSequenceBytes = 4096
 
-var errIncompleteCapturePaste = errors.New("incomplete bracketed paste")
+var (
+	errIncompleteCapturePaste    = errors.New("incomplete bracketed paste")
+	errIncompleteCaptureSequence = errors.New("incomplete or oversized terminal sequence")
+	errCaptureTimeout            = errors.New("terminal sequence deadline")
+)
 
-// A zero wait blocks for a key. A positive wait returns EOF on an inter-byte
-// timeout. An empty key means the input was consumed but isn't a drill answer.
+// A zero wait blocks for a key. A positive wait returns errCaptureTimeout on an inter-byte
+// timeout (or a real EOF). An empty key means the input was consumed but isn't a drill answer.
 func readCaptureKey(next func(time.Duration) (byte, error)) (string, error) {
 	b, err := next(0)
 	if err != nil {
@@ -40,16 +43,30 @@ func readCaptureKey(next func(time.Duration) (byte, error)) (string, error) {
 	return "", nil
 }
 
-func readCaptureEscape(next func(time.Duration) (byte, error)) (string, error) {
-	b, err := next(escapeGap)
-	unmodified := true
-	for err == nil && b == '\x1b' {
-		// Alt-modified special keys can have an extra ESC prefix.
-		unmodified = false
-		b, err = next(escapeGap)
+func readCaptureEscape(read func(time.Duration) (byte, error)) (string, error) {
+	deadline := time.Now().Add(terminalinput.PasteTime)
+	next := func(wait time.Duration) (byte, error) {
+		remaining := time.Until(deadline)
+		if remaining <= 0 {
+			return 0, errCaptureTimeout
+		}
+		return read(min(wait, remaining))
 	}
-	if errors.Is(err, io.EOF) {
+	b, err := next(terminalinput.EscapeGap)
+	if errors.Is(err, io.EOF) || errors.Is(err, errCaptureTimeout) {
 		return "Esc", nil
+	}
+	unmodified := true
+	for i := 1; err == nil && b == '\x1b'; i++ {
+		// Alt-modified special keys can have an extra ESC prefix.
+		if i >= captureSequenceBytes {
+			return "", incompleteCaptureSequence()
+		}
+		unmodified = false
+		b, err = next(terminalinput.EscapeGap)
+	}
+	if errors.Is(err, errCaptureTimeout) {
+		return "", incompleteCaptureSequence()
 	}
 	if err != nil {
 		return "", err
@@ -64,30 +81,33 @@ func readCaptureEscape(next func(time.Duration) (byte, error)) (string, error) {
 		err = discardCaptureString(next, b == ']')
 	default:
 		// A Meta key, or an escape sequence with intermediate bytes.
-		for err == nil && b >= 0x20 && b <= 0x2f {
-			b, err = next(escapeGap)
+		for i := 1; err == nil && b >= 0x20 && b <= 0x2f; i++ {
+			if i >= captureSequenceBytes {
+				return "", incompleteCaptureSequence()
+			}
+			b, err = next(terminalinput.EscapeGap)
 		}
 	}
-	if errors.Is(err, io.EOF) {
-		return "", nil
+	if errors.Is(err, errCaptureTimeout) {
+		return "", incompleteCaptureSequence()
 	}
 	return key, err
 }
 
 func readCaptureCSI(next func(time.Duration) (byte, error), csi, unmodified bool) (string, error) {
-	pasteStart := ansi.BracketedPasteStart[2:]
+	pasteStart := terminalinput.PasteStart[2:]
 	const plainPress = "1;1:1"
 	var prefix [len(plainPress)]byte
-	for i := 0; ; i++ {
+	for i := 0; i < captureSequenceBytes; i++ {
 		// Once CSI starts, allow a slower delivery of a possible paste
 		// opener. A timeout on that prefix must stop this capture.
 		possiblePaste := csi && i < len(pasteStart) && string(prefix[:i]) == pasteStart[:i]
-		wait := escapeGap
+		wait := terminalinput.EscapeGap
 		if possiblePaste {
-			wait = capturePasteStartGap
+			wait = terminalinput.PasteGap
 		}
 		b, err := next(wait)
-		if possiblePaste && errors.Is(err, io.EOF) {
+		if possiblePaste && (errors.Is(err, io.EOF) || errors.Is(err, errCaptureTimeout)) {
 			return "", incompleteCapturePaste()
 		}
 		if err != nil {
@@ -116,12 +136,13 @@ func readCaptureCSI(next func(time.Duration) (byte, error), csi, unmodified bool
 			return "", nil
 		}
 	}
+	return "", incompleteCaptureSequence()
 }
 
 func discardCaptureString(next func(time.Duration) (byte, error), osc bool) error {
 	escaped := false
-	for {
-		b, err := next(escapeGap)
+	for i := 0; i < captureSequenceBytes; i++ {
+		b, err := next(terminalinput.EscapeGap)
 		if err != nil {
 			return err
 		}
@@ -130,32 +151,28 @@ func discardCaptureString(next func(time.Duration) (byte, error), osc bool) erro
 		}
 		escaped = b == '\x1b'
 	}
+	return incompleteCaptureSequence()
 }
 
 func discardCapturePaste(next func(time.Duration) (byte, error)) error {
-	const end = ansi.BracketedPasteEnd
-	matched := 0
+	var end terminalinput.Marker
 	for {
-		// A paused paste still owns the input. Keep draining with no
-		// per-byte timeout and allow the terminal reader to handle signals.
-		b, err := next(0)
-		if errors.Is(err, io.EOF) {
+		// The caller clamps this wait to the absolute sequence deadline.
+		b, err := next(terminalinput.PasteTime)
+		if errors.Is(err, io.EOF) || errors.Is(err, errCaptureTimeout) {
 			return incompleteCapturePaste()
 		}
 		if err != nil {
 			return err
 		}
-		if b == end[matched] {
-			matched++
-			if matched == len(end) {
-				return nil
-			}
-		} else if b == end[0] {
-			matched = 1
-		} else {
-			matched = 0
+		if end.Match(terminalinput.PasteEnd, b) {
+			return nil
 		}
 	}
+}
+
+func incompleteCaptureSequence() error {
+	return terminalOperationError{kind: i18n.CaptureSequenceIncomplete, cause: errIncompleteCaptureSequence}
 }
 
 func incompleteCapturePaste() error {

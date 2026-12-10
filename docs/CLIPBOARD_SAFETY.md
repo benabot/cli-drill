@@ -2,7 +2,11 @@
 
 Correctif local du 10 décembre 2026 sur `fix/clipboard-safety`, depuis
 `c4f01350e408201a23319ba825f3e0acc589d477`. S2 est intégré et publié sur
-`dev` à cette base. Le mainteneur accepte S3 pour intégration dans `dev`.
+`dev` à cette base. Le mainteneur a accepté S3 et l’a intégré dans `dev` à `e03e9e2`.
+
+Les mesures de réception décrites ici sont celles de S3. Le
+[rapport S4](INPUT_DIAGNOSTICS_SAFETY.md) actualise le cadrage en amont
+de Bubble Tea, les limites de la saisie ordinaire et les délais de collage.
 
 ## APP-02 · Cause et parcours
 

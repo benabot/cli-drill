@@ -26,3 +26,8 @@ la reprise d'une seule erreur, la transition du lot clavier au lot texte
 et le retour à l'accueil après capture. La transmission par un
 clavier physique et les raccourcis interceptés par un émulateur relèvent
 de la recette manuelle.
+
+Les cas S4 vérifient en plus l’ouverture d’un collage fragmentée, les
+trames trop longues ou hors délai, la conservation du brouillon et
+de la progression, et la restauration du terminal après interruption.
+[Preuves et limites S4](../docs/INPUT_DIAGNOSTICS_SAFETY.md).

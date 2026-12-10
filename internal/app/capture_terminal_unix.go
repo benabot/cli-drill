@@ -70,7 +70,7 @@ func readRawKey(file *os.File, out io.Writer) (_ string, result error) {
 			if wait > 0 {
 				remaining := time.Until(deadline)
 				if remaining <= 0 {
-					return 0, io.EOF
+					return 0, errCaptureTimeout
 				}
 				pollFor = min(pollFor, remaining)
 			}
@@ -108,3 +108,24 @@ func (e captureSignalError) ExitCode() int {
 }
 
 func (e captureSignalError) SignalName() string { return e.signal.String() }
+
+// Canonical input stays blocking during normal typing. Once a marked
+// paste is visible, poll the real file before waiting for its next line.
+func waitForPasteLine(in io.Reader, deadline time.Time) error {
+	file, ok := in.(*os.File)
+	if !ok {
+		return nil
+	}
+	fds := [1]unix.PollFd{{Fd: int32(file.Fd()), Events: unix.POLLIN}}
+	for {
+		remaining := time.Until(deadline)
+		if remaining <= 0 {
+			return errCaptureTimeout
+		}
+		ready, err := unix.Poll(fds[:], int((remaining+time.Millisecond-1)/time.Millisecond))
+		if errors.Is(err, unix.EINTR) || err == nil && ready == 0 {
+			continue
+		}
+		return err
+	}
+}

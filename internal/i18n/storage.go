@@ -78,7 +78,7 @@ func (c Catalog) storageCause(err error, filesystem bool) string {
 			}
 			return "storage access or persistence error"
 		}
-		return err.Error()
+		return TerminalValue(err.Error())
 	}
 }
 

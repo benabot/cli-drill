@@ -5,7 +5,7 @@ acceptée, intégrée et publiée sur `dev` à `d366138`. P4.2 a été
 acceptée, intégrée et publiée sur `dev` à `af762ba`. Le correctif de
 reset (S1) a été accepté, intégré et publié sur `dev` à `317d1db`.
 S2 est accepté, intégré et publié sur `dev` à `c4f0135`.
-S3 est accepté pour intégration dans `dev`. S4 suivra cette intégration.
+S3 est intégré dans `dev` à `e03e9e2`. S4 est accepté pour intégration dans `dev`.
 [Validation bilingue](docs/P34_BILINGUAL_VALIDATION.md) ·
 [Rapport P4.1](docs/P41_LEGACY_REFERENCES.md) ·
 [Rapport P4.2](docs/P42_RELEASE_CONSISTENCY.md).
@@ -343,7 +343,7 @@ de préparation déjà réalisées.
 | Moment | Travaux et conditions |
 | --- | --- |
 | Préparation commune | Mettre en œuvre la licence MIT choisie et qualifier les cibles de distribution, auditer les références V1, inventorier les textes et concevoir la localisation. |
-| Ordre des prochains lots | Intégrer S3, puis engager S4 avant diffusion. P4.3 prépare P5 et P6 sous l’identité Clisati. |
+| Ordre des prochains lots | Intégrer S4, puis cadrer Clisati et traiter APP-06 en P4.3.1. P4.3 prépare P5 et P6. |
 | Version candidate | P3.4 et P4.2 sont acceptées. Valider le renommage en P4.3, tester les artefacts P5 et vérifier P6 sur les parcours et la version distribués. |
 | Lancement | La release publique bilingue exige traductions et recettes validées, binaires installables et vérifiés, README fidèle, Wiki EN/FR, licence et contribution. Les annonces suivent un essai complet de découverte, d'installation et de première séance. Publication et communication sur autorisation explicite. |
 
@@ -534,20 +534,21 @@ choisir le français figurent dans les notes de version P5.
 - [x] **S3 — Acceptation.** Preuves RED → GREEN, collage natif sous PTY et
   dépendance transitive `atotto/clipboard` acceptés. Recette physique
   Ghostty facultative, non réalisée.
-- [ ] **S3 — Intégration dans `dev` et publication par le mainteneur.**
-- [ ] **S4 — Robustesse des entrées et diagnostics**
-  (`fix/input-diagnostics-safety`), prochaine mission après intégration de
-  S3, avant diffusion. Traiter le reste
-  d’APP-03 et APP-05, borner les entrées volumineuses et filtrer les
-  caractères de contrôle dans les diagnostics. Prévoir des tests de
-  robustesse et du fuzzing ciblé. Couvrir le cadrage d’une ouverture de
-  collage fragmentée dans Bubble Tea et borner la mémoire et la durée de
-  réception avant la livraison d’un événement. Examiner aussi la CLI
-  textuelle et la récupération après une trame incomplète.
+- [x] **S3 — Intégration dans `dev` à `e03e9e2`.** La référence locale
+  `origin/dev` pointe sur le même commit.
+- [x] **S4 — Correctif et validation locale** (`fix/input-diagnostics-safety`).
+  APP-03 pour les entrées restantes et APP-05 pour les diagnostics.
+  [Preuves et limites](docs/INPUT_DIAGNOSTICS_SAFETY.md).
+- [x] **S4 — Acceptation.** APP-03 est corrigé dans le périmètre retenu et
+  APP-05 sur les parcours examinés. Les validations automatisées et les
+  limites résiduelles du collage terminal sont acceptées. La validation
+  native est limitée à macOS ARM64. [Décision](docs/DECISIONS.md#acceptation-s4).
+- [ ] **S4 — Intégration dans `dev` par le mainteneur.** L’intégration
+  clôturera le chantier de sécurité applicative S1 à S4.
 
 ### P4.3 — Renommage et identité Clisati
 
-Après S2, préparer le changement d’identité du logiciel
+Après intégration de S4, préparer le changement d’identité du logiciel
 avant P5. Conserver les dossiers locaux et les worktrees, la configuration
 de développement, l’historique Git, les identifiants pédagogiques et les
 références historiques. Le chantier ShellReflex reste hors périmètre.
@@ -636,8 +637,11 @@ La release publique bilingue dépend de P3.4 et de la convergence P4 à P6.
 
 ### Validation de sécurité avant lancement
 
-- [ ] Après remédiation et renommage, réaliser un audit différentiel de
-  sécurité. Vérifier la fermeture des constats bloquants, consigner les
+Les réserves de portabilité, les validations natives complémentaires
+et la sécurité de distribution restent planifiées en P5.
+
+- [ ] Après remédiation et renommage, réaliser l’unique audit différentiel
+  final avant publication. Vérifier la fermeture des constats bloquants, consigner les
   risques résiduels explicitement acceptés et vérifier les artefacts
   effectivement distribués. Élargir la revue uniquement si le diff ou
   un nouveau risque le justifie. [Critères](docs/SECURITY_AUDIT.md#conditions-de-diffusion).

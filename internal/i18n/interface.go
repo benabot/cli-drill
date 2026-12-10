@@ -260,6 +260,20 @@ func (c Catalog) PasteTooLong(runes, bytes int) string {
 	}
 	return fmt.Sprintf("Paste rejected: field limit of %d characters and %d bytes.", runes, bytes)
 }
+func (c Catalog) InputTooLong(runes, bytes int) string {
+	if c.french {
+		return fmt.Sprintf("Saisie refusée : limite de %d caractères et %d octets.", runes, bytes)
+	}
+	return fmt.Sprintf("Input rejected: limit of %d characters and %d bytes.", runes, bytes)
+}
+
+func (c Catalog) PasteTimedOut() string {
+	if c.french {
+		return "Collage refusé : délai de réception dépassé. La saisie reprend à la fin du collage."
+	}
+	return "Paste rejected: paste timed out. Input resumes when the paste ends."
+}
+
 func (c Catalog) SessionInterrupted() string {
 	if c.french {
 		return "Session interrompue."

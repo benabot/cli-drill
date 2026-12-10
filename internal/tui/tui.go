@@ -3,6 +3,7 @@ package tui
 import (
 	"errors"
 	"io"
+	"os"
 	"strings"
 
 	"github.com/benabot/cli-drill/internal/chapter"
@@ -10,6 +11,7 @@ import (
 	"github.com/benabot/cli-drill/internal/i18n"
 	"github.com/benabot/cli-drill/internal/progress"
 	"github.com/benabot/cli-drill/internal/storage"
+	"github.com/benabot/cli-drill/internal/terminalinput"
 	"github.com/charmbracelet/bubbles/list"
 	"github.com/charmbracelet/bubbles/textinput"
 	tea "github.com/charmbracelet/bubbletea"
@@ -189,12 +191,23 @@ type model struct {
 	scrollOffset       int
 }
 
-func RunWithOptions(opts Options) (Result, error) {
+func RunWithOptions(opts Options) (_ Result, resultErr error) {
 	// Keep resize reflow and old TUI frames out of the shell's normal buffer.
 	options := []tea.ProgramOption{tea.WithAltScreen()}
 	initial := newModel(opts)
-	if opts.In != nil {
-		options = append(options, tea.WithInput(opts.In))
+	input := opts.In
+	if input == nil {
+		input = os.Stdin
+	}
+	input, restore, err := prepareInput(input)
+	if err != nil {
+		return Result{}, err
+	}
+	if restore != nil {
+		defer func() { resultErr = errors.Join(resultErr, restore()) }()
+	}
+	if opts.In != nil || restore != nil {
+		options = append(options, tea.WithInput(input))
 	}
 	if opts.Out != nil {
 		options = append(options, tea.WithOutput(opts.Out))
@@ -205,6 +218,9 @@ func RunWithOptions(opts Options) (Result, error) {
 		}
 	}
 	finalModel, err := tea.NewProgram(initial, options...).Run()
+	if errors.Is(err, errPasteEOF) {
+		return Result{}, errors.New(opts.Messages.Diagnostic(i18n.TerminalPasteIncomplete, "", ""))
+	}
 	if err != nil {
 		return Result{}, err
 	}
@@ -248,6 +264,7 @@ func newModel(opts Options) model {
 		Foreground(secondary).BorderForeground(accent)
 	chapterList := list.New(nil, chapterDelegate, 80, 20)
 	chapterList.FilterInput.KeyMap.Paste.SetEnabled(false)
+	chapterList.FilterInput.CharLimit = terminalinput.FilterRunes
 	chapterList.SetShowTitle(false)
 	chapterList.FilterInput.Prompt = opts.Messages.UI().FilterPrompt
 	chapterList.SetShowStatusBar(false)
@@ -255,6 +272,7 @@ func newModel(opts Options) model {
 
 	input := textinput.New()
 	input.KeyMap.Paste.SetEnabled(false)
+	input.CharLimit = terminalinput.AnswerRunes
 	input.Focus()
 
 	localProgress, progressErr := loadProgress(opts.ProgressPath)
@@ -288,6 +306,9 @@ func (m model) Update(msg tea.Msg) (tea.Model, tea.Cmd) {
 			return m.updateTerminalPaste(msg)
 		}
 		m.pasteNotice = ""
+		if m.rejectTypedText(msg) {
+			return m, nil
+		}
 		if msg.Type == tea.KeyCtrlV && !msg.Alt {
 			if m.editingAnswer() || m.editingChapterFilter() {
 				m.pasteNotice = m.messages.UI().PasteWithTerminal
@@ -342,10 +363,6 @@ func (m model) Update(msg tea.Msg) (tea.Model, tea.Cmd) {
 			return m, nil
 		}
 		if m.screen == screenTraining {
-			if m.editingAnswer() && msg.Type == tea.KeyRunes && strings.ContainsAny(string(msg.Runes), "\r\n") {
-				m.input.Err = errors.New(m.messages.PasteRejected())
-				return m, nil
-			}
 			switch msg.String() {
 			case "ctrl+c":
 				return m, tea.Quit

@@ -107,15 +107,21 @@ de capture dédié : leurs entrées et leur rendu ont des contraintes différent
 Le retour à l’accueil après capture reste orchestré par `app`. La TUI démarre
 avec `tea.WithAltScreen()`.
 
-Bubble Tea livre les collages encadrés sous forme de `KeyMsg.Paste`.
-La TUI les traite avant la navigation et vérifie le contexte, les caractères
-et la taille avant de passer le texte au widget Bubbles. Les constructeurs
-désactivent les liaisons de collage externe de tous les champs Bubbles.
-Le retour de capture reconstruit ces modèles. Un changement de langue
-actualise leurs libellés sur place. La capture dédiée active son propre
-mode de collage encadré pendant la lecture brute et consomme la trame à
-mémoire constante. Le terminal est restauré à la sortie, y compris sur
-les erreurs et signaux traités. [Frontières et limites S3](CLIPBOARD_SAFETY.md).
+Sur Unix, un lecteur garde la trame de collage à taille bornée avant
+de la remettre à Bubble Tea sous forme de `KeyMsg.Paste`. Il arrête la
+lecture avant de restaurer le mode terminal et de rendre le descripteur
+à la capture dédiée. Le modèle traite le collage avant la navigation
+et vérifie son contexte, ses caractères et la taille de l’insertion
+complète. Les liaisons de collage externe restent désactivées dans
+les champs Bubbles.
+
+La capture dédiée active le mode de collage encadré pendant la
+lecture brute et ignore le collage en mémoire constante avec un délai
+total. La CLI textuelle borne chaque ligne, y compris la dernière ligne
+sans saut de ligne. Les valeurs dynamiques des diagnostics sont échappées avant
+les styles de l’application.
+[Frontières et limites S3](CLIPBOARD_SAFETY.md) ·
+[Frontières et limites S4](INPUT_DIAGNOSTICS_SAFETY.md).
 
 Les contrôles techniques du terminal restent nécessaires : entrée/sortie TTY,
 dimensions, rendu couleur et sans couleur, activation et restauration du mode

@@ -232,7 +232,12 @@ textuelle ouverte ou dans le filtre actif des chapitres. Le collage insère
 une seule ligne et requiert une action distincte pour valider la réponse
 ou le filtre. Un refus conserve le brouillon et les tentatives. Une
 publication de progression incertaine suspend aussi le collage de réponse.
-[Contrat et limites S3](CLIPBOARD_SAFETY.md).
+Les limites de la réponse sont de 1 024 runes et 2 048 octets UTF-8.
+Celles du filtre sont de 128 runes et 256 octets UTF-8. Elles s’appliquent
+au brouillon entier, quelle que soit la source de l’insertion. Le refus
+d’un collage encadré conserve le brouillon. Une trame qui dépasse le
+délai reste isolée jusqu’à son marqueur de fin.
+[Contrat de collage](CLIPBOARD_SAFETY.md) · [Détails S4](INPUT_DIAGNOSTICS_SAFETY.md).
 
 Chaque bilan affiche les exercices réalisés, les bonnes réponses, les erreurs
 et les acquis cumulés de l'historique. `c` continue s'il reste des exercices

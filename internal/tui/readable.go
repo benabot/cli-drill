@@ -2,6 +2,7 @@ package tui
 
 import (
 	"fmt"
+	"github.com/benabot/cli-drill/internal/i18n"
 	"strings"
 
 	"github.com/charmbracelet/lipgloss"
@@ -166,6 +167,7 @@ func (m *model) resize(width, height int) {
 }
 
 func (m model) answerLine(label, answer string) string {
+	answer = i18n.TerminalValue(answer)
 	if ansi.StringWidth(label+answer) <= m.contentWidth() {
 		return label + answer
 	}

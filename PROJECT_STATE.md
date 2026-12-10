@@ -107,7 +107,7 @@ supprimé sa branche de travail.
 [Bilan de l’audit](docs/SECURITY_AUDIT.md) ·
 [Backlog de remédiation](TODO.md#remédiation-de-sécurité).
 
-## S3 — Collage du terminal, accepté pour intégration
+## S3 — Collage du terminal, intégré dans dev
 
 Sur `fix/clipboard-safety` depuis `c4f0135`, les deux chemins d’accès au
 presse-papiers (réponse et filtre TUI) sont fermés localement. La TUI
@@ -115,14 +115,34 @@ reçoit les collages encadrés du terminal, contrôle l’insertion entière
 et conserve les raccourcis de capture réelle. La capture écarte les
 collages encadrés même quand le contenu ou la fin arrive en plusieurs fois.
 
-Le mainteneur accepte S3 pour intégration dans `dev`. APP-02 est corrigé.
+Le mainteneur a accepté S3 et l’a intégré dans `dev` à `e03e9e2`.
+APP-02 est corrigé.
 Les preuves RED → GREEN et le collage natif sous PTY macOS ARM64 sont
 validés. La dépendance transitive `atotto/clipboard` est acceptée.
 La recette physique Ghostty est facultative et n’a pas été réalisée.
-Après intégration de S3, la prochaine mission est S4 (APP-03 pour le
-parseur Bubble Tea), qui couvre l’ouverture fragmentée du collage
-encadré ainsi que la mémoire et la durée de réception.
 [Rapport S3](docs/CLIPBOARD_SAFETY.md).
+
+## S4 — Robustesse des entrées et diagnostics, accepté pour intégration
+
+Sur `fix/input-diagnostics-safety` depuis `e03e9e2`, le correctif local
+borne les lignes de la CLI, la saisie des champs TUI et la réception des
+collages encadrés sur Unix. Le lecteur TUI protège le cadrage avant
+Bubble Tea. Un collage hors délai reste isolé jusqu’à sa fermeture.
+Les diagnostics CLI et TUI échappent les contrôles des valeurs dynamiques.
+[Contrat, preuves et limites S4](docs/INPUT_DIAGNOSTICS_SAFETY.md).
+
+Le mainteneur accepte S4 pour intégration dans `dev`. APP-03 est corrigé
+dans le périmètre retenu et APP-05 sur les parcours examinés. Les
+validations automatisées et les limites résiduelles du collage terminal
+sont acceptées. La validation native est limitée à macOS ARM64.
+
+L’intégration de S4 clôturera le chantier de sécurité applicative S1 à S4.
+La prochaine mission, P4.3.1, couvre le cadrage Clisati, la disponibilité
+du nom, les chemins XDG et les permissions, dont APP-06. Les réserves de
+portabilité, les validations natives complémentaires et la sécurité de
+distribution restent planifiées en P5. Un seul audit différentiel final
+reste prévu avant publication.
+[Décision d’acceptation](docs/DECISIONS.md#acceptation-s4).
 
 ## P4.3 — Transition vers Clisati, planifiée
 

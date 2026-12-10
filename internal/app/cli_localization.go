@@ -6,10 +6,12 @@ import (
 	"os"
 	"regexp"
 	"strings"
+	"unicode/utf8"
 
 	"github.com/benabot/cli-drill/internal/i18n"
 	"github.com/benabot/cli-drill/internal/progress"
 	"github.com/benabot/cli-drill/internal/storage"
+	"github.com/benabot/cli-drill/internal/terminalinput"
 	"github.com/spf13/cobra"
 )
 
@@ -29,7 +31,7 @@ func (e commandError) Error() string {
 		case i18n.PreferencesUnavailable, i18n.PreferencesSaveFailed, i18n.ResetIOFailed:
 			return message + ": " + e.messages.StorageCause(e.cause)
 		}
-		return message + ": " + e.cause.Error()
+		return message + ": " + i18n.TerminalValue(e.cause.Error())
 	}
 	return message
 }
@@ -79,6 +81,18 @@ func configureCLI(root *cobra.Command, opts *Options) {
 		}
 		return localizeFlagError(*opts, err)
 	})
+	// Cobra's hidden completion command sends parse errors directly to
+	// stderr. Keep control characters out of that path before it parses.
+	root.PersistentPreRunE = func(cmd *cobra.Command, args []string) error {
+		if cmd.Name() == cobra.ShellCompRequestCmd {
+			for _, arg := range args {
+				if !utf8.ValidString(arg) || strings.ContainsFunc(arg, terminalinput.UnsafeRune) {
+					return opts.diagnostic(i18n.InvalidCompletionInput, "", "", nil)
+				}
+			}
+		}
+		return nil
+	}
 	// Cobra's help/flag validation runs before PersistentPreRunE.
 	root.SetUsageFunc(func(cmd *cobra.Command) error {
 		t := opts.Messages.CLI()
@@ -286,7 +300,7 @@ func localizeTerminalError(messages i18n.Catalog, operation string, err error) e
 	}
 	var terminal terminalOperationError
 	if errors.As(err, &terminal) {
-		return commandError{kind: terminal.kind, cause: terminal.cause, hideCause: terminal.kind == i18n.CapturePasteIncomplete, messages: messages}
+		return commandError{kind: terminal.kind, cause: terminal.cause, hideCause: terminal.kind == i18n.CapturePasteIncomplete || terminal.kind == i18n.CaptureSequenceIncomplete || terminal.kind == i18n.TerminalPasteIncomplete, messages: messages}
 	}
 	var signal interface{ SignalName() string }
 	if errors.As(err, &signal) {
@@ -301,6 +315,6 @@ type terminalOperationError struct {
 }
 
 func (e terminalOperationError) Error() string {
-	return (i18n.Catalog{}).Diagnostic(e.kind, "", "") + ": " + e.cause.Error()
+	return (i18n.Catalog{}).Diagnostic(e.kind, "", "") + ": " + i18n.TerminalValue(e.cause.Error())
 }
 func (e terminalOperationError) Unwrap() error { return e.cause }

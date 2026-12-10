@@ -50,11 +50,11 @@ réserves **RST-01** et **RST-02**. Il a ensuite intégré et publié S1 sur
 
 | Constats | Classement et suivi |
 | --- | --- |
-| **APP-01** | Défaut confirmé d’intégrité des données. Priorité S2, avant P4.3 et avant toute diffusion. |
-| **APP-02** | Corrigé. Le mainteneur a accepté S3 pour intégration dans `dev`. |
-| **APP-03** | Défaut de robustesse des lectures et des entrées. S2 pour le stockage, S4 pour les autres entrées. |
-| **APP-04** | Risque de concurrence et de changement de destination. S2. |
-| **APP-05** | Risque lié au rendu des diagnostics. S4. |
+| **APP-01** | Défaut d’intégrité des données corrigé et accepté en S2. |
+| **APP-02** | Corrigé. Le mainteneur a accepté S3 et intégré le correctif dans `dev` à `e03e9e2`. |
+| **APP-03** | Corrigé dans le périmètre retenu en S2 pour le stockage et en S4 pour les autres entrées. Les limites résiduelles du collage terminal sont acceptées. |
+| **APP-04** | Risque réduit en S2. La fenêtre résiduelle est acceptée dans le modèle local. |
+| **APP-05** | Corrigé en S4 sur les parcours CLI, TUI et complétion Cobra examinés. |
 | **APP-06** | Écart de conformité et de confidentialité lié aux chemins et permissions. P4.3.1. |
 | **RST-01**, **RST-02** | Risques résiduels de reconnaissance et de substitution concurrente, acceptés dans le modèle local. Réexamen ciblé en S2 si pertinent. |
 
@@ -66,12 +66,16 @@ dans la conversation de l’audit. [Backlog de remédiation](../TODO.md#remédia
 ## Conditions de diffusion
 
 Le logiciel reste en préparation. S2 est accepté, intégré et publié
-sur `dev` à `c4f0135`. S3 est accepté pour intégration dans `dev`. S4 est la
-prochaine mission après cette intégration et reste à traiter avant
-diffusion. P5 doit utiliser une
+sur `dev` à `c4f0135`. S3 est intégré dans `dev` à `e03e9e2` et S4 est
+accepté pour intégration. Son intégration clôturera le chantier de
+sécurité applicative S1 à S4. P4.3.1 porte sur le cadrage Clisati, la
+disponibilité du nom, les chemins XDG et les permissions, dont APP-06.
+Les réserves de portabilité et les validations natives complémentaires
+restent planifiées en P5 avec la sécurité de distribution. P5 doit utiliser une
 chaîne Go maintenue et épinglée, vérifier les dépendances et la provenance
 des artefacts et définir le canal de signalement des vulnérabilités.
-Après remédiation et renommage, un audit différentiel vérifiera la fermeture
+Après remédiation et renommage, un seul audit différentiel final reste prévu
+avant publication. Il vérifiera la fermeture
 des constats bloquants, les risques résiduels explicitement acceptés et les
 artefacts effectivement distribués.
 
@@ -128,8 +132,18 @@ Bubbles. Le mainteneur valide les preuves RED → GREEN et le collage
 natif sous PTY, accepte la dépendance transitive et clôt APP-02. La
 recette physique Ghostty est facultative et n’a pas été réalisée.
 
-APP-03 reste ouvert sur la réception terminal et les autres entrées
-hors stockage. L’ouverture fragmentée du collage encadré dans Bubble Tea
-ainsi que la mémoire et la durée de réception sont reportées à S4, qui
-traite aussi APP-05. Les alertes historiques des
-scanners restent consignées. [Rapport S3](CLIPBOARD_SAFETY.md).
+À la clôture de S3, le périmètre S4 comprenait la réception du collage
+encadré, les autres entrées hors stockage et APP-05. Les alertes
+historiques des scanners restent consignées. [Rapport S3](CLIPBOARD_SAFETY.md).
+
+## Remédiation S4 du 10 décembre 2026
+
+Le correctif local borne les entrées restantes d’APP-03 sur les
+parcours documentés, dont la réception TUI avant Bubble Tea v1.3.4.
+Pour APP-05, les contrôles des valeurs dynamiques sont échappés
+avant affichage et le refus des formats étrangers conserve un message
+de catégorie. Les garanties, preuves et limites figurent dans le
+[rapport S4](INPUT_DIAGNOSTICS_SAFETY.md). Le mainteneur accepte le
+correctif pour intégration dans `dev`, les validations automatisées
+et les limites résiduelles du collage terminal. La validation native
+est limitée à macOS ARM64. [Décision d’acceptation](DECISIONS.md#acceptation-s4).
