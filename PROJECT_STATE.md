@@ -1,11 +1,10 @@
 # État du projet — CLI-Drill
 
-**État constaté le 7 décembre 2026. P3 est clôturée.** Le mainteneur a
+**État constaté le 10 décembre 2026. P3 est clôturée.** Le mainteneur a
 accepté le corpus bilingue P3.3, la validation automatisée P3.4 et leurs
 limites. Il a intégré P3.4 par fast-forward dans `dev` et l’a publié à
 `93e5760`. Après intégration, il a confirmé la réussite de `go test ./...`,
-`go vet ./...` et `git diff --check origin/dev..HEAD`. Les références
-locales `dev` et `origin/dev` concordent à ce commit.
+`go vet ./...` et `git diff --check origin/dev..HEAD`.
 [Décision de clôture](docs/DECISIONS.md#cloture-p3) ·
 [Rapport P3.4](docs/P34_BILINGUAL_VALIDATION.md).
 
@@ -17,26 +16,58 @@ est partielle. Les suites d’intégration et les essais PTY complètent cette
 couverture dans les limites acceptées par le mainteneur.
 [Rapport P3.3](docs/P33_EDITORIAL_FIXES.md).
 
-## P4.1 — Nettoyage des références V1, prêt pour acceptation
+## P4.1 — Nettoyage des références V1, intégré et publié
 
-Le lot est local sur `fix/p41-legacy-references`, à partir de `93e5760`.
-Le descriptif EN/FR de Git essentiel présente les exercices dans le dépôt
-simulé. Le diagnostic CLI des modules indique les groupes à activer dans
-les préférences. Les aides et les commandes publiques ont été vérifiées
-dans les deux langues. Le README du checkout présente déjà l’entraînement.
+Le mainteneur a accepté P4.1, l’a committée et intégrée par fast-forward,
+puis a publié `dev` à `d366138`. Les références locales `dev` et
+`origin/dev` concordent à ce commit. Le lot actualise les descriptifs de
+Git essentiel et le diagnostic d’activation des modules avec conservation
+des identifiants. [Rapport P4.1](docs/P41_LEGACY_REFERENCES.md).
 
-Sur macOS arm64, les suites Go, vet et le build ont réussi. Le binaire
-temporaire a confirmé les aides, les diagnostics et le rejet des anciens
-appels dans les deux langues avec des données synthétiques. La comparaison
-au commit de base confirme que les deux descriptifs sont les seuls
-changements du corpus. Les identifiants historiques et le JSON v1 restent
-compatibles. Les tests existants couvrent le chargement du corpus et la
-fiche TUI. Aucune nouvelle recette physique ni PTY n’a été nécessaire.
-[Inventaire et validations P4.1](docs/P41_LEGACY_REFERENCES.md).
+## P4.2 — Cohérence de la version candidate, acceptée par le mainteneur
 
-Prochaine action pour le mainteneur : relire et accepter le lot local,
-puis le commiter et l’intégrer. La revue de la version candidate reste
-suivie en [P4.2](TODO.md#p4--nettoyage-des-références-v1).
+Le mainteneur a accepté le lot documentaire et les résultats de la revue.
+L’intégration Git reste à effectuer. La branche `docs/p42-release-consistency` part de `d366138`. Le lot
+documentaire aligne les deux sections du README sur la CLI, la TUI et la
+capture, précise les formats de visite, les données locales et les preuves
+par plateforme, et actualise les références de suivi et d’architecture.
+
+Sur macOS arm64 et Go 1.27.5, le build temporaire, les aides EN/FR,
+les exemples depuis les sources, les générations de complétion, les
+contrôles de préférences, de progression et du corpus, les tests Go
+ciblés et les contrôles de documentation et de diff ont réussi. Les
+parcours interactifs et la restauration reposent sur les preuves P2.6
+et P3.4. Linux et BSD restent sans recette native, et Go 1.23.0 est le
+minimum déclaré par le module. Aucune page Wiki du projet n’a été
+accessible pour cette revue.
+
+Le navigateur TUI offre une liste de chapitres avec recherche. La
+sélection par famille prévue dans la spécification reste un écart
+mineur, sans incidence sur l’accès aux exercices. Avec un chemin explicite,
+`reset --yes` peut supprimer un fichier étranger à la progression ou un
+répertoire vide. Ce défaut bloque la diffusion publique. La prochaine
+action du mainteneur est d’intégrer P4.2. Le correctif applicatif
+`fix/progress-reset-safety` est le premier lot à ouvrir ensuite, avant
+P4.3. Les modifications documentaires restent locales et non indexées.
+[Rapport P4.2](docs/P42_RELEASE_CONSISTENCY.md).
+
+## P4.3 — Transition vers Clisati, planifiée
+
+Le mainteneur a renommé le [dépôt GitHub](https://github.com/benabot/clisati)
+et changé le remote SSH. La configuration locale
+`git@github.com:benabot/clisati.git` est vérifiée. Le fetch réussi a été
+confirmé par le mainteneur. Les chemins locaux
+`/Users/benoitabot/Sites/cli-drill` et
+`/Users/benoitabot/Sites/cli-drill-shellreflex-docs` sont conservés avec
+leurs worktrees, leurs configurations de développement et l’historique Git.
+
+Le logiciel s’appelle encore CLI-Drill. Le binaire `cli-drill`, le module
+`github.com/benabot/cli-drill`, le point d’entrée `cmd/cli-drill/`, les
+ressources EN/FR, les bannières et les chemins de stockage sont ceux
+de la version revue. P4.3 préparera Clisati et la compatibilité des
+préférences et de la progression JSON v1, avec les identifiants
+pédagogiques existants. P5 et P6 suivront sous l’identité Clisati.
+[Étapes P4.3](TODO.md#p43--renommage-et-identité-clisati).
 
 ## Historique des jalons P0 à P2
 
@@ -132,10 +163,12 @@ Le chapitre sélectionné reste cohérent avec la liste lors des retours arrièr
 des raccourcis. Depuis P2.2, ces deux accès ouvrent le nouveau
 premier chapitre `00-premiers-pas`, sans changer leur code de sélection.
 
-Depuis P1.4, Keyboard shortcuts lance directement le moteur existant lorsqu'un
-seul chapitre contient un exercice `key-sequence` (le corpus actuel). Si plusieurs
-chapitres de capture existent, le navigateur filtré est conservé ; s'il n'y en a
-aucun, sa liste reste vide. La sélection conserve les indices du corpus complet.
+Depuis P1.4, Keyboard shortcuts donne accès au moteur existant. Dans le
+corpus actuel, un seul chapitre contient des exercices de capture. Avec la
+sélection P2, le lancement direct suppose des captures éligibles, des
+exercices à proposer et un terminal compatible. Si plusieurs chapitres sont
+éligibles, le navigateur les liste. Sans chapitre éligible, il affiche
+un diagnostic. La sélection conserve les indices du corpus complet.
 À l'époque de P0.2/P1.4, les familles pédagogiques n'étaient pas encore
 annotées ; P2.1 a depuis ajouté ces métadonnées. Les raccourcis uniquement
 textuels des chapitres mixtes, comme Micro, ne sont pas ajoutés à cette vue
@@ -876,13 +909,10 @@ périmètre des preuves physiques de la campagne arrêtée par le mainteneur.
 [Compte rendu du rendu Ghostty](docs/P3_LOT4_RENDERING_FIX.md).
 
 Le retrait fonctionnel du scan et de la génération appartient aux travaux
-P0 intégrés. Le nettoyage éditorial P4.1 est prêt pour acceptation sur sa
-branche locale. La revue avant publication P4.2 reste à mener. Les distributions
-officielles, le nouveau README public en deux fichiers et le Wiki bilingue
-relèvent des phases P5 et P6. Le
-[backlog de lancement](TODO.md#lancement-public-p3-p6) précise les travaux
-parallélisables et les conditions de sortie. La recette native Linux et BSD
-reste à faire. Les compilations croisées P2.6 sont consignées dans le rapport.
+P0 intégrés. Voir la [revue de cohérence](docs/P42_RELEASE_CONSISTENCY.md)
+pour l’état du candidat avant distribution et le
+[backlog de lancement](TODO.md#lancement-public-p3-p6) pour le correctif
+prioritaire, P4.3 et les travaux P5 et P6 sous l’identité Clisati.
 
 CLI-Drill est en pré-release, sans utilisateurs externes. La
 [décision du 13 novembre](docs/DECISIONS.md#p30-compatibilite-des-preferences-en-pre-release)

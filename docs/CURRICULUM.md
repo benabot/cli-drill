@@ -19,13 +19,13 @@ publié à cette base compte 240 exercices. Le [lot sécurité des fichiers et
 processus](CORPUS_P25_UNIX_SAFETY_PROCESSES.md) porte la base publiée
 `c9ad59c` à 253 exercices. Le [lot navigation et
 flux](CORPUS_P25_UNIX_BASICS_FLOWS.md) porte la base publiée `d8b383a`
-à 262 exercices. La campagne de finalisation porte le corpus local à
-446 exercices dans 13 chapitres.
+à 262 exercices. La campagne de finalisation a porté le corpus à
+446 exercices dans 13 chapitres, publiés sur `dev` à `ef5d6ba`.
 Le relevé porte sur les YAML intégrés de
 [`data/chapters`](../data/chapters/), sans compter les fixtures. Les identifiants
 03 et 04 ont été retirés. Les garder réservés et conserver les identifiants
 existants évite de réattribuer des acquis à d'autres apprentissages. L'[état du projet](../PROJECT_STATE.md)
-décrit le contenu livré ; le [backlog](../TODO.md#p25--enrichissement-par-chapitre-et-par-niveau--en-cours)
+décrit le contenu livré ; le [backlog](../TODO.md#p25--enrichissement-par-chapitre-et-par-niveau--corpus-publié)
 suit les travaux restants. La matrice conserve les compétences prévues
 initialement ; seules les sections marquées comme implémentées ont été réalisées.
 

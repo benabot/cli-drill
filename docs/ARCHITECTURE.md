@@ -31,6 +31,7 @@ aucun dossier utilisateur ne remplace automatiquement le corpus intégré.
 | `internal/chapter` | Modèle pédagogique, chargement et validation YAML, projection des modules et des acquis actifs, filtrage et ordre des séances en mémoire. |
 | `internal/exercise` | Types d'exercices, correction pure et normalisation adaptée au contexte. |
 | `internal/progress` | Compteurs, compatibilité JSON et persistance sûre. |
+| `internal/i18n` | Catalogue de messages EN/FR pour la CLI, la TUI et la capture dédiée. |
 | `internal/tui` | Navigation, choix de séance, saisie, feedback et rendu Bubble Tea. |
 | `internal/xdg` | Résolution des chemins distincts de progression et de préférences ; respect de `XDG_DATA_HOME`. |
 
@@ -91,8 +92,10 @@ des YAML utilisateur conservés.
 
 ## CLI, TUI et vérifications du terminal
 
-La CLI courante conserve `chapters`, `train [chapter-id]`, `stats`, `reset --yes`
-et l'option `--progress`. P2.3 ajoute `prefs` pour les réglages pédagogiques.
+La CLI courante propose `chapters`, `train [chapter-id]`, `stats`, `reset --yes`
+et `prefs`, avec `--progress` pour sélectionner le fichier de progression.
+L’aide et la génération de complétion sont fournies par Cobra.
+[Surface vérifiée en P4.2](P42_RELEASE_CONSISTENCY.md#commandes-et-options).
 `init`, `scan`, `generate`, `directory`, `search`,
 `show` et `--config`, ainsi que les écrans et états associés, ont été retirés
 dans P0.2 ; voir l'état courant pour les limites et preuves.
@@ -100,7 +103,8 @@ dans P0.2 ; voir l'état courant pour les limites et preuves.
 Réutiliser le navigateur de chapitres pour la vue Keyboard shortcuts et les
 composants de progression pour My progress. Conserver les moteurs textuel et
 de capture dédié : leurs entrées et leur rendu ont des contraintes différentes.
-Le retour à l'accueil après capture reste orchestré par `app`.
+Le retour à l’accueil après capture reste orchestré par `app`. La TUI démarre
+avec `tea.WithAltScreen()`.
 
 Les contrôles techniques du terminal restent nécessaires : entrée/sortie TTY,
 dimensions, rendu couleur et sans couleur, activation et restauration du mode

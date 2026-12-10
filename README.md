@@ -16,35 +16,38 @@
 
 ## Français
 
-CLI-Drill est un entraînement local à la pratique du terminal. La branche
-`dev` intègre **446 exercices dans 13 chapitres**. Elle couvre les commandes
-Unix, l’édition de ligne dans Bash et Zsh, Git et des outils CLI optionnels.
-Les exercices combinent commandes simulées, questions à choix et capture
-de raccourcis. Les commandes soumises sont corrigées comme du texte.
+CLI-Drill est un entraînement local à la pratique du terminal. Le corpus
+embarqué propose **446 exercices bilingues dans 13 chapitres**, dont **99 QCM**
+et **18 captures de raccourcis**. Il couvre Unix, l’édition de ligne dans Bash
+et Zsh, Git et des outils CLI optionnels. Les commandes saisies comme réponses
+sont corrigées comme du texte. Le corpus et l’interface suivent la langue choisie.
 
 <a id="installer-cli-drill"></a>
 
 ### Installation locale
 
-Depuis un checkout de `dev`, avec Go (le module déclare Go 1.23) :
+Depuis la racine du dépôt :
 
 ```sh
 go run ./cmd/cli-drill
 ```
 
-Le binaire embarque le corpus en anglais et en français. L’entraînement fonctionne hors ligne. La TUI
-demande un terminal en entrée et en sortie. Pour un terminal sans TUI, utiliser
-`go run ./cmd/cli-drill train`.
+Le module déclare Go 1.23.0. La compilation de cette version candidate a été
+vérifiée avec Go 1.27.5. La première compilation peut nécessiter le téléchargement
+des dépendances. Une fois compilé, le programme fonctionne hors ligne avec
+son corpus embarqué. La TUI exige un terminal en entrée et en sortie.
+Pour un entraînement textuel, utiliser `go run ./cmd/cli-drill train`.
 
 <a id="demarrage-rapide"></a>
 
 ### Démarrage rapide
 
-Dans la TUI, **Start training** ouvre le premier chapitre textuel éligible.
-**Browse chapters** permet de chercher avec `/` et d’ouvrir une fiche avec
-Entrée. La fiche propose `d` pour le niveau, `m` pour le mode et `a` pour
-passer au parcours intégral. Utiliser `PgUp` et `PgDn` pour lire un contenu
-long, `h` pour l’aide de navigation et Échap pour revenir.
+**Start training** (**Commencer**) sélectionne le premier chapitre textuel
+éligible. **Browse chapters** (**Parcourir les chapitres**) permet de chercher
+avec `/` et d’ouvrir une fiche avec Entrée. Dans la fiche, utiliser `d` pour
+le niveau, `m` pour le mode, `a` pour le format et Entrée pour lancer.
+Utiliser `PgUp` et `PgDn` pour lire les contenus longs, `h` pour l’aide
+de navigation et Échap pour revenir.
 
 ```sh
 go run ./cmd/cli-drill chapters
@@ -53,86 +56,132 @@ go run ./cmd/cli-drill train 00-premiers-pas --mode review
 go run ./cmd/cli-drill train 14-recherche-texte-unix --difficulty intermediate --all
 go run ./cmd/cli-drill stats
 go run ./cmd/cli-drill prefs
+go run ./cmd/cli-drill help train
 ```
 
-Un lot contient jusqu’à six exercices. **Apprendre** part des exercices
-non acquis. **Réviser** mélange tous les exercices du filtre. **Continuer**
-poursuit la visite, et **Revoir mes erreurs** ouvre une reprise ciblée.
-Au bilan, utiliser `c`, `r` ou `q` pour terminer. En CLI textuelle,
-valider la lettre par Entrée. `--all` regroupe le filtre entier dans un lot.
+Le format court propose jusqu’à six exercices par lot. Dans ce format,
+**Apprendre** sélectionne les exercices non acquis. **Réviser** mélange
+tous les exercices éligibles. Le format intégral (`a` ou `--all`) réunit
+tout le filtre en un lot, acquis compris, dans l’ordre du mode choisi.
+Après la correction et l’explication, avancer jusqu’au bilan.
+Lorsque le bilan propose une action, `c` continue s’il reste des exercices,
+`r` reprend les erreurs du lot et `q` termine. En CLI textuelle, valider la lettre par Entrée.
 
-**Keyboard shortcuts** ouvre la capture dédiée. La compatibilité dépend des
-octets transmis par le clavier et l’émulateur. Pour retirer les couleurs,
-lancer avec `NO_COLOR=1`. Les cibles sont macOS, Linux et Unix/BSD.
-Les environnements effectivement vérifiés sont indiqués dans le
-[rapport de recette](docs/P26_FINAL_ACCEPTANCE.md).
+**Keyboard shortcuts** (**Raccourcis clavier**) donne accès à la capture
+dédiée. Elle exige un terminal compatible et dépend des octets transmis
+par le clavier et l’émulateur. Pour désactiver les couleurs, lancer avec
+`NO_COLOR=1`. Les cibles du projet sont macOS, Linux et Unix/BSD.
+Les essais physiques concernent macOS. Les résultats Linux/BSD disponibles
+proviennent de compilations croisées à un jalon antérieur.
+[Plateformes et limites vérifiées](docs/P42_RELEASE_CONSISTENCY.md#preuves-et-limites).
 
 ### Préférences et progression
 
-Git essentiel est actif en l’absence de fichier de préférences. Activer
-les autres modules depuis **Preferences** dans la TUI, ou avec
-`go run ./cmd/cli-drill prefs --enable fd`. Les modules pédagogiques
-ne nécessitent aucune installation. Les choix enregistrés priment sur les
-valeurs initiales. L’anglais est la langue initiale. Pour passer en français,
-utiliser `go run ./cmd/cli-drill prefs --language fr` ou choisir la langue
-dans Preferences puis enregistrer avec `s`.
+L’anglais et le niveau `beginner` sont les choix initiaux. Sans fichier de
+préférences, Git essentiel est le seul module actif. Les modules proviennent
+du corpus et peuvent être activés sans installer les outils enseignés.
+Ouvrir **Preferences** (**Préférences**) avec `p` depuis l’accueil,
+modifier le réglage sélectionné avec Entrée et sauvegarder avec `s`.
 
-Chaque réponse soumise enrichit la progression locale JSON v1. Apprendre
-repart des acquis après une interruption. L’ordre et le curseur d’une visite
-restent en mémoire. La progression est enregistrée sous
-`$XDG_DATA_HOME/cli-drill/progress.json`, ou dans
-`~/.local/share/cli-drill/progress.json` par défaut. `--progress` sélectionne
-un autre fichier. Utiliser un seul processus écrivain par fichier.
+```sh
+go run ./cmd/cli-drill prefs --enable fd
+go run ./cmd/cli-drill prefs --language fr
+go run ./cmd/cli-drill prefs --language en
+```
+
+**My progress** (**Ma progression**) et `stats` montrent les acquis du
+filtre actif et les totaux historiques. Les réponses soumises sont
+enregistrées dans un JSON v1 commun aux deux langues. Après interruption,
+Apprendre en format court recalcule la sélection depuis les acquis.
+Le curseur, l’ordre et les erreurs de la visite restent en mémoire.
+
+Les fichiers `progress.json` et `preferences.json` résident sous
+`$XDG_DATA_HOME/cli-drill/`, ou par défaut sous `~/.local/share/cli-drill/`.
+`--progress` choisit un autre fichier de progression. Utiliser un seul
+processus écrivain par fichier. `reset --yes` supprime la progression
+sélectionnée et protège le fichier de préférences. Avec `--progress`,
+vérifier le chemin avant de confirmer : le contenu de la cible n’est pas validé.
 
 ## English
 
-CLI-Drill is a local terminal trainer. The `dev` branch includes **446 exercises
-across 13 chapters** covering Unix commands, Bash and Zsh line editing, Git
-and optional CLI tools. Exercises use simulated commands, multiple choice and
-live shortcut capture. Submitted commands are checked as text.
+CLI-Drill is a local terminal trainer. The built-in corpus offers **446
+bilingual exercises across 13 chapters**, including **99 multiple-choice
+questions** and **18 live shortcut exercises**. It covers Unix, Bash and Zsh
+line editing, Git and optional CLI tools. Submitted commands are checked as
+text. The interface and lessons follow the selected language.
 
 ### Installation
 
-From a checkout of `dev`, with Go (the module declares Go 1.23):
+From the repository root:
 
 ```sh
 go run ./cmd/cli-drill
 ```
 
-The corpus is built in and training works offline. The TUI requires a terminal
-for both input and output. For text training, run `go run ./cmd/cli-drill train`.
+The module declares Go 1.23.0. This release candidate was built with Go 1.27.5.
+The first build may need to download dependencies. Once built, the program
+runs offline with its built-in corpus. The TUI requires a terminal for both
+input and output. For text training, run `go run ./cmd/cli-drill train`.
 
 ### Quick start
 
-In the TUI, choose **Start training** or **Browse chapters**. Use `/` to
-search, Enter to open a chapter, `d` to change difficulty, `m` to switch
-between Learn and Review, and `a` for the full chapter selection. Use
-`PgUp` and `PgDn` to read long content, `h` for navigation help and Escape
-to go back.
+**Start training** (**Commencer**) selects the first eligible text chapter.
+**Browse chapters** (**Parcourir les chapitres**) lets you search with `/`
+and open a chapter with Enter. On the chapter screen, use `d` for difficulty,
+`m` for mode, `a` for format and Enter to start. Use `PgUp` and `PgDn` to
+read long content, `h` for navigation help and Escape to go back.
 
 ```sh
 go run ./cmd/cli-drill chapters
+go run ./cmd/cli-drill train
 go run ./cmd/cli-drill train 00-premiers-pas --mode review
 go run ./cmd/cli-drill train 14-recherche-texte-unix --difficulty intermediate --all
 go run ./cmd/cli-drill stats
 go run ./cmd/cli-drill prefs
+go run ./cmd/cli-drill help train
 ```
 
-Batches contain up to six exercises. Learn selects exercises you have not
-acquired. Review draws from the entire filtered set. At the summary, use
-`c` to continue, `r` to review mistakes and `q` to finish. In the text CLI,
-press Enter after the letter. Use `--all` to run the whole filtered set in one
-batch. Live capture depends on the bytes sent by the keyboard and terminal.
+The short format contains up to six exercises per batch. In this format,
+**Learn** focuses on exercises you have yet to master. **Review** shuffles
+all eligible exercises. The full format (`a` or `--all`) puts the whole
+filtered set in one batch, including previously completed exercises, in the
+order set by the mode. Read the feedback and explanation, then advance to the
+summary. When it offers an action, use `c` to continue if exercises remain,
+`r` to review mistakes from the batch and `q` to finish. In the text CLI, press Enter after the letter.
 
-Git is enabled when there is no preferences file. Other modules are optional.
-Saved preferences take precedence. Progress is stored in local JSON v1.
-Use `--progress` for a separate file and one writer per file. Acquired exercises
-carry over to the next Learn visit. The visit cursor is kept in memory.
+**Keyboard shortcuts** (**Raccourcis clavier**) opens the dedicated capture
+path. It requires a compatible terminal and depends on the bytes sent by the
+keyboard and terminal emulator. Set `NO_COLOR=1` to disable colours. The
+project targets macOS, Linux and Unix/BSD. Physical testing covers macOS.
+The available Linux/BSD results come from cross-compilation at an earlier
+milestone. [Platform checks and limits](docs/P42_RELEASE_CONSISTENCY.md#preuves-et-limites).
 
-English is the default. Choose French in Preferences and save with `s`, or
-run `go run ./cmd/cli-drill prefs --language fr`. The interface and lessons
-use the saved language. See the [project state](PROJECT_STATE.md) for
-validation status.
+### Preferences and progress
+
+English and `beginner` are the initial defaults. With no preferences file,
+Git Essentials is the only enabled module. Modules come from the corpus
+and can be enabled without installing the tools they teach. Open **Preferences**
+(**Préférences**) with `p` from the home screen, use Enter to change the selected
+setting and save with `s`.
+
+```sh
+go run ./cmd/cli-drill prefs --enable fd
+go run ./cmd/cli-drill prefs --language fr
+go run ./cmd/cli-drill prefs --language en
+```
+
+**My progress** (**Ma progression**) and `stats` show progress for the active
+filter and historical totals. Submitted answers are recorded in JSON v1 shared
+by both languages. After you exit, the next short Learn visit uses your saved
+progress to select exercises afresh. The visit cursor, order and mistakes stay
+in memory.
+
+The `progress.json` and `preferences.json` files live in
+`$XDG_DATA_HOME/cli-drill/` or, by default, `~/.local/share/cli-drill/`.
+Use `--progress` to select another progress file and use one writer per file.
+`reset --yes` deletes the selected progress and protects the preferences
+file. When using `--progress`, check the path before confirming. The
+target’s contents are unchecked.
 
 <a id="development"></a>
 <a id="developper-et-contribuer"></a>
@@ -147,7 +196,7 @@ go vet ./...
 
 Pour proposer une correction, décrire le problème et les validations effectuées.
 To propose a fix, describe the issue and include your verification results.
-[Issues](https://github.com/benabot/cli-drill/issues)
+[Issues](https://github.com/benabot/clisati/issues)
 
 [Spécification](docs/SPEC.md) · [Architecture](docs/ARCHITECTURE.md) · [Décisions](docs/DECISIONS.md) · [Backlog](TODO.md) · [Consignes](AGENTS.md)
 

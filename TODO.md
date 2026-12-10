@@ -1,10 +1,11 @@
 # Backlog — CLI-Drill V2
 
-**Mis à jour le 7 décembre 2026.** P3 est clôturée. Le lot P3.4 a été accepté,
-intégré et publié sur `dev` à `93e5760`. P4.1 est prêt pour acceptation sur
-`fix/p41-legacy-references`.
+**Mis à jour le 10 décembre 2026.** P3 est clôturée à `93e5760`. P4.1 a été
+acceptée, intégrée et publiée sur `dev` à `d366138`. Le mainteneur a accepté
+P4.2 sur `docs/p42-release-consistency`. L’intégration du lot reste à faire.
 [Validation bilingue](docs/P34_BILINGUAL_VALIDATION.md) ·
-[Rapport P4.1](docs/P41_LEGACY_REFERENCES.md).
+[Rapport P4.1](docs/P41_LEGACY_REFERENCES.md) ·
+[Rapport P4.2](docs/P42_RELEASE_CONSISTENCY.md).
 
 ### Rappel historique P0 à P2
 
@@ -339,8 +340,8 @@ de préparation déjà réalisées.
 | Moment | Travaux et conditions |
 | --- | --- |
 | Préparation commune | Instruire la licence et les cibles de distribution, auditer les références V1, inventorier les textes et concevoir la localisation. |
-| Réalisation en parallèle | Le cadrage prévoyait P3.1 avant P3.2/P3.3 et une préparation éditoriale avant traduction. P3 est clôturée. La préparation des artefacts P5 et de la documentation P6 peut se poursuivre selon les dépendances ci-dessous. |
-| Version candidate | Valider les deux langues et l'équivalence pédagogique en P3.4, vérifier la cohérence en P4.2, tester les artefacts P5 et vérifier P6 sur les parcours et la version distribués. |
+| Ordre des prochains lots | Intégrer P4.2, corriger la suppression de progression, réaliser P4.3, puis préparer P5 et P6 sous l’identité Clisati. |
+| Version candidate | P3.4 et P4.2 sont acceptées. Valider le renommage en P4.3, tester les artefacts P5 et vérifier P6 sur les parcours et la version distribués. |
 | Lancement | La release publique bilingue exige traductions et recettes validées, binaires installables et vérifiés, README fidèle, Wiki EN/FR, licence et contribution. Les annonces suivent un essai complet de découverte, d'installation et de première séance. Publication et communication sur autorisation explicite. |
 
 Le choix entre bêta technique et sortie publique unique reste ouvert.
@@ -481,26 +482,77 @@ choisir le français figurent dans les notes de version P5.
   de Git essentiel, diagnostic d’activation des modules, suivi P3/P4 et
   contrôles des aides, du corpus et de la compatibilité.
   [Rapport P4.1](docs/P41_LEGACY_REFERENCES.md).
-- [ ] **P4.1 — Acceptation et intégration.** Le mainteneur relit, accepte,
-  commite et intègre le lot local.
-- [ ] **P4.2 — Revue avant publication.** Aligner les aides, le README, le
-  Wiki, la spécification et le logiciel sur la version candidate. Vérifier
-  les commandes, les options, les exemples, les libellés, les chiffres et les
-  limites dans les deux langues. Contrôler le statut historique des anciens
-  guides et signaler les mises à jour éditoriales à P6.
+- [x] **P4.1 — Acceptation, intégration et publication.** Lot accepté
+  par le mainteneur, intégré par fast-forward et publié sur `dev` à `d366138`.
+- [x] **P4.2 — Revue documentaire de la version candidate.** Aides EN/FR,
+  commandes, exemples, parcours, chiffres et limites vérifiés. README et
+  documentation active harmonisés. La sélection par famille dans la TUI
+  reste un écart mineur documenté, sans incidence sur l’ordre des lots.
+  Le mainteneur a accepté la revue et ses résultats.
+  [Rapport P4.2](docs/P42_RELEASE_CONSISTENCY.md).
+- [ ] **P4.2 — Intégration.** Le mainteneur intègre le lot documentaire local.
 
-En P4.2, les aides et exemples doivent présenter CLI-Drill comme un
-entraînement au terminal et correspondre aux parcours vérifiés.
+<a id="correctif-prioritaire-de-reset"></a>
+
+### Correctif prioritaire de reset
+
+- [ ] **Sécurité de la suppression de progression.** Premier lot après
+  l’intégration de P4.2, avant P4.3. Branche envisagée
+  `fix/progress-reset-safety`. Analyser pourquoi `reset --yes --progress`
+  peut effacer un fichier étranger à la progression ou un répertoire vide.
+  Définir les fichiers que reset peut supprimer, rejeter les autres chemins
+  et protéger les répertoires ainsi que les préférences. Examiner les liens
+  symboliques et les chemins équivalents selon les cas pertinents. Couvrir
+  le comportement par des tests de non-régression sur données synthétiques
+  et prévoir les diagnostics EN/FR. Ce défaut bloque la diffusion publique.
+  [Constat P4.2](docs/P42_RELEASE_CONSISTENCY.md#écart-fonctionnel).
+
+### P4.3 — Renommage et identité Clisati
+
+Après le correctif de reset, préparer le changement d’identité du logiciel
+avant P5. Conserver les dossiers locaux et les worktrees, la configuration
+de développement, l’historique Git, les identifiants pédagogiques et les
+références historiques. Le chantier ShellReflex reste hors périmètre.
+
+- [ ] **P4.3.1 — Disponibilité et cadrage.** Actualiser la recherche
+  préliminaire de disponibilité du 13 novembre 2026. Vérifier les registres
+  pertinents et les aspects juridiques avant diffusion. Inventorier les
+  références techniques et publiques, définir la compatibilité des chemins
+  XDG et préserver les préférences et la progression existantes.
+- [ ] **P4.3.2 — Renommage technique.** Passer au module
+  `github.com/benabot/clisati`, au point d’entrée `cmd/clisati/` et à
+  l’exécutable `clisati`. Mettre à jour imports, commandes, aides Cobra,
+  complétion, ressources EN/FR, titres et messages TUI, tests, fixtures,
+  scripts PTY et références applicatives à GitHub.
+- [ ] **P4.3.3 — Identité visuelle.** Créer la bannière ASCII CLISATI et une
+  nouvelle bannière graphique pour le README. Préserver la palette cyan,
+  menthe et fuchsia et l’identité graphique générale. Vérifier les
+  contraintes de largeur du terminal et le rendu avec et sans couleurs.
+- [ ] **P4.3.4 — Documentation.** Actualiser la documentation active, les
+  exemples de commandes, `AGENTS.md` et les skills du projet. Conserver les
+  décisions, rapports historiques et usages légitimes du nom CLI-Drill.
+- [ ] **P4.3.5 — Validation.** Exécuter les suites Go complètes, race, vet
+  et build. Vérifier la CLI EN/FR, la TUI et les scénarios PTY, ainsi que
+  la compatibilité des préférences et du JSON v1 de progression. Réserver
+  une recette physique ciblée aux cas justifiés par `AGENTS.md`.
+- [x] **P4.3.6 — GitHub.** Le mainteneur a renommé le dépôt en
+  [`benabot/clisati`](https://github.com/benabot/clisati), configuré le
+  remote SSH `git@github.com:benabot/clisati.git` et vérifié le fetch.
+  Le renommage du module, du binaire, des références applicatives et des
+  bannières reste suivi dans les étapes ci-dessus.
 
 ## P5 — Distribution multiplateforme
+
+P5 commence après P4.3 et prépare la distribution de Clisati.
 
 - [ ] **P5.1 — Licence et cibles.** Choisir la licence avant diffusion
   publique officielle. Définir les versions minimales et la matrice de
   recette native. Préparer les cibles macOS ARM64/AMD64 et Linux AMD64/ARM64.
-  Consigner la recette macOS P2.6 et la compilation croisée Linux/BSD
-  comme preuves distinctes. Toute annonce BSD exige sa propre recette native.
+  Distinguer les recettes macOS P2.6/P3 et les compilations croisées P2.6.
+  Confirmer la chaîne Go minimale et les preuves natives par cible annoncée,
+  y compris BSD si retenu. [Entrées pour P5.1](docs/P42_RELEASE_CONSISTENCY.md#entrées-pour-p51).
 - [ ] **P5.2 — Chaîne de release.** Préparer et éprouver GoReleaser et GitHub
-  Actions sur une version candidate, même pendant P3. Partir d'un tag
+  Actions sur une version candidate de Clisati. Partir d’un tag
   validé pour publier les archives sur GitHub Releases. Documenter tests Go,
   contrôles statiques, permissions minimales des workflows et accès au tap,
   artefacts, checksums SHA-256, notes de version et critères bloquants.
@@ -523,10 +575,12 @@ La release publique bilingue dépend de P3.4 et de la convergence P4 à P6.
 
 ## P6 — README, Wiki et lancement GitHub
 
+Intégrer l’identité Clisati dans les deux README, le Wiki bilingue, les
+démonstrations CleanShot X et la présentation GitHub.
+
 - [ ] **P6.1 — README.** Préparer `README.md` en anglais et `README.fr.md`
-  en français, avec accès aux deux langues en tête. Conserver la
-  [bannière](docs/assets/cli-drill-hero.webp) et la palette cyan, menthe et
-  fuchsia. Associer le slogan **Make your terminal second nature.** au
+  en français, avec accès aux deux langues en tête. Utiliser la bannière
+  Clisati préparée en P4.3 et la palette cyan, menthe et fuchsia. Associer le slogan **Make your terminal second nature.** au
   positionnement **Learn the terminal by doing.** Prendre Gum, zoxide et bat
   comme références de démonstration, de concision et de structure, avec
   les éléments graphiques du projet. Présenter les fonctionnalités vérifiées,

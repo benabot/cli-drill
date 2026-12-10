@@ -104,8 +104,9 @@ terminaux représentatifs des systèmes cibles.
 
 ### C. Modern CLI & macOS
 
-Commandes macOS et outils tiers utiles : `rg`, `fd`, `fzf`, `bat`, `jq`,
-`zoxide`, et autres outils retenus pour leur valeur pédagogique.
+Commandes macOS et outils tiers utiles. Les modules du corpus actuel sont
+`atuin`, `bat`, `eza`, `fd`, `fzf`, `git`, `glow`, `lazygit`, `micro`,
+`rg`, `yazi` et `zoxide`.
 Leur installation n'est nécessaire ni pour charger une leçon ni pour la suivre.
 Le nom historique de cette famille ne permet pas d'y enseigner des logiciels
 graphiques simplement parce qu'ils sont installés sur macOS. Une commande macOS
@@ -215,7 +216,9 @@ Une sélection de niveau depuis une fiche vaut pour le lancement concerné ;
 aucune table de préférences par chapitre n'est nécessaire. Dans la fiche,
 `d` change le niveau, `m` bascule entre Apprendre et Réviser et `a` choisit
 le format court ou intégral. Les équivalents CLI sont `--difficulty`,
-`--mode learn|review` et `--all`.
+`--mode learn|review` et `--all`. La
+[revue P4.2](P42_RELEASE_CONSISTENCY.md#écart-fonctionnel) décrit la limite
+du navigateur actuel par rapport à cette cible.
 
 ### Répondre, comprendre et poursuivre
 
@@ -240,12 +243,13 @@ acquis unique. L'interruption conserve les réponses sauvegardées.
 ### Ordre de séance et apprentissage guidé
 
 Au lancement, appliquer le niveau, les modules et le périmètre de l'entrée
-choisie. **Apprendre**, le mode par défaut, propose les exercices non acquis.
+choisie. En format court, **Apprendre**, le mode par défaut, propose les
+exercices non acquis.
 Il conserve l'ordre éditorial pour les chapitres guidés et mélange les chapitres
 indépendants. Une fois le filtre acquis, le logiciel propose **Réviser**.
 **Réviser** mélange tous les exercices éligibles, y compris ceux déjà réussis.
 Le parcours intégral explicite (`--all` ou `a`) propose tous les exercices
-éligibles en un seul lot, selon l'ordre du mode choisi.
+éligibles en un seul lot, acquis compris, selon l’ordre du mode choisi.
 
 La liste est fixée une fois par visite. **Continuer** prend la suite des
 exercices sans rejouer ceux déjà présentés. Une erreur n'empêche pas d'avancer.
@@ -320,8 +324,9 @@ doivent être reconnus et les choix cohérents avec la réponse attendue.
 ## 7. Progression et données héritées
 
 La progression reste en JSON version 1 à son emplacement actuel :
-`~/.local/share/cli-drill/progress.json`, ou sous `XDG_DATA_HOME` lorsqu'il
-est défini, ou au chemin explicite `--progress`.
+`~/.local/share/cli-drill/progress.json`,
+`$XDG_DATA_HOME/cli-drill/progress.json` lorsque la variable est renseignée,
+ou au chemin explicite `--progress`.
 
 Conserver les champs existants : `version`, `completed_exercises`,
 `chapter_scores`, `last_session` et `streak`. Les clés d'acquisition restent
@@ -360,9 +365,8 @@ l'utilisateur ; une mise à niveau ne doit jamais l'appeler implicitement.
 
 ### Préférences pédagogiques P2, distinctes de la progression
 
-Le fichier local
-`preferences.json` séparé, sous `$XDG_DATA_HOME/cli-drill/` ou, par défaut,
-`~/.local/share/cli-drill/`. Le choix de ce répertoire réutilise la résolution
+Le fichier de préférences distinct, `preferences.json`, se trouve sous
+`$XDG_DATA_HOME/cli-drill/` ou, par défaut, `~/.local/share/cli-drill/`. Le choix de ce répertoire réutilise la résolution
 de données existante ; il ne rétablit ni le TOML dotfiles ni `--config`.
 `--progress` ne déplace que la progression. Le premier lancement
 n'en crée pas automatiquement.

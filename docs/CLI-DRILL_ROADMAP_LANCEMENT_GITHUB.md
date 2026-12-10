@@ -3,7 +3,45 @@
 > **Document de travail — 10 novembre 2026**  
 > **Périmètre :** synthèse des échanges sur la présentation GitHub, le README, les démonstrations, le Wiki, la visibilité du dépôt et la distribution du logiciel.  
 > **Statut :** propositions à intégrer ultérieurement à la roadmap, **pas** liste de fonctionnalités déjà livrées ni ordre d'exécution immédiatement validé.  
-> **Dépôt :** <https://github.com/benabot/cli-drill>
+> **Dépôt officiel depuis le renommage :** <https://github.com/benabot/clisati>
+
+Le diagnostic du README et les exemples de cette feuille de route font
+partie du cadrage de novembre. Pour l’usage depuis les sources, consulter
+le [README actuel](../README.md) et la [revue P4.2](P42_RELEASE_CONSISTENCY.md).
+Le [backlog de lancement](../TODO.md#lancement-public-p3-p6) suit les travaux.
+
+## Mise à jour du 10 décembre 2026 — Transition vers Clisati
+
+**Clisati** associe CLI (*Command-Line Interface*) et *sati*, terme pāli
+lié à l’attention, à la mémoire et au rappel. La recherche préliminaire
+du 13 novembre 2026 n’a relevé aucune collision logicielle exacte. Les
+vérifications des registres et de la disponibilité juridique restent
+à compléter avant diffusion. Le renommage GitHub établit l’adresse du
+dépôt. La disponibilité juridique du nom reste à établir en P4.3.1.
+
+Le mainteneur a renommé le dépôt en
+[`benabot/clisati`](https://github.com/benabot/clisati), configuré le
+remote SSH `git@github.com:benabot/clisati.git` et confirmé le fetch.
+Le logiciel actuel s’appelle CLI-Drill. L’identité cible comprend le
+binaire `clisati`, le module `github.com/benabot/clisati`, l’entrée
+`cmd/clisati/`, une bannière ASCII CLISATI et une nouvelle bannière
+graphique du README. La palette cyan, menthe et fuchsia et les slogans
+**Make your terminal second nature.** et **Learn the terminal by doing.**
+sont conservés.
+
+Le mainteneur a accepté P4.2. Après son intégration, la correction
+[de reset](../TODO.md#correctif-prioritaire-de-reset) précède
+[le renommage technique, visuel et documentaire P4.3](../TODO.md#p43--renommage-et-identité-clisati).
+La stratégie XDG reste à définir en préservant les préférences et la
+progression JSON v1. Les chemins locaux, les worktrees, l’historique
+Git et les identifiants pédagogiques sont conservés.
+
+P5 préparera la licence, les cibles, GoReleaser, GitHub Actions, les
+binaires, Homebrew et les paquets Debian sous l’identité Clisati.
+P6 appliquera cette identité aux README, au Wiki EN/FR, aux démonstrations
+CleanShot X et à la présentation GitHub. Les sections numérotées
+ci-dessous conservent le cadrage de novembre et ses exemples historiques.
+Le [backlog](../TODO.md#lancement-public-p3-p6) porte l’ordre actuel.
 
 ## 1. Objectif général
 
@@ -196,9 +234,8 @@ Intégration possible dans un README :
 
 ### Choix de départ
 
-Créer un **GitHub Wiki** associé au dépôt public :
-
-<https://github.com/benabot/cli-drill/wiki>
+Créer un **GitHub Wiki** associé au dépôt public. L’adresse cible est celle
+du [Wiki de Clisati](https://github.com/benabot/clisati/wiki).
 
 Le wiki est facile à éditer en Markdown, accepte les images/GIF et dispose de son **propre dépôt Git**. Il convient au stade initial du projet ; son contenu ne doit pas devenir une duplication des spécifications de développement.
 
@@ -527,8 +564,8 @@ Les phases de rédaction, de capture et d'outillage peuvent se préparer en para
 
 ## 13. Ressources et liens pratiques
 
-- Projet CLI-Drill : <https://github.com/benabot/cli-drill>
-- GitHub Wiki cible : <https://github.com/benabot/cli-drill/wiki>
+- Dépôt officiel : <https://github.com/benabot/clisati>
+- GitHub Wiki cible : <https://github.com/benabot/clisati/wiki>
 - GitHub Help — Wikis : <https://docs.github.com/en/communities/documenting-your-project-with-wikis>
 - GitHub Help — READMEs : <https://docs.github.com/en/repositories/managing-your-repositorys-settings-and-features/customizing-your-repository/about-readmes>
 - GitHub Help — Releases : <https://docs.github.com/en/repositories/releasing-projects-on-github>

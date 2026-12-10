@@ -24,10 +24,8 @@ raccourcis compatibles. La [spécification](docs/SPEC.md) définit le périmètr
 La migration V2 est partiellement réalisée. Consulter [PROJECT_STATE.md](PROJECT_STATE.md)
 pour les travaux intégrés et ceux qui attendent une validation humaine ; la
 présente clarification documentaire ne change aucun de ces statuts. Distinguer
-code existant, choix futurs et preuves réellement obtenues. Le README conserve
-la présentation du MVP antérieur, signalée comme historique ; ses exemples de
-scan/génération ne décrivent plus le checkout courant. Sa refonte complète reste
-distincte de cette clarification.
+code existant, choix futurs et preuves réellement obtenues. Le README présente
+l’entraînement du checkout courant. Sa refonte avant lancement relève de P6.
 
 Ne pas ajouter ni réintroduire scan des dotfiles, détection des outils installés,
 parsing utilisateur, génération ou catalogue. Ne pas recréer de configuration
@@ -77,7 +75,8 @@ ni implémentation hors d'une tâche explicitement consacrée à la sous-phase.
 Le module Go est à la racine ; le point d'entrée est `cmd/cli-drill/`.
 Le code interne vit dans `internal/`, les chapitres intégrés et l'embarquement
 dans `data/`, les fixtures dans `testdata/` et la documentation dans `docs/`.
-Le périmètre conserve `app`, `chapter`, `exercise`, `progress`, `tui` et `xdg`.
+Le périmètre courant comprend `app`, `chapter`, `exercise`, `i18n`,
+`progress`, `tui` et `xdg`.
 L'état des retraits et du stockage est décrit dans `PROJECT_STATE.md` ; ne pas
 planifier à nouveau un retrait déjà réalisé ni déclarer toute la V2 terminée.
 Ne pas créer de répertoires réservés à des intégrations futures.

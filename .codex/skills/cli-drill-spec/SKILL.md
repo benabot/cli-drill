@@ -14,7 +14,7 @@ et les [décisions](../../../docs/DECISIONS.md).
 Le code courant établit le comportement implémenté. La migration V2 est partielle :
 l'état du projet distingue les travaux intégrés et ceux en attente de validation,
 tandis que spécification et architecture décrivent la cible complète. Le README
-conserve la présentation historique du MVP antérieur, signalée comme telle.
+présente l’entraînement actuellement disponible depuis les sources.
 
 ## Contraintes qui orientent le travail
 
