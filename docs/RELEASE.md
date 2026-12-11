@@ -215,7 +215,7 @@ n’appelle le garde-fou dans cette livraison. La candidate
 `v1.0.0-rc.1` doit être publiée et acceptée avant `v1.0.0`.
 [Environnements et secrets GitHub](https://docs.github.com/en/actions/reference/workflows-and-actions/deployments-and-environments).
 
-### Attestation et première validation distante
+### Attestation sur dev
 
 Le job d’attestation s’exécute après les quatre qualifications, uniquement
 sur `dev` dans le dépôt public `benabot/clisati`. Il atteste les quatre
@@ -238,9 +238,51 @@ archives téléchargées avec `gh attestation verify <archive> -R benabot/clisat
 | Binaire macOS ARM64 extrait | Version, aides et corpus EN/FR, première séance, progression, préférences et modes réussis. Suite PTY sous `sandbox-exec`, restitution de `termios`, témoins IPv4/IPv6 et lancements `sh`, Bash et Zsh validés. |
 | Qualité et garde-fou | Actionlint et ShellCheck locaux, analyses de sources Linux/Darwin AMD64, et tests des refus et acceptations synthétiques réussis. Aucun nouveau diagnostic hors des exceptions documentées. |
 
-### Déclencher le premier run
+<a id="premier-run-p522"></a>
 
-Une fois le commit créé par le mainteneur sur
+### Premier run GitHub Actions du 11 décembre 2026
+
+Le mainteneur a poussé `26ca38a71ca5c8ef3bf611de28aaf05f5f3db3c2` sur
+`build/p522-github-actions`. La CI a réussi, y compris les tests Go macOS
+ARM64, les deux jobs Go Linux et les contrôles de qualité. Le job
+GoReleaser a construit les quatre archives et vérifié les sommes et
+métadonnées. Trois qualifications ont échoué. Au relevé de 16 h 54
+(Europe/Paris), la qualification macOS ARM64 était en file sans runner
+attribué.
+[CI 48816450442](https://github.com/benabot/clisati/actions/runs/48816450442) ·
+[Snapshot 48816450362](https://github.com/benabot/clisati/actions/runs/48816450362).
+
+- **Linux ARM64 et AMD64.** Les témoins TCP ont réussi côté parent et
+  les contrôles du namespace enfant sont passés. Le code 99 a arrêté le
+  témoin enfant avant les parcours Clisati. Une VM Linux ARM64 de recette
+  a confirmé `ENETUNREACH` en IPv4 et `EADDRNOTAVAIL` en IPv6 dans un
+  namespace neuf avec `lo` inactive et sans adresse source IPv6 utilisable.
+  La recette accepte ce dernier code uniquement pour le témoin IPv6
+  Linux isolé et indique désormais la famille et le nom de l’erreur.
+  [Isolation réseau Linux](https://man7.org/linux/man-pages/man7/network_namespaces.7.html).
+- **macOS Intel.** Le parcours CLI hors ligne et plusieurs scénarios PTY
+  sont passés. Le scénario S4 est revenu à l’écran de préparation après
+  l’envoi d’Échap seul. Le délai réel du runner n’a pas été mesuré. En
+  local, porter la pause de 15 à 120 ms reproduit le même écran, conforme
+  au délai S4 de 50 ms pour une touche Échap isolée. La recette PTY envoie
+  maintenant `ESC[` ensemble et fragmente le reste du marqueur. Un test Go
+  émet le marqueur octet par octet. Les assertions sur la progression et
+  la restauration du terminal sont conservées.
+  [Job macOS Intel](https://github.com/benabot/clisati/actions/runs/48816450362/job/150094004151) ·
+  [Limites S4](INPUT_DIAGNOSTICS_SAFETY.md#limites-et-alternatives).
+
+Le mainteneur a activé le signalement privé le 11 décembre 2026.
+L’API GitHub a confirmé l’activation lors de cette vérification.
+[Procédure de signalement](../SECURITY.md).
+
+Les contrôles locaux du correctif ont reproduit le cas IPv6 dans la VM
+Linux ARM64 et vérifié le filtrage des codes côté Python. Sur macOS ARM64,
+la recette PTY corrigée passe avec une pause de 240 ms après `ESC[`.
+La suite Go, `go vet` et le build Go readonly ont réussi.
+
+### Déclencher le deuxième run
+
+Une fois le commit de correction créé par le mainteneur sur
 `build/p522-github-actions`, les commandes suivantes poussent ce commit
 et listent ses exécutions. L’aide Git locale ou l’onglet Actions permet de
 suivre leurs résultats.
@@ -261,6 +303,6 @@ temporaire avant tout push dans `dev`. Les réglages GitHub viennent après
 la preuve distante et relèvent du mainteneur.
 [Checks de rulesets](https://docs.github.com/en/repositories/configuring-branches-and-merges-in-your-repository/managing-rulesets/available-rules-for-rulesets#require-status-checks-to-pass-before-merging).
 
-P5.2.2 attend la première qualification distante. P5.2.3 couvre signature
+P5.2.2 attend la qualification distante du correctif. P5.2.3 couvre signature
 Apple, notarisation et PKG universel. Les planchers système, S2-PORT-01 et
 la qualification de la candidate restent ouverts.

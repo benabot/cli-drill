@@ -440,10 +440,13 @@ def check_guarded_tui_input(binary):
         terminal.expect("Exercise 1/6")
         terminal.send(b"p")
         terminal.expect("> p")
-        for part in (start[:1], start[1:3], start[3:]):
-            terminal.send(part)
-            time.sleep(0.015 if part == start[:1] else 0.12)
-        terminal.send(b"wd" + end)
+        # Queue ESC and '[' together so the scheduler cannot turn the first
+        # fragment into a standalone Escape. Still split the CSI opener.
+        terminal.send(start[:2])
+        time.sleep(0.12)
+        terminal.send(start[2:4])
+        time.sleep(0.12)
+        terminal.send(start[4:] + b"wd" + end)
         terminal.expect("> pwd")
         terminal.assert_score(0, 0)
         terminal.send(start + b"x" * 32768 + b"\r\x03" + end)

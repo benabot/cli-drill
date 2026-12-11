@@ -394,12 +394,14 @@ notarisée. S2-PORT-01 reste ouverte.
 
 ## P5.2.2 — Qualification native GitHub Actions
 
-| Archive | Runner standard GitHub | État |
+| Archive | Runner standard GitHub | Premier run à `26ca38a` |
 | --- | --- | --- |
-| macOS ARM64 | `macos-15` | Qualification distante en attente. Campagne locale sur macOS ARM64 27.2.1. |
-| macOS AMD64 | `macos-15-intel` | Qualification distante en attente. Inspection du format et des métadonnées en local. |
-| Linux ARM64 | `ubuntu-24.04-arm` | Qualification distante en attente. Inspection du format et des métadonnées en local. |
-| Linux AMD64 | `ubuntu-24.04` | Qualification distante en attente. Inspection du format et des métadonnées en local. |
+| macOS ARM64 | `macos-15` | Tests Go réussis dans la CI. Qualification de l’archive en file au dernier relevé. |
+| macOS AMD64 | `macos-15-intel` | macOS 15.7.9 Intel. Parcours hors ligne et premiers contrôles PTY réussis. Échec de la recette à l’ouverture fragmentée S4. |
+| Linux ARM64 | `ubuntu-24.04-arm` | Ubuntu 24.04 ARM64. Archive extraite. Témoin réseau du namespace arrêté au retour 99, avant les essais du binaire. |
+| Linux AMD64 | `ubuntu-24.04` | Ubuntu 24.04 AMD64. Même arrêt au témoin réseau, après extraction. |
+
+[Résultats et corrections du premier run](RELEASE.md#premier-run-p522).
 
 Les labels sont documentés pour les runners standard des dépôts publics.
 Chaque qualification compare l’architecture du runner, celle du processus
@@ -418,8 +420,11 @@ progression et permissions. Le parcours CLI tourne avec un `PATH` vide.
 Le hors-ligne repose sur `sandbox-exec` (macOS) ou un espace réseau Linux
 distinct avec boucle locale seule. Dans les deux cas, des témoins TCP
 IPv4 et IPv6 doivent réussir depuis le processus parent et échouer dans
-le confinement. Les essais PTY se déroulent dans le même confinement avec
-un `PATH` limité aux sentinelles de presse-papiers.
+le confinement. Sous Linux, la recette vérifie d’abord que le namespace
+est distinct et que `lo` est sa seule interface. Elle accepte
+`EADDRNOTAVAIL` en IPv6 dans ce contexte. Les essais PTY se déroulent
+dans le même confinement avec un `PATH` limité aux sentinelles de
+presse-papiers.
 
 Linux vérifie aussi le lancement sous Fish sans profils et utilise
 `strace` pendant `--version` pour relever les recherches `xclip`,

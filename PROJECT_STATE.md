@@ -361,15 +361,16 @@ excluent l’ancienne bannière WebP. La provenance et les droits de la
 ressource restent à confirmer. [Acceptation](docs/DECISIONS.md#acceptation-p521) ·
 [Contrôles des archives](docs/RELEASE.md#archives-de-sources-et-bannière-webp).
 
-## P5.2.2 — CI et qualification préparées localement
+## P5.2.2 — Premier run distant et correctifs de qualification
 
 `clisati --version` affiche l’identifiant du build et le SHA Go sans accéder
 aux données utilisateur. Deux workflows préparent les tests Go, la qualité,
 la production snapshot et la qualification des quatre archives transférées
 entre jobs. Le garde-fou de publication est testé sur des dépôts de
 fixture et reste indépendant des workflows. Le job d’attestation est
-réservé aux snapshots qualifiés de `dev`. Le formulaire privé décrit dans
-[SECURITY.md](SECURITY.md) reste à activer.
+réservé aux snapshots qualifiés de `dev`. Le mainteneur a activé le
+signalement privé GitHub le 11 décembre 2026.
+[Procédure de signalement](SECURITY.md).
 
 Sur macOS ARM64 27.2.1, la suite Go a réussi avec les deux correctifs
 maintenus. Le snapshot local `-dirty` a passé l’inspection des quatre
@@ -378,11 +379,14 @@ Les versions GoReleaser de candidate et de stable ont été éprouvées
 sur des tags synthétiques. Les scanners, actionlint et les refus du
 garde-fou ont réussi dans leur périmètre documenté.
 
-La première validation GitHub Actions doit porter sur le commit exact de
-la branche temporaire poussée par le mainteneur. L’acceptation P5.2.2 et
-les éventuels checks obligatoires dépendent de l’examen de ce run. Les
-planchers système, S2-PORT-01, la qualification de la candidate et la
-distribution Apple signée restent ouverts.
+Le premier push sur `build/p522-github-actions`, au commit `26ca38a`,
+a validé la CI et la production des quatre archives. Les deux
+qualifications Linux ont buté sur le témoin réseau IPv6. Sur macOS Intel,
+le scénario PTY S4 a échoué à l’ouverture fragmentée du collage. Les
+corrections de recette sont locales. Le prochain push du mainteneur doit
+valider ces corrections sur les runners. Les planchers système,
+S2-PORT-01, la qualification de la candidate et la distribution Apple
+signée restent ouverts.
 [Procédure et validations](docs/RELEASE.md#p522-ci) ·
 [Matrice](docs/COMPATIBILITY.md#p522-native).
 

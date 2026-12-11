@@ -21,6 +21,21 @@ func TestTerminalInputPreservesFragmentedUTF8(t *testing.T) {
 	}
 }
 
+func TestTerminalInputAssemblesFragmentedPaste(t *testing.T) {
+	frame := terminalinput.PasteStart + "wd" + terminalinput.PasteEnd
+	// Force a read boundary after each byte, including between ESC and '['.
+	reader := &pasteInput{src: bufio.NewReader(iotest.OneByteReader(strings.NewReader(frame + "\r")))}
+	var dst [256]byte
+	n, err := reader.read(dst[:])
+	if got := string(dst[:n]); err != nil || got != frame {
+		t.Fatalf("fragmented paste = %q, %v; want %q", got, err, frame)
+	}
+	n, err = reader.read(dst[:])
+	if got := string(dst[:n]); err != nil || got != "\r" {
+		t.Fatalf("key after fragmented paste = %q, %v; want Enter", got, err)
+	}
+}
+
 func FuzzPasteInput(f *testing.F) {
 	f.Add([]byte("printf 'été' | wc -l"))
 	f.Add([]byte("\xff\x1b[20\r\n\x03"))

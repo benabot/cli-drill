@@ -73,12 +73,18 @@ def check_sockets(addresses, isolated):
         with socket.socket(family) as client:
             client.settimeout(2)
             result = client.connect_ex(tuple(address))
+            error = errno.errorcode.get(result, "UNKNOWN" if result else "SUCCESS")
+            outcome = f"{family.name}: {error} ({result})"
             if isolated:
                 allowed_errors = ({errno.EACCES, errno.EPERM} if DARWIN else
                                   {errno.ENETUNREACH, errno.EHOSTUNREACH, errno.ECONNREFUSED})
-                require(result in allowed_errors, f"unexpected offline TCP witness result: {result}")
+                if not DARWIN and family == socket.AF_INET6:
+                    # A fresh network namespace can have no usable IPv6 source address.
+                    allowed_errors.add(errno.EADDRNOTAVAIL)
+                require(result in allowed_errors, f"unexpected offline TCP witness result: {outcome}")
+                print(f"OK offline TCP witness refused ({outcome})", flush=True)
             else:
-                require(result == 0, f"online TCP witness failed: {result}")
+                require(result == 0, f"online TCP witness failed: {outcome}")
 
 
 def offline_child(binary, version, sha, addresses, namespace):
