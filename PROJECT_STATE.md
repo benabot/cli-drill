@@ -361,7 +361,7 @@ excluent l’ancienne bannière WebP. La provenance et les droits de la
 ressource restent à confirmer. [Acceptation](docs/DECISIONS.md#acceptation-p521) ·
 [Contrôles des archives](docs/RELEASE.md#archives-de-sources-et-bannière-webp).
 
-## P5.2.2 — Premier run distant et correctifs de qualification
+## P5.2.2 — Deuxième run distant et validation Linux locale
 
 `clisati --version` affiche l’identifiant du build et le SHA Go sans accéder
 aux données utilisateur. Deux workflows préparent les tests Go, la qualité,
@@ -382,11 +382,17 @@ garde-fou ont réussi dans leur périmètre documenté.
 Le premier push sur `build/p522-github-actions`, au commit `26ca38a`,
 a validé la CI et la production des quatre archives. Les deux
 qualifications Linux ont buté sur le témoin réseau IPv6. Sur macOS Intel,
-le scénario PTY S4 a échoué à l’ouverture fragmentée du collage. Les
-corrections de recette sont locales. Le prochain push du mainteneur doit
-valider ces corrections sur les runners. Les planchers système,
-S2-PORT-01, la qualification de la candidate et la distribution Apple
-signée restent ouverts.
+le scénario PTY S4 a échoué à l’ouverture fragmentée du collage.
+Le deuxième push à `92406e6` a validé la CI, la production snapshot,
+les deux qualifications macOS et les parcours Linux jusqu’au contrôle
+des écritures XDG. Fish crée son propre répertoire à l’initialisation.
+La correction locale sépare son emplacement de celui de Clisati et
+conserve le contrôle d’absence d’écriture pour Clisati. La recette
+Linux ARM64 complète a réussi en VM sous Ubuntu, sur l’archive GitHub du
+deuxième run, y compris les scénarios presse-papiers et le SSH en boucle
+locale. Le troisième push du mainteneur doit confirmer le correctif sur
+les runners. Les planchers système, S2-PORT-01, la qualification de la
+candidate et la distribution Apple signée restent ouverts.
 [Procédure et validations](docs/RELEASE.md#p522-ci) ·
 [Matrice](docs/COMPATIBILITY.md#p522-native).
 

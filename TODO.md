@@ -15,9 +15,9 @@ P4 et la transition Clisati sont clôturées. P5.0 est intégrée et publiée
 sur `dev` à `4ba82ab`. P5.1 est acceptée, intégrée et publiée sur `dev`
 à `e6334c4` et `13a1019`. P5.1.1 est acceptée localement, intégrée et
 publiée sur `dev` à `cae098d`. P5.2.1 est acceptée, intégrée et
-publiée sur `dev` à `c018b74`. Le premier run de P5.2.2 a validé
-la CI et la production snapshot. Les correctifs de qualification
-attendent le deuxième push de validation.
+publiée sur `dev` à `c018b74`. Le deuxième run de P5.2.2 a validé
+la CI, les archives et les deux qualifications macOS. Le correctif
+Linux validé en VM ARM64 attend le troisième push.
 [Validation bilingue](docs/P34_BILINGUAL_VALIDATION.md) ·
 [Rapport P4.1](docs/P41_LEGACY_REFERENCES.md) ·
 [Rapport P4.2](docs/P42_RELEASE_CONSISTENCY.md).
@@ -659,11 +659,13 @@ P5 prépare la distribution de Clisati après la clôture de P4.
   - [ ] <a id="p522-ci"></a> **P5.2.2 — GitHub Actions, CI multiplateforme et contrôles de publication.**
     `--version`, workflows, inspections d’archives et garde-fou testable
     préparés. Archives de sources GitHub ZIP et TAR.GZ vérifiées à
-    `c018b74`. Le premier push à `26ca38a` a validé la CI et la
-    production. Deux témoins Linux et une recette PTY macOS Intel ont
-    échoué. Le mainteneur doit pousser les correctifs sur
-    `build/p522-github-actions` et examiner les quatre jobs natifs sur
-    le nouveau SHA. Relever les noms de checks réussis avant d’étudier
+    `c018b74`. Au deuxième run, `92406e6` valide la CI, la production
+    snapshot et macOS ARM64/AMD64. Les deux jobs Linux passent le réseau
+    et les PTY, puis échouent sur les données XDG propres à Fish.
+    La recette corrigée passe en VM ARM64 sur l’archive GitHub, avec
+    X11, Wayland et SSH. Au troisième push sur
+    `build/p522-github-actions`, examiner les quatre jobs natifs du
+    nouveau SHA. Relever les noms de checks réussis avant d’étudier
     une obligation sur `dev` compatible fast-forward. Vérifier la
     provenance sur `dev` lorsque le job d’attestation s’y exécute.
     Le signalement privé GitHub est actif. Les planchers système et

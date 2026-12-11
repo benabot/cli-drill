@@ -139,24 +139,29 @@ def verify_native(target):
 def check_shells(binary, version, sha, root):
     data, env = fixture(root)
     invocations = [
-        (["/bin/sh", "-c", 'exec "$@"', "clisati"], None),
-        (["/bin/bash", "--noprofile", "--norc", "-c", 'exec "$@"', "clisati"], "/bin/bash"),
+        (["/bin/sh", "-c", 'exec "$@"', "clisati"], env),
+        (["/bin/bash", "--noprofile", "--norc", "-c", 'exec "$@"', "clisati"], env | {"SHELL": "/bin/bash"}),
     ]
     if Path("/bin/zsh").is_file():
-        invocations.append((["/bin/zsh", "-f", "-c", 'exec "$@"', "clisati"], "/no/such/shell"))
+        invocations.append((["/bin/zsh", "-f", "-c", 'exec "$@"', "clisati"], env | {"SHELL": "/no/such/shell"}))
     fish = shutil.which("fish")
     if not DARWIN:
         require(fish, "Fish qualification requires the runner's fish package")
     if fish:
-        invocations.append(([fish, "--no-config", "-c", "exec $argv", "--"], fish))
-    for launcher, shell in invocations:
-        launch_env = env if shell is None else env | {"SHELL": shell}
+        # Fish creates its own XDG directory at startup, even without profiles.
+        fish_data = root / "fish-data"
+        fish_data.mkdir()
+        invocations.append((
+            [fish, "--no-config", "-c", 'set -gx XDG_DATA_HOME "$argv[1]"; and exec $argv[2..-1]', "--", str(data)],
+            env | {"SHELL": fish, "XDG_DATA_HOME": str(fish_data)},
+        ))
+    for launcher, launch_env in invocations:
         output = run([*launcher, binary, "--version"], env=launch_env, cwd=root)
         require(output == f"clisati version {version} (SHA {sha})\n", f"failed launcher {launcher[0]}")
         require("Unix first steps" in run([*launcher, binary, "chapters"], env=launch_env, cwd=root),
                 f"launcher did not reach corpus: {launcher[0]}")
+        require(not list(data.iterdir()), f"read-only launch via {launcher[0]} created Clisati data")
         print(f"OK shell launch: {launcher[0]} with empty PATH", flush=True)
-    require(not list(data.iterdir()), "read-only shell launch created data")
 
 
 def check_linux_clipboard(binary, root):

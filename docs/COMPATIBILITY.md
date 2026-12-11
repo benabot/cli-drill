@@ -394,14 +394,14 @@ notarisée. S2-PORT-01 reste ouverte.
 
 ## P5.2.2 — Qualification native GitHub Actions
 
-| Archive | Runner standard GitHub | Premier run à `26ca38a` |
+| Archive | Runner standard GitHub | Deuxième run à `92406e6` |
 | --- | --- | --- |
-| macOS ARM64 | `macos-15` | Tests Go réussis dans la CI. Qualification de l’archive en file au dernier relevé. |
-| macOS AMD64 | `macos-15-intel` | macOS 15.7.9 Intel. Parcours hors ligne et premiers contrôles PTY réussis. Échec de la recette à l’ouverture fragmentée S4. |
-| Linux ARM64 | `ubuntu-24.04-arm` | Ubuntu 24.04 ARM64. Archive extraite. Témoin réseau du namespace arrêté au retour 99, avant les essais du binaire. |
-| Linux AMD64 | `ubuntu-24.04` | Ubuntu 24.04 AMD64. Même arrêt au témoin réseau, après extraction. |
+| macOS ARM64 | `macos-15` | Tests Go et qualification de l’archive réussis. |
+| macOS AMD64 | `macos-15-intel` | Qualification de l’archive réussie, dont le scénario PTY S4 corrigé. |
+| Linux ARM64 | `ubuntu-24.04-arm` | Ubuntu 24.04.5. Confinement réseau, parcours CLI, PTY et lancements sh, Bash et Fish réussis. Assertion XDG après Fish en échec. |
+| Linux AMD64 | `ubuntu-24.04` | Ubuntu 24.04.5. Même couverture et même échec de l’assertion XDG. |
 
-[Résultats et corrections du premier run](RELEASE.md#premier-run-p522).
+[Résultats du deuxième run et preuve Linux locale](RELEASE.md#deuxieme-run-p522).
 
 Les labels sont documentés pour les runners standard des dépôts publics.
 Chaque qualification compare l’architecture du runner, celle du processus
@@ -426,12 +426,17 @@ est distinct et que `lo` est sa seule interface. Elle accepte
 dans le même confinement avec un `PATH` limité aux sentinelles de
 presse-papiers.
 
-Linux vérifie aussi le lancement sous Fish sans profils et utilise
+Linux vérifie aussi le lancement sous Fish sans profils. Le shell
+reçoit un emplacement XDG de fixture distinct. Avant l’`exec`, il
+transmet à Clisati le répertoire dont la recette vérifie qu’il reste
+vide après les commandes de lecture seule. La recette utilise
 `strace` pendant `--version` pour relever les recherches `xclip`,
 `wl-copy` et `wl-paste`, l’absence d’exécution d’un auxiliaire et
 l’absence d’accès aux données Clisati. Des sentinelles X11 et Wayland
 couvrent également le collage sous PTY. Un client et un serveur SSH
-utilisent la boucle locale sur Linux AMD64 avec des clés de fixture.
-Le test exerce l’entraînement textuel sans PTY et l’aide avec un PTY.
+utilisent la boucle locale avec des clés de fixture. Le test exerce
+l’entraînement textuel sans PTY, les statistiques et l’aide avec un
+PTY. Il a réussi dans la VM locale ARM64 et reste à confirmer dans
+le job GitHub AMD64.
 Fish sur macOS, les terminaux graphiques, les serveurs SSH externes et
 leurs réglages restent hors de cette campagne.

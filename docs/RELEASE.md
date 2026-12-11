@@ -280,7 +280,45 @@ Linux ARM64 et vérifié le filtrage des codes côté Python. Sur macOS ARM64,
 la recette PTY corrigée passe avec une pause de 240 ms après `ESC[`.
 La suite Go, `go vet` et le build Go readonly ont réussi.
 
-### Déclencher le deuxième run
+<a id="deuxieme-run-p522"></a>
+
+### Deuxième run GitHub Actions du 11 décembre 2026
+
+Sur `92406e610b8fe12fd2035b20ff02bfed69623cdf`, la CI, GoReleaser et
+les deux qualifications macOS ont réussi. Les jobs Linux ARM64 et
+AMD64 ont passé les témoins réseau IPv4/IPv6, les parcours hors ligne,
+le PTY et S4, ainsi que les lancements par sh, Bash et Fish. Ils se sont
+arrêtés sur l’assertion exigeant que `XDG_DATA_HOME` reste entièrement
+vide après les lancements.
+[CI 48822310771](https://github.com/benabot/clisati/actions/runs/48822310771) ·
+[Snapshot 48822310773](https://github.com/benabot/clisati/actions/runs/48822310773) ·
+[Linux ARM64](https://github.com/benabot/clisati/actions/runs/48822310773/job/150114845395) ·
+[Linux AMD64](https://github.com/benabot/clisati/actions/runs/48822310773/job/150114845447).
+
+La reproduction dans la VM QEMU ARM64 a utilisé Fish 3.7.0. Pour
+`--version` et `chapters`, le binaire lancé directement laisse la
+base XDG vide. Fish seul avec `--no-config` crée le répertoire vide
+`$XDG_DATA_HOME/fish/` en mode `0700`. La trace du lancement depuis Fish
+montre le même `mkdirat` avant l’`execve` du binaire. Aucun fichier
+n’apparaît sous cette base. La recette donne à Fish une base de fixture
+distincte et remet `XDG_DATA_HOME` à la base Clisati juste avant
+`exec`. Cette base doit rester vide après chaque lanceur. Un témoin
+négatif qui y crée `clisati/` sous Fish a bien été refusé.
+[Répertoires XDG de Fish](https://fishshell.com/docs/3.7/language.html#configuration-files).
+
+La commande `qualify.py <archives> linux_arm64 92406e610b8fe12fd2035b20ff02bfed69623cdf --ssh`
+a terminé avec le statut 0 dans la VM QEMU/HVF ARM64, avec l’espace
+utilisateur Ubuntu 24.04.3, le noyau Linux 6.18.60 et un volume ext4.
+Le binaire venait de l’artefact Actions original, dont les quatre
+sommes ont été vérifiées. La recette a couvert le confinement réseau,
+les parcours CLI et PTY, les modes et le stockage, sh/Bash/Fish,
+les recherches de presse-papiers X11 et Wayland sans exécution
+d’auxiliaire, ainsi que l’entraînement, les statistiques et l’aide
+avec PTY via SSH en boucle locale. Cette validation porte sur ARM64
+virtualisé. La qualification du correctif sur les deux runners Linux
+attend le troisième push.
+
+### Déclencher le troisième run
 
 Une fois le commit de correction créé par le mainteneur sur
 `build/p522-github-actions`, les commandes suivantes poussent ce commit
