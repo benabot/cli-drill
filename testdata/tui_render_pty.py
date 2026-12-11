@@ -25,8 +25,16 @@ sys.dont_write_bytecode = True
 from capture_pty import Capture
 
 
+PROFILES = {
+    "mono": {"TERM": "xterm-256color", "COLORTERM": "truecolor", "NO_COLOR": "1"},
+    "rgb": {"TERM": "xterm-256color", "COLORTERM": "truecolor"},
+    "ansi256": {"TERM": "xterm-256color"},
+    "ansi16": {"TERM": "xterm"},
+}
+
+
 @contextlib.contextmanager
-def session(binary, language, color):
+def session(binary, language, profile, light):
     with tempfile.TemporaryDirectory(prefix="clisati-render-data-") as temp:
         root = Path(temp)
         preferences = root / "clisati" / "preferences.json"
@@ -37,13 +45,17 @@ def session(binary, language, color):
         master, slave = pty.openpty()
         fcntl.ioctl(slave, termios.TIOCSWINSZ, struct.pack("HHHH", 24, 80, 0, 0))
         before = termios.tcgetattr(slave)
-        env = {"HOME": temp, "XDG_DATA_HOME": temp, "TERM": "xterm-256color"}
-        env.update({"CLICOLOR_FORCE": "1"} if color else {"NO_COLOR": "1"})
+        env = {"HOME": temp, "XDG_DATA_HOME": temp, **PROFILES[profile]}
+        if light:
+            env["COLORFGBG"] = "0;15"
         process = subprocess.Popen(
             [binary, "--progress", str(progress)],
             stdin=slave, stdout=slave, stderr=slave, env=env,
         )
         capture = Capture(process, master, slave, progress, "00-premiers-pas")
+        if light:
+            probe, response = capture.probes[0]
+            capture.probes[0] = (probe, response.replace(b"0000", b"ffff"))
         try:
             yield capture
             assert preferences.read_bytes() == saved
@@ -60,9 +72,9 @@ def session(binary, language, color):
             os.close(slave)
 
 
-def record(binary, language, color):
+def record(binary, language, profile, light):
     events = []
-    with session(binary, language, color) as capture:
+    with session(binary, language, profile, light) as capture:
         output = bytearray()
 
         def pump():
@@ -93,17 +105,23 @@ def record(binary, language, color):
             capture.pending = b""
 
         title = "Premiers pas Unix" if language == "fr" else "Unix first steps"
+        start = "Commencer" if language == "fr" else "Start training"
         prompt = "Affiche le chemin" if language == "fr" else "Print the current working"
         ending = "symboliques." if language == "fr" else "involved."
 
-        def resize(width, height, label):
+        def resize(width, height, label, marker=title):
             events.append({"resize": [width, height]})
             fcntl.ioctl(capture.slave, termios.TIOCSWINSZ,
                         struct.pack("HHHH", height, width, 0, 0))
             capture.process.send_signal(signal.SIGWINCH)
-            frame(label, title)
+            frame(label, marker)
 
-        frame("home", "Commencer" if language == "fr" else "Start training")
+        frame("home", start)
+        resize(44, 24, "home-minimum-full-width", start)
+        resize(40, 12, "home-compact-with-slogan", start)
+        resize(32, 12, "home-compact", start)
+        resize(80, 3, "home-navigation", start)
+        resize(80, 24, "home-expanded", start)
         capture.send(b"\x1b[B\r")
         frame("browser", title)
         capture.send(b"\r")
@@ -127,7 +145,7 @@ def record(binary, language, color):
         capture.send(b"\x1b")
         frame("detail-return")
         capture.send(b"g")
-        frame("home-return", "Commencer" if language == "fr" else "Start training")
+        frame("home-return", start)
         capture.send(b"q")
         assert capture.finish() == 0
         capture.assert_score(1, 1)
@@ -145,9 +163,11 @@ def main():
     artifacts.mkdir(parents=True, exist_ok=True)
     records = []
     for language in args.language or ("en", "fr"):
-        for color in (False, True):
-            record_path = artifacts / f"{language}-{'color' if color else 'no-color'}.json"
-            record_path.write_text(json.dumps(record(args.binary, language, color)))
+        # Replay every profile on each background, with both interface languages.
+        light = language == "fr"
+        for profile in PROFILES:
+            record_path = artifacts / f"{language}-{profile}-{'light' if light else 'dark'}.json"
+            record_path.write_text(json.dumps(record(args.binary, language, profile, light)))
             records.append(str(record_path))
     result = subprocess.run(["node", str(Path(__file__).with_name("tui_render_replay.cjs")), *records])
     print(f"Rendering artifacts: {artifacts}", flush=True)

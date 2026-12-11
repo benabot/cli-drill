@@ -6,8 +6,9 @@ acceptée, intégrée et publiée sur `dev` à `af762ba`. Le correctif de
 reset (S1) a été accepté, intégré et publié sur `dev` à `317d1db`.
 S2 est accepté, intégré et publié sur `dev` à `c4f0135`.
 S3 et S4 sont intégrés et publiés sur `dev` à `e03e9e2` et `dc8a9c7`.
-P4.3.1 est intégrée et publiée à `d2e9ca7`. P4.3.2 est acceptée pour
-intégration dans `dev`.
+P4.3.1 est intégrée et publiée à `d2e9ca7`. P4.3.2 est intégrée dans `dev`
+à `a445967`. Le mainteneur a accepté P4.3.3 localement. L’intégration dans `dev`
+reste à effectuer.
 [Validation bilingue](docs/P34_BILINGUAL_VALIDATION.md) ·
 [Rapport P4.1](docs/P41_LEGACY_REFERENCES.md) ·
 [Rapport P4.2](docs/P42_RELEASE_CONSISTENCY.md).
@@ -345,7 +346,7 @@ de préparation déjà réalisées.
 | Moment | Travaux et conditions |
 | --- | --- |
 | Préparation commune | Mettre en œuvre la licence MIT choisie et qualifier les cibles de distribution, auditer les références V1, inventorier les textes et concevoir la localisation. |
-| Ordre des prochains lots | Intégrer le renommage technique P4.3.2 accepté, puis engager l’identité visuelle en P4.3.3. P4.3 prépare P5 et P6. |
+| Ordre des prochains lots | Intégrer P4.3.3, déjà acceptée localement, puis engager P4.3.4. P4.3 prépare P5 et P6. |
 | Version candidate | P3.4 et P4.2 sont acceptées. Valider le renommage en P4.3, tester les artefacts P5 et vérifier P6 sur les parcours et la version distribués. |
 | Lancement | La release publique bilingue exige traductions et recettes validées, binaires et installateurs vérifiés, validation de [P5.1.1](#p511-shell-independence), README fidèle, Pages et Wiki EN/FR, licence et contribution. Les annonces suivent un essai complet de découverte, d’installation et de première séance. Publication et communication sur autorisation explicite. P7 est optionnel après la première release. |
 
@@ -572,16 +573,23 @@ références historiques. Le chantier ShellReflex reste hors périmètre.
   [Validations P4.3.2 et limites](docs/CLISATI_TRANSITION.md#validation-p432).
 - [x] **P4.3.2 — Acceptation par le mainteneur le 11 décembre 2026.**
   [Décision](docs/DECISIONS.md#acceptation-p432).
-- [ ] **P4.3.2 — Intégration dans `dev` par le mainteneur.**
-- [ ] **P4.3.3 — Identité visuelle.** Le mainteneur et ChatGPT conçoivent
-  et comparent ensemble plusieurs propositions de logo ASCII, de logo graphique
-  et de bannière. Toute intégration graphique définitive requiert leur validation
-  préalable. Préserver la palette
-  cyan, menthe et fuchsia. Vérifier la lisibilité à différentes largeurs,
-  sur thèmes clairs et sombres, avec et sans couleurs.
+- [x] **P4.3.2 — Intégration dans `dev` par le mainteneur.** `a445967`
+  figure dans `dev` et la référence locale `origin/dev`.
+- [x] **P4.3.3 — Intégration locale de l’identité visuelle validée.** Bannière
+  Slant Spectrum, format compact, bannières README et ressources graphiques.
+  [Charte et recette physique](docs/BRAND.md).
+- [x] **P4.3.3 — Recette physique initiale.** Le mainteneur confirme le dessin,
+  la signature, le respect du fond et `NO_COLOR` sur fond clair et sombre.
+- [x] **P4.3.3 — Correction du contraste sur fond blanc.** Variante True Color
+  claire, styles du menu d’accueil et recette avec dossiers `bin/` et `data/`.
+- [x] **P4.3.3 — Recette physique finale et acceptation locale le 11 décembre 2026.**
+  Terminal macOS sur fond blanc, Ghostty sur fonds colorés et iTerm sur fond noir.
+  [Résultats et réserve acceptée](docs/DECISIONS.md#acceptation-p433).
+- [ ] **P4.3.3 — Intégration dans `dev` par le mainteneur.**
+- [ ] **P4.3.3 — Vérifier les bannières claire et sombre du README sur GitHub après publication de `dev`.**
 - [ ] **P4.3.4 — Documentation.** Actualiser la documentation active, les
-  exemples de commandes, `AGENTS.md` et les skills du projet. Conserver les
-  décisions, rapports historiques et usages légitimes du nom CLI-Drill.
+  exemples de commandes, le README, `AGENTS.md` et les skills du projet.
+  Conserver les décisions, rapports historiques et usages légitimes du nom CLI-Drill.
 - [ ] **P4.3.5 — Validation de l’ensemble de la transition.** Exécuter les suites Go complètes, race, vet
   et build. Vérifier la CLI EN/FR, la TUI et les scénarios PTY, ainsi que
   la compatibilité des préférences et du JSON v1 de progression. Réserver
@@ -589,7 +597,7 @@ références historiques. Le chantier ShellReflex reste hors périmètre.
 - [x] **P4.3.6 — GitHub.** Le mainteneur a renommé le dépôt en
   [`benabot/clisati`](https://github.com/benabot/clisati), configuré le
   remote SSH `git@github.com:benabot/clisati.git` et vérifié le fetch.
-  La validation de l’identité visuelle définitive reste suivie en P4.3.3.
+  La vérification des bannières sur GitHub reste suivie en P4.3.3.
 
 ## P5 — Distribution multiplateforme
 

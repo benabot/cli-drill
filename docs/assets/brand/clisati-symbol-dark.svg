@@ -1,0 +1,8 @@
+<svg xmlns="http://www.w3.org/2000/svg" width="512" height="512" viewBox="0 0 512 512" role="img" aria-labelledby="title"><title id="title">Clisati — symbole terminal à trois couches</title>
+<g transform="translate(256 256) scale(.66) translate(-627 -457.5)"><g fill="none" stroke-linecap="round" stroke-linejoin="round" stroke-width="33">
+ <path stroke="#67E8F9" d="M329 353 L627 176 L925 353 L627 540 Z"/>
+ <path stroke="#67E8F9" stroke-width="30" d="M520 293 L586 352 L520 407 M629 408 H723"/>
+ <path stroke="#6EE7B7" d="M329 450 L627 640 L925 450"/>
+ <path stroke="#E879F9" d="M329 549 L627 739 L925 549"/>
+ </g></g>
+</svg>

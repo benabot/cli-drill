@@ -11,15 +11,23 @@ import (
 	"github.com/benabot/clisati/internal/i18n"
 	tea "github.com/charmbracelet/bubbletea"
 	"github.com/charmbracelet/lipgloss"
+	"github.com/charmbracelet/x/ansi"
 )
 
-func TestHomeTitleAndTrainingTagline(t *testing.T) {
+const wantHomeBrand = `   ________    _________ ___  __________
+  / ____/ /   /  _/ ___//   |/_  __/  _/
+ / /   / /    / / \__ \/ /| | / /  / /
+/ /___/ /____/ / ___/ / ___ |/ / _/ /
+\____/_____/___//____/_/  |_/_/ /___/
+
+> Make your terminal second nature. _`
+
+func TestHomeBrandAndTrainingActions(t *testing.T) {
 	m := newTestModel(t, Options{})
 
 	view := m.View()
 
-	assertContains(t, view, "Clisati")
-	assertContains(t, view, m.messages.UI().Tagline)
+	assertContains(t, ansi.Strip(m.homeHeader()), wantHomeBrand)
 	assertContains(t, view, "Start training")
 	assertContains(t, view, "Browse chapters")
 	assertContains(t, view, "Choose a chapter and inspect its exercises.")
@@ -41,10 +49,48 @@ func TestHomeUsesOnlyCentralizedFooter(t *testing.T) {
 	assertNotContains(t, view, "? more")
 }
 
-func TestHomeKeepsTextTitleWhenTerminalIsNarrow(t *testing.T) {
-	m := newTestModel(t, Options{})
-	resized, _ := m.Update(tea.WindowSizeMsg{Width: 40, Height: 20})
-	assertContains(t, resized.View(), "Clisati")
+func TestHomeBrandFitsAcrossResizes(t *testing.T) {
+	for _, lang := range []string{"en", "fr"} {
+		t.Run(lang, func(t *testing.T) {
+			m := newTestModel(t, Options{Messages: i18n.New(lang)})
+			m = press(t, m, tea.KeyDown)
+			for _, tc := range []struct {
+				width, height int
+				want          string
+			}{
+				{80, 24, wantHomeBrand},
+				{44, 24, wantHomeBrand},
+				{43, 24, "> CLISATI_\nMake your terminal second nature."},
+				{80, 12, "> CLISATI_\nMake your terminal second nature."},
+				{32, 24, "> CLISATI_"},
+				{16, 5, ""},
+				{80, 3, ""},
+				{80, 24, wantHomeBrand},
+			} {
+				m = resizeTest(t, m, tc.width, tc.height)
+				header := ansi.Strip(m.homeHeader())
+				if brand, _, _ := strings.Cut(header, "\n─"); brand != tc.want {
+					t.Errorf("%dx%d: brand = %q, want %q", tc.width, tc.height, brand, tc.want)
+				}
+				view := m.View()
+				w, h := lipgloss.Size(view)
+				if w > tc.width || h > tc.height {
+					t.Errorf("%dx%d: view overflows at %dx%d", tc.width, tc.height, w, h)
+				}
+				if m.home.SelectedItem().(listItem).action != homeActionBrowse {
+					t.Fatal("resizing changed the selected action")
+				}
+				if tc.width >= 32 {
+					assertContains(t, ansi.Strip(view), m.messages.Home().Browse.Title)
+				}
+			}
+			m = resizeTest(t, m, 80, 3)
+			m = press(t, m, tea.KeyUp)
+			assertContains(t, ansi.Strip(m.View()), m.messages.Home().StartTraining.Title)
+			m = press(t, m, tea.KeyEnter)
+			assertScreen(t, m, screenTraining)
+		})
+	}
 }
 
 func TestChaptersKeepDescriptionInDetailAndShowCompactMetadata(t *testing.T) {

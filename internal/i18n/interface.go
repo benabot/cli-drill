@@ -7,7 +7,7 @@ import (
 
 // InterfaceText contains application chrome; chapter text still comes from the corpus.
 type InterfaceText struct {
-	Actions, Tagline, FilterPrompt, NoChapters, NoMatches                    string
+	Actions, FilterPrompt, NoChapters, NoMatches                             string
 	NoChapter, NoExercise, Session, Progress, CurrentProgress, GlobalHistory string
 	Question, Choices, Answer, Explanation, Chapter, Training                string
 	OtherLevels, NoEligible, AllAcquired, CaptureMode, ModulesHelp           string
@@ -22,7 +22,7 @@ func (c Catalog) UI() InterfaceText {
 			PasteWithTerminal: "Colle avec le raccourci de ton terminal.",
 			PasteUnavailable:  "Collage indisponible ici.",
 			PasteControls:     "Collage refusé : caractères de contrôle.",
-			Actions:           "Actions", Tagline: "Apprendre le terminal par la pratique.", FilterPrompt: "Filtre : ", NoChapters: "Aucun chapitre disponible.", NoMatches: "Aucun chapitre correspondant.",
+			Actions:           "Actions", FilterPrompt: "Filtre : ", NoChapters: "Aucun chapitre disponible.", NoMatches: "Aucun chapitre correspondant.",
 			NoChapter: "Aucun chapitre sélectionné.", NoExercise: "Aucun exercice disponible.", Session: "Ma séance", Progress: "Ma progression", CurrentProgress: "Progression actuelle", GlobalHistory: "Historique global",
 			Question: "Question", Choices: "Choix", Answer: "Réponse", Explanation: "Explication", Chapter: "Chapitre", Training: "Entraînement",
 			OtherLevels: "Autres niveaux", NoEligible: "Aucun exercice éligible à ce niveau.", AllAcquired: "Tous les exercices de ce filtre sont acquis. Choisis Réviser avec m, ou le parcours intégral avec a.", CaptureMode: "Capture réelle des raccourcis dans un mode dédié.",
@@ -36,7 +36,7 @@ func (c Catalog) UI() InterfaceText {
 		PasteWithTerminal: "Paste with your terminal shortcut.",
 		PasteUnavailable:  "Paste is unavailable here.",
 		PasteControls:     "Paste rejected: control characters.",
-		Actions:           "Actions", Tagline: "Learn the terminal by doing.", FilterPrompt: "Filter: ", NoChapters: "No chapters available.", NoMatches: "No matching chapters.",
+		Actions:           "Actions", FilterPrompt: "Filter: ", NoChapters: "No chapters available.", NoMatches: "No matching chapters.",
 		NoChapter: "No chapter selected.", NoExercise: "No exercise available.", Session: "My session", Progress: "My progress", CurrentProgress: "Current progress", GlobalHistory: "Overall history",
 		Question: "Question", Choices: "Choices", Answer: "Answer", Explanation: "Explanation", Chapter: "Chapter", Training: "Training",
 		OtherLevels: "Other levels", NoEligible: "No eligible exercises at this difficulty.", AllAcquired: "All exercises in this filter are acquired. Choose Review with m, or the full chapter with a.", CaptureMode: "Live shortcut capture in a dedicated mode.",

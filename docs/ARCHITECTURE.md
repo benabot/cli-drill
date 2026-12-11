@@ -113,6 +113,13 @@ de capture dédié : leurs entrées et leur rendu ont des contraintes différent
 Le retour à l’accueil après capture reste orchestré par `app`. La TUI démarre
 avec `tea.WithAltScreen()`.
 
+L’accueil rend la bannière Slant Spectrum en Go avec Lip Gloss. Le profil de
+couleur est détecté sur la sortie TUI. L’encodage des canaux True Color utilise
+les entiers de `x/ansi` pour conserver les valeurs RGB exactes. Le modèle garde
+les deux rendus de marque et recalcule la place disponible pour l’en-tête et le
+menu lors d’un redimensionnement. Les ressources graphiques documentaires
+restent hors du binaire. [Charte et comportements adaptatifs](BRAND.md).
+
 Sur Unix, un lecteur garde la trame de collage à taille bornée avant
 de la remettre à Bubble Tea sous forme de `KeyMsg.Paste`. Il arrête la
 lecture avant de restaurer le mode terminal et de rendre le descripteur

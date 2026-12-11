@@ -2,9 +2,9 @@ package tui
 
 import (
 	"fmt"
-	"github.com/benabot/clisati/internal/i18n"
 	"strings"
 
+	"github.com/benabot/clisati/internal/i18n"
 	"github.com/charmbracelet/lipgloss"
 	"github.com/charmbracelet/x/ansi"
 )
@@ -151,12 +151,24 @@ func (m *model) focusChoice() {
 	}
 }
 
+func (m model) homeRows() int {
+	if m.height == 0 {
+		return 24
+	}
+	return m.height - lipgloss.Height(m.wrapActions(footerText(footerHome, m.messages)))
+}
+
 func (m *model) resize(width, height int) {
 	m.width, m.height, m.scrollOffset = width, height, 0
 	width = m.contentWidth()
-	homeFooterRows := lipgloss.Height(m.wrapActions(footerText(footerHome, m.messages)))
-	homeHeaderRows := lipgloss.Height(m.wrap(m.homeHeader()))
-	m.home.SetSize(width, max(3, height-homeHeaderRows-homeFooterRows-2))
+	homeRows := m.homeRows()
+	if header := m.homeHeader(); header != "" {
+		homeRows -= lipgloss.Height(header)
+	}
+	// On very short screens, the selected action comes before list decorations.
+	m.home.SetShowTitle(homeRows >= 6)
+	m.home.SetShowPagination(homeRows >= 6)
+	m.home.SetSize(width, max(2, homeRows-2))
 	// Reserve the title, level, filter field, and the tallest list footer.
 	chapterFooterRows := max(lipgloss.Height(m.wrapActions(footerText(footerNavigation, m.messages))),
 		lipgloss.Height(m.wrapActions(footerText(footerFilteredList, m.messages))),

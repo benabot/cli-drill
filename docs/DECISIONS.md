@@ -778,3 +778,62 @@ et leurs limites.
 Ce positionnement reste une cible dont l’usage public dépend de la validation
 des artefacts distribués. Les prérequis établis alimenteront les deux README
 publics et le futur Wiki. [Critères et livrables](../TODO.md#p511-shell-independence).
+
+<a id="decision-p433-identite-visuelle"></a>
+
+## 2026-12-11 — Intégration de P4.3.2 et identité visuelle P4.3.3
+
+Le renommage technique P4.3.2 est intégré à `a445967`, présent dans
+l’historique de `dev` et de la référence locale `origin/dev`.
+
+Le mainteneur et ChatGPT ont arrêté la direction visuelle. Le mainteneur a
+validé physiquement le prototype Slant Spectrum dans Ghostty. Clisati rend ce
+dessin sur son écran d’accueil, avec un changement de couleur toutes les six
+colonnes. Le slogan principal reste **Make your terminal second nature.** en anglais dans les deux
+interfaces. **Learn the terminal by doing.** reste le slogan secondaire.
+L’accueil passe à une signature compacte, puis au menu seul selon l’espace
+disponible.
+
+Le symbole à trois couches, son lettrage et les compositions fournis
+fondent la charte. Le README adopte les bannières claire et sombre. Les
+ressources destinées aux futurs supports sont prêtes dans `docs/assets/brand/`.
+[Charte, choix des ressources et recette physique](BRAND.md).
+
+L’[acceptation locale de P4.3.3](#acceptation-p433) est consignée ci-dessous.
+P4.3.4 suivra l’intégration Git. [P5.1.1](../TODO.md#p511-shell-independence) reste planifiée
+et conditionne la première release publique.
+
+### 2026-12-11 — Contraste de l’accueil sur fond blanc
+
+La recette du mainteneur confirme la fidélité du dessin, de la signature,
+du fond et de `NO_COLOR` sur thèmes clair et sombre. L’essai sur fond blanc
+dans Terminal macOS relève un contraste insuffisant pour la bannière True
+Color et certains intitulés de l’accueil.
+
+La TUI conserve les sept RGB sombres approuvés et choisit, quand Lip Gloss
+détecte un fond clair, les sept teintes plus foncées proposées par le
+mainteneur. Le menu clair renforce aussi le contraste du titre, des textes
+et du marqueur de sélection. Le terminal conserve la maîtrise de son fond.
+La recette utilise deux répertoires isolés `bin/` et `data/` pour le binaire
+et `XDG_DATA_HOME`. [Mesures et recette actualisée](BRAND.md).
+
+<a id="acceptation-p433"></a>
+
+### 2026-12-11 — Acceptation locale définitive de P4.3.3
+
+Le mainteneur accepte P4.3.3 après sa recette physique dans Terminal macOS
+sur fond blanc, Ghostty sur fonds colorés et iTerm sur fond noir. Ses
+captures avant et après correction confirment la fidélité du Slant Spectrum
+et de sa signature, la palette sombre d’origine, le meilleur contraste sur
+blanc, la lisibilité du menu et de la sélection, le respect du fond et de la
+transparence, le redimensionnement dynamique, la pagination et `NO_COLOR`
+sur fonds clair et sombre.
+
+Le pied de page reste légèrement pâle sur blanc. Le mainteneur juge cette
+réserve non bloquante. Les limites de détection du fond au lancement,
+notamment sur un terminal transparent ou qui signale mal son fond, restent
+documentées dans la [charte](BRAND.md).
+
+L’intégration dans `dev` reste à effectuer par le mainteneur. P4.3.4 est la
+prochaine mission après cette intégration. Le rendu des deux bannières du
+README doit encore être vérifié sur GitHub après publication de `dev`.

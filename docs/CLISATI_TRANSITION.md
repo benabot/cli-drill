@@ -7,9 +7,10 @@ le lot, puis l’a intégré et publié sur `dev` à
 étaient déjà clos, avec S4 intégré et publié à `dc8a9c7`. L’application
 livrée par P4.3.1 s’appelait encore CLI-Drill.
 
-**11 décembre 2026.** Le mainteneur accepte P4.3.2 pour intégration dans
-`dev`. Le lot reste local sur `refactor/p432-clisati-rename`, à partir de
-`d2e9ca7`. La régularisation de P4.3.1 est terminée.
+**11 décembre 2026.** Le mainteneur a accepté P4.3.2, réalisée sur
+`refactor/p432-clisati-rename` à partir de `d2e9ca7`. `a445967` figure dans
+l’historique de `dev` et de la référence locale `origin/dev`.
+La régularisation de P4.3.1 est terminée.
 [Décision d’acceptation](DECISIONS.md#acceptation-p432).
 
 <a id="disponibilite-du-nom"></a>
@@ -219,5 +220,4 @@ juridique de Clisati reste à vérifier avant le lancement public.
 
 À la clôture documentaire, le lot comprend 102 fichiers modifiés et le
 déplacement de `cmd/cli-drill/main.go` vers `cmd/clisati/main.go`.
-P4.3.3 sera consacrée à l’identité visuelle. Les propositions et leur
-validation conjointe précèdent toute intégration graphique définitive.
+La [charte P4.3.3](BRAND.md) décrit l’intégration de l’identité validée.

@@ -1,6 +1,6 @@
 # État du projet — Clisati
 
-**État constaté le 10 décembre 2026. P3 est clôturée.** Le mainteneur a
+**État constaté le 11 décembre 2026. P3 est clôturée.** Le mainteneur a
 accepté le corpus bilingue P3.3, la validation automatisée P3.4 et leurs
 limites. Il a intégré P3.4 par fast-forward dans `dev` et l’a publié à
 `93e5760`. Après intégration, il a confirmé la réussite de `go test ./...`,
@@ -166,23 +166,58 @@ Compatibilité de la base `d2e9ca7` vérifiée avant le renommage, avec
 Go 1.23.0 sur macOS ARM64. Les tests sans cache et le build `-mod=readonly`
 ont réussi. [Validation P4.3.1](docs/CLISATI_TRANSITION.md#validation-p431).
 
-Le 11 décembre 2026, le mainteneur a accepté P4.3.2 pour intégration dans
-`dev`. Le lot est local sur `refactor/p432-clisati-rename`, à partir de
-`d2e9ca7`. La régularisation documentaire de P4.3.1 est terminée. Le module est
+Le 11 décembre 2026, le mainteneur a accepté P4.3.2. Le commit `a445967`
+figure dans l’historique de `dev` et de la référence locale `origin/dev`.
+La régularisation documentaire de P4.3.1 est terminée. Le module est
 `github.com/benabot/clisati`, le point d’entrée `cmd/clisati/` et la
 commande `clisati`. Les surfaces EN/FR et les quatre complétions utilisent
-le nouveau nom. La TUI affiche le titre provisoire Clisati dans la palette
-existante. Les deux fichiers JSON v1 partagent le dossier XDG sélectionné
+le nouveau nom. Les deux fichiers JSON v1 partagent le dossier XDG sélectionné
 au démarrage. `clisati/` est prioritaire. `cli-drill/` reste utilisé sur
 place s’il est seul. Les identifiants pédagogiques sont conservés.
 
 Le mainteneur a accepté les validations automatisées et leurs limites.
 Go 1.23.0 a été vérifié avant et après le renommage, avec une validation
 native limitée à macOS ARM64. Les complétions Fish et PowerShell ont été
-vérifiées à la génération. La prochaine mission est P4.3.3, consacrée à
-l’identité visuelle, après l’intégration de P4.3.2 dans `dev`.
+vérifiées à la génération.
 [Acceptation P4.3.2](docs/DECISIONS.md#acceptation-p432) ·
 [Étapes P4.3](TODO.md#p43--renommage-et-identité-clisati).
+
+### P4.3.3 — Identité visuelle acceptée, intégration Git en attente
+
+La branche `feat/p433-clisati-branding` intègre le dessin Slant Spectrum
+validé par le mainteneur dans Ghostty, sa signature anglaise commune aux deux
+langues, un format compact et un accueil sans logo lorsque la place manque.
+Le README sélectionne les bannières SVG claire et sombre. La [charte graphique](docs/BRAND.md)
+référence les fichiers de marque et la recette physique de l’intégration.
+
+Le 11 décembre 2026, le mainteneur a confirmé lors de la recette la fidélité du
+dessin et de la signature, le respect du fond et `NO_COLOR` sur thèmes clair
+et sombre. À la suite du contraste insuffisant observé sur blanc, le correctif
+local ajoute une variante True Color claire et assombrit les titres,
+descriptions et marqueurs du menu d’accueil sur fond clair.
+
+Après correction, sur macOS ARM64, les suites Go, `vet` et les builds
+`-mod=readonly` ont réussi avec Go 1.27.5 et Go 1.23.0. Les huit rejeux PTY
+vérifient les profils, les couleurs des menus, les redimensionnements et un
+parcours d’entraînement en EN sur fond sombre simulé et en FR sur fond clair
+simulé. Les sept teintes True Color claires ont un contraste mesuré de
+4,73:1 à 6,32:1 sur blanc. Un essai PTY a aussi enregistré une réponse dans
+`data/clisati/` avec le binaire dans `bin/`.
+
+Le 11 décembre 2026, le mainteneur a accepté définitivement le lot local
+après la recette physique dans Terminal macOS sur fond blanc, Ghostty sur
+fonds colorés et iTerm sur fond noir. Les captures avant et après correction
+confirment le contraste sur blanc, la lisibilité du menu et de la sélection,
+la palette sombre d’origine, le fond et sa transparence, le redimensionnement,
+la pagination et `NO_COLOR` sur les deux thèmes. Le pied de page légèrement
+pâle sur blanc est accepté comme réserve non bloquante. Les limites de la
+détection du fond au lancement restent décrites dans la charte.
+[Décision d’acceptation](docs/DECISIONS.md#acceptation-p433).
+
+Le mainteneur doit encore intégrer P4.3.3 dans `dev`. P4.3.4 est la prochaine
+mission après cette intégration. Le rendu des bannières du README sur GitHub
+reste à vérifier après publication de `dev`.
+La qualification [P5.1.1](TODO.md#p511-shell-independence) reste planifiée.
 
 ## Historique des jalons P0 à P2
 

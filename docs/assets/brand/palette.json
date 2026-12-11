@@ -1,0 +1,50 @@
+{
+  "terminal_spectrum": [
+    "#22D3EE",
+    "#67E8F9",
+    "#6EE7B7",
+    "#2DD4BF",
+    "#818CF8",
+    "#C084FC",
+    "#E879F9"
+  ],
+  "terminal_spectrum_light": [
+    "#0E7490",
+    "#087E97",
+    "#047857",
+    "#0F766E",
+    "#4F46E5",
+    "#9333EA",
+    "#A21CAF"
+  ],
+  "graphics": {
+    "dark": {
+      "cyan": "#67E8F9",
+      "mint": "#6EE7B7",
+      "pink": "#E879F9",
+      "text": "#F1F5F9",
+      "bg": "#15171E"
+    },
+    "light": {
+      "cyan": "#08788B",
+      "mint": "#087A58",
+      "pink": "#A21CAF",
+      "text": "#20242C",
+      "bg": "#FFFFFF"
+    },
+    "mono-dark": {
+      "cyan": "#F1F5F9",
+      "mint": "#F1F5F9",
+      "pink": "#F1F5F9",
+      "text": "#F1F5F9",
+      "bg": "#15171E"
+    },
+    "mono-light": {
+      "cyan": "#20242C",
+      "mint": "#20242C",
+      "pink": "#20242C",
+      "text": "#20242C",
+      "bg": "#FFFFFF"
+    }
+  }
+}

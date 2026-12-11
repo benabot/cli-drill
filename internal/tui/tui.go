@@ -120,7 +120,6 @@ func (i listItem) FilterValue() string {
 }
 
 type tuiStyleSet struct {
-	AppTitle    lipgloss.Style
 	ScreenTitle lipgloss.Style
 	Subtitle    lipgloss.Style
 	Muted       lipgloss.Style
@@ -133,7 +132,6 @@ type tuiStyleSet struct {
 
 func newTUIStyles() tuiStyleSet {
 	return tuiStyleSet{
-		AppTitle:    lipgloss.NewStyle().Bold(true).Foreground(lipgloss.Color("81")),
 		ScreenTitle: lipgloss.NewStyle().Bold(true).Foreground(lipgloss.Color("86")),
 		Subtitle:    lipgloss.NewStyle().Foreground(lipgloss.Color("252")),
 		Muted:       lipgloss.NewStyle().Foreground(lipgloss.Color("244")),
@@ -148,6 +146,7 @@ func newTUIStyles() tuiStyleSet {
 type model struct {
 	screen             screen
 	messages           i18n.Catalog
+	brand              homeBrand
 	home               list.Model
 	chapterList        list.Model
 	browserScope       chapter.ExerciseScope
@@ -224,6 +223,12 @@ func RunWithOptions(opts Options) (_ Result, resultErr error) {
 
 func newModel(opts Options) model {
 	styles := newTUIStyles()
+	homeRenderer := lipgloss.DefaultRenderer()
+	if opts.Out != nil && opts.Out != os.Stdout {
+		homeRenderer = lipgloss.NewRenderer(opts.Out)
+	}
+	// Resolve the background before Bubble Tea starts reading terminal input.
+	lightBackground := homeRenderer.ColorProfile().Name() != "Ascii" && !homeRenderer.HasDarkBackground()
 	delegate := list.NewDefaultDelegate()
 	delegate.SetSpacing(0)
 	delegate.Styles.NormalTitle = delegate.Styles.NormalTitle.Foreground(lipgloss.Color("252"))
@@ -235,13 +240,25 @@ func newModel(opts Options) model {
 		Foreground(lipgloss.Color("177")).
 		BorderForeground(lipgloss.Color("177"))
 
-	home := list.New(homeItems(opts.Messages), delegate, 80, 24)
+	homeDelegate := delegate
+	homeTitle := styles.ScreenTitle
+	if lightBackground {
+		selectedBorder := lipgloss.Color("91")
+		homeTitle = homeTitle.Renderer(homeRenderer).Foreground(lipgloss.Color("23"))
+		homeDelegate.Styles.NormalTitle = delegate.Styles.NormalTitle.Renderer(homeRenderer).Foreground(lipgloss.Color("235"))
+		homeDelegate.Styles.NormalDesc = delegate.Styles.NormalDesc.Renderer(homeRenderer).Foreground(lipgloss.Color("240"))
+		homeDelegate.Styles.SelectedTitle = delegate.Styles.SelectedTitle.Renderer(homeRenderer).
+			Foreground(lipgloss.Color("90")).BorderForeground(selectedBorder)
+		homeDelegate.Styles.SelectedDesc = delegate.Styles.SelectedDesc.Renderer(homeRenderer).
+			Foreground(lipgloss.Color("91")).BorderForeground(selectedBorder)
+	}
+	home := list.New(homeItems(opts.Messages), homeDelegate, 80, 24)
 	home.FilterInput.KeyMap.Paste.SetEnabled(false)
 	home.Title = opts.Messages.UI().Actions
 	home.SetShowStatusBar(false)
 	home.SetFilteringEnabled(false)
 	home.SetShowHelp(false)
-	home.Styles.Title = styles.ScreenTitle
+	home.Styles.Title = homeTitle
 
 	chapterDelegate := delegate
 	chapterDelegate.SetHeight(2)
@@ -273,6 +290,7 @@ func newModel(opts Options) model {
 		screen:             screenHome,
 		result:             Result{Language: opts.Messages.Language()},
 		messages:           opts.Messages,
+		brand:              newHomeBrand(homeRenderer, lightBackground),
 		home:               home,
 		chapterList:        chapterList,
 		preferences:        preferences,
@@ -657,16 +675,10 @@ func (m model) currentChapter() *chapter.Chapter {
 }
 
 func (m model) homeView() string {
-	return m.homeHeader() + "\n" + m.home.View()
-}
-
-func (m model) homeHeader() string {
-	styles := newTUIStyles()
-	lines := []string{styles.AppTitle.Render("Clisati"), styles.Subtitle.Render(m.messages.UI().Tagline)}
-	if m.height == 0 || m.height >= 20 {
-		lines = append(lines, m.separator())
+	if header := m.homeHeader(); header != "" {
+		return header + "\n" + m.home.View()
 	}
-	return strings.Join(lines, "\n")
+	return m.home.View()
 }
 
 func (m model) chaptersView() string {

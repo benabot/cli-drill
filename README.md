@@ -2,6 +2,12 @@
 
 # Clisati
 
+<picture>
+  <source media="(prefers-color-scheme: dark)" srcset="docs/assets/brand/clisati-readme-dark.svg">
+  <source media="(prefers-color-scheme: light)" srcset="docs/assets/brand/clisati-readme-light.svg">
+  <img src="docs/assets/brand/clisati-readme-light.svg" alt="Clisati — Make your terminal second nature.">
+</picture>
+
 **Learn the terminal by doing.**
 
 [Français](#français) · [English](#english) · [État du projet](PROJECT_STATE.md) · [Recette P2.6](docs/P26_FINAL_ACCEPTANCE.md)

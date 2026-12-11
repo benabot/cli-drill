@@ -22,9 +22,13 @@ aux registres restent à examiner avant diffusion.
 Le mainteneur a renommé le dépôt en
 [`benabot/clisati`](https://github.com/benabot/clisati), configuré le
 remote SSH `git@github.com:benabot/clisati.git` et confirmé le fetch.
-P4.3.2 livre localement le binaire `clisati`, le module
-`github.com/benabot/clisati`, l’entrée `cmd/clisati/` et un titre textuel
-provisoire. Le logo ASCII et la bannière du README relèvent de P4.3.3.
+P4.3.2 est intégrée dans `dev` à `a445967` et livre le binaire `clisati`,
+le module `github.com/benabot/clisati` et l’entrée `cmd/clisati/`.
+Le mainteneur a accepté P4.3.3 localement après la recette dans Terminal macOS,
+Ghostty et iTerm.
+P4.3.4 suit son intégration dans `dev`. Le rendu clair et sombre des bannières
+du README sur GitHub reste à vérifier après publication de `dev`.
+[Décision d’acceptation](DECISIONS.md#acceptation-p433) · [Charte](BRAND.md).
 La palette cyan, menthe et fuchsia et les slogans
 **Make your terminal second nature.** et **Learn the terminal by doing.**
 sont conservés.
