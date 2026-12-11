@@ -137,6 +137,10 @@ aucun annuaire d'installation, scanner ou ancien catalogue n'est réintroduit.
 - Indiquer le contexte pertinent, qu'il relève de POSIX, de GNU, de BSD/macOS,
   du shell, de son mode d'édition, du terminal ou d'un outil tiers. Préciser
   une version minimale ou un réglage lorsque la réponse en dépend.
+- Distinguer POSIX, Bash, Zsh et Fish, et préciser les liaisons propres à
+  Readline, à ZLE, aux modes Emacs et vi ou à l’émulateur. Décrire séparément
+  la capture de la touche par Clisati et l’effet qu’elle produit dans le
+  shell ou le terminal concerné.
 - Vérifier les syntaxes et raccourcis dans leurs références officielles lors
   de la rédaction du corpus ; noter les préconditions dans la leçon.
 - Poser une question discriminante, expliquer la solution et ses limites.
@@ -528,6 +532,15 @@ et la recette bilingue.
 - Si la capture est indisponible, expliquer la limite et permettre de choisir
   un chapitre textuel ; ne pas créditer un raccourci comme capturé.
 
+Le binaire distribué doit pouvoir démarrer directement ou depuis les shells
+de la matrice P5.1.1, y compris si `SHELL` est absente ou incohérente. Il
+doit fonctionner avec les réglages standards, sans dotfiles, profils,
+plugins ni configurations Readline personnelles. Après acquisition du
+binaire, les exercices doivent fonctionner hors ligne sans installer les
+outils enseignés ni aucun autre outil tiers. Lorsque la TUI est indisponible,
+le mode textuel doit rester accessible.
+[Matrice de validation prévue](../TODO.md#p511-shell-independence).
+
 ## 9. Non-objectifs du nouveau MVP
 
 - Analyse ou personnalisation de l'environnement shell, scan runtime,
@@ -590,6 +603,10 @@ consigne les preuves déjà obtenues.
     Des contrôles bloquent les traductions manquantes ou incohérentes et le
     mélange accidentel des langues. Une recette humaine dans les deux langues
     vérifie les parcours et l'équivalence pédagogique.
+16. Avant la première release publique, valider l’indépendance du binaire
+    vis-à-vis du shell, l’absence de dépendances tierces obligatoires à
+    l’exécution et le fonctionnement hors ligne selon les
+    [critères P5.1.1](../TODO.md#p511-shell-independence).
 
 Le [rapport de recette P2.6](P26_FINAL_ACCEPTANCE.md) consigne les preuves
 par environnement et la checklist physique. La durée cible de 5 à 10 minutes

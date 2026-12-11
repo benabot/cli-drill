@@ -1051,6 +1051,15 @@ de notarisation hors de Git. La forme du tap et les modalités de lancement
 restent à instruire.
 [Décision de distribution](docs/DECISIONS.md#2026-12-10--clisati-licence-mit-et-chaîne-de-distribution).
 
+**P5.1.1 — Shell Independence & Runtime Dependencies Audit, planifiée le
+11 décembre 2026.** Sa validation conditionne la première release publique.
+La qualification devra établir, sur le binaire candidat, l’indépendance
+vis-à-vis des shells et des configurations personnelles, l’absence d’outil
+tiers obligatoire à l’exécution et le fonctionnement hors ligne. Les preuves
+seront mutualisées avec la qualification native de P5.1 et la CI de P5.2.
+Le cadrage est documenté et la validation reste à réaliser.
+[Périmètre et critères d’acceptation](TODO.md#p511-shell-independence).
+
 Le lancement P6 est planifié autour du dépôt source et de son README bilingue,
 du site officiel principal sur GitHub Pages, du Wiki utilisateur EN/FR,
 des installateurs et binaires sur GitHub Releases, et des Issues et

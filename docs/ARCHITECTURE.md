@@ -236,6 +236,26 @@ Aucune nouvelle dépendance n'est nécessaire à cette cible.
 `atotto/clipboard` v0.1.4 reste indirecte via `bubbles/textinput` v0.21.0.
 Les chemins d’accès applicatifs ont été supprimés dans S3.
 
+### Autonomie du binaire distribué
+
+La cible de distribution est un binaire utilisable hors ligne, avec son
+corpus embarqué et sans outil tiers obligatoire à l’exécution. Le lancement
+direct et les lancements depuis un shell doivent suivre les mêmes parcours
+applicatifs à capacités terminal équivalentes. Les propriétés du terminal
+guident la TUI et la capture. L’accès au mode textuel doit rester possible
+lorsque ces capacités sont insuffisantes.
+
+P5.1.1 examinera les modules Go directs et transitifs, les usages de
+`os/exec` et leurs appels à `exec.Command` et `exec.LookPath`, les
+exécutables externes, les liens dynamiques et CGO, ainsi que l’usage des
+variables d’environnement et tout accès à des configurations shell.
+L’inventaire classera les dépendances selon leur rôle à la compilation,
+à l’exécution, en développement ou pendant les tests. Il identifiera
+aussi les fonctionnalités facultatives, leurs éventuels prérequis et les
+outils présents uniquement dans le corpus. La présence d’un module Go
+dans le graphe ne suffit pas à établir un prérequis sur la machine cible.
+[Critères de qualification des artefacts](../TODO.md#p511-shell-independence).
+
 ## Séquence de migration et vérification
 
 Le [backlog](../TODO.md#branches-atomiques-proposees) retrace l’ordre des lots

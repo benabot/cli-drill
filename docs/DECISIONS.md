@@ -756,3 +756,25 @@ et de bannière. Toute intégration graphique définitive requiert leur validati
 préalable.
 
 Le message de commit retenu est `refactor: rename CLI-Drill to Clisati`.
+
+<a id="decision-p511-shell-independence"></a>
+
+## 2026-12-11 — P5.1.1 — Shell Independence & Runtime Dependencies Audit
+
+La validation de P5.1.1 est une condition bloquante avant la première release
+publique. Après acquisition du binaire, Clisati doit fonctionner hors ligne
+et lancer ses exercices sans installation d’outil tiers, indépendamment du
+shell utilisé, des dotfiles et des personnalisations du mainteneur. Les
+capacités du terminal déterminent la disponibilité de la TUI et de la
+capture. Le parcours textuel reste accessible lorsque la TUI est indisponible.
+
+L’inventaire distinguera les dépendances d’exécution, de compilation, de
+développement et de tests, les fonctionnalités facultatives et les outils
+uniquement enseignés. La validation réutilisera les preuves natives de P5.1
+et la CI de P5.2, en consignant les environnements effectivement vérifiés
+et leurs limites.
+
+**Shell-agnostic. Zero third-party runtime dependencies. Fully offline.**
+Ce positionnement reste une cible dont l’usage public dépend de la validation
+des artefacts distribués. Les prérequis établis alimenteront les deux README
+publics et le futur Wiki. [Critères et livrables](../TODO.md#p511-shell-independence).

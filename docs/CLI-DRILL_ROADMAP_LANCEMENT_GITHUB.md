@@ -99,6 +99,22 @@ domaine vaut aussi pour P7.
   identifiants de notarisation. Ces éléments restent hors de Git.
   [Notarisation Apple](https://developer.apple.com/documentation/security/notarizing-macos-software-before-distribution).
 
+### Mise à jour du 11 décembre 2026 — P5.1.1
+
+**Shell Independence & Runtime Dependencies Audit** est un jalon bloquant
+avant la première release publique. Il doit établir l’autonomie du binaire
+distribué hors ligne, sans outil tiers installé ni personnalisation de
+shell. La qualification s’appuiera sur les exécutions natives de P5.1 et
+les contrôles automatisés de P5.2.
+[Périmètre et critères d’acceptation](../TODO.md#p511-shell-independence).
+
+**Shell-agnostic. Zero third-party runtime dependencies. Fully offline.**
+Ce positionnement pourra être utilisé après validation sur les artefacts
+distribués. L’inventaire, la matrice de compatibilité réelle et le rapport
+des validations et limites alimenteront `docs/COMPATIBILITY.md`, les
+sections **Requirements** et **Prérequis** des README EN/FR et la
+documentation approfondie du Wiki.
+
 ## 1. Objectif général
 
 Préparer CLI-Drill à une diffusion publique crédible et simple pour les utilisateurs :
@@ -603,6 +619,9 @@ Les phases de rédaction, de capture et d'outillage peuvent se préparer en para
 - [ ] Les exemples d'installation ne nécessitent pas de compilation pour les plateformes annoncées « faciles à installer ».
 - [ ] Les tests et la validation des releases sont reproductibles.
 - [ ] Les systèmes/architectures annoncés ont été testés.
+- [ ] [P5.1.1](../TODO.md#p511-shell-independence) est validée avant la première
+  release publique. Les prérequis, la compatibilité publiée et les
+  limites correspondent aux preuves obtenues sur les artefacts distribués.
 - [ ] Une licence claire et des informations de contribution sont présentes.
 - [ ] Le Wiki EN/FR reflète le comportement de la release et le README.
 - [ ] Le site officiel GitHub Pages couvre les contenus prévus en EN/FR

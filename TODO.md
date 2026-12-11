@@ -347,7 +347,7 @@ de préparation déjà réalisées.
 | Préparation commune | Mettre en œuvre la licence MIT choisie et qualifier les cibles de distribution, auditer les références V1, inventorier les textes et concevoir la localisation. |
 | Ordre des prochains lots | Intégrer le renommage technique P4.3.2 accepté, puis engager l’identité visuelle en P4.3.3. P4.3 prépare P5 et P6. |
 | Version candidate | P3.4 et P4.2 sont acceptées. Valider le renommage en P4.3, tester les artefacts P5 et vérifier P6 sur les parcours et la version distribués. |
-| Lancement | La release publique bilingue exige traductions et recettes validées, binaires et installateurs vérifiés, README fidèle, Pages et Wiki EN/FR, licence et contribution. Les annonces suivent un essai complet de découverte, d’installation et de première séance. Publication et communication sur autorisation explicite. P7 est optionnel après la première release. |
+| Lancement | La release publique bilingue exige traductions et recettes validées, binaires et installateurs vérifiés, validation de [P5.1.1](#p511-shell-independence), README fidèle, Pages et Wiki EN/FR, licence et contribution. Les annonces suivent un essai complet de découverte, d’installation et de première séance. Publication et communication sur autorisation explicite. P7 est optionnel après la première release. |
 
 Le choix entre bêta technique et sortie publique unique reste ouvert.
 Une bêta apporte des retours plus tôt sur les plateformes et l'installation,
@@ -603,6 +603,9 @@ P5 commence après P4.3 et prépare la distribution de Clisati.
   BSD, évaluer les ACL triviales FreeBSD, le remplacement de l’appel
   système Darwin déprécié et `os.Root`. Retenir Go 1.26 comme minimum
   si cette branche est encore maintenue lors de la diffusion.
+- [ ] **[P5.1.1 — Shell Independence & Runtime Dependencies Audit](#p511-shell-independence).**
+  Qualifier l’autonomie du binaire de distribution. Validation bloquante
+  avant la première release publique.
 - [ ] **P5.2 — Chaîne de release.** Préparer et éprouver GoReleaser et GitHub
   Actions sur une version candidate de Clisati. Partir d’un tag
   validé pour publier les archives sur GitHub Releases. Documenter tests Go,
@@ -641,6 +644,74 @@ reproductible pour chaque cible annoncée. Les instructions décrivent
 les canaux éprouvés.
 La release publique bilingue dépend de P3.4 et de la convergence P4 à P6.
 
+<a id="p511-shell-independence"></a>
+
+### P5.1.1 — Shell Independence & Runtime Dependencies Audit
+
+Sous-phase planifiée, à valider avant la première release publique. Branche
+proposée `audit/shell-compatibility`. Le candidat distribué doit permettre de
+lancer Clisati et de suivre les exercices avec le corpus embarqué, hors ligne,
+sans installer d’outil tiers et indépendamment du shell, des dotfiles et des
+personnalisations du mainteneur.
+[Décision](docs/DECISIONS.md#decision-p511-shell-independence).
+
+**Critères d’acceptation**
+
+- [ ] **Dépendances et autonomie.** Pour chaque artefact candidat, inventorier
+  les dépendances obligatoires et facultatives. Distinguer les dépendances
+  d’exécution, de compilation, de développement et de tests, les
+  fonctionnalités facultatives et les outils uniquement enseignés. Examiner
+  les usages directs et transitifs de `os/exec`, notamment `exec.Command` et
+  `exec.LookPath`, les modules Go directs et transitifs, les liens dynamiques,
+  CGO, les exécutables externes, les variables d’environnement et la
+  détection ou lecture de configurations shell. Valider le lancement et un
+  premier entraînement avec le binaire candidat, réseau indisponible,
+  sans Homebrew ni outils CLI tiers installés.
+- [ ] **Contextes de lancement.** Exécuter le candidat depuis Bash 3.2 natif
+  de macOS, Bash 5.x, Zsh, Fish, POSIX `sh` et Dash, ainsi qu’en lancement
+  direct, avec `SHELL` absente ou incohérente. Utiliser des environnements
+  vierges sans dotfiles, profils, plugins ni réglages Readline personnels.
+  Vérifier que le fonctionnement de base reste disponible sans Oh My Zsh,
+  Oh My Bash, Prezto, Zinit, Zim, Antidote, Fisher, Starship, Pure,
+  Powerlevel10k, Spaceship et Nerd Fonts.
+- [ ] **Terminaux et solutions de repli.** Prioriser Terminal.app et Ghostty.
+  Couvrir iTerm2, Kitty, Alacritty, GNOME Terminal, Konsole et Warp selon
+  disponibilité, ainsi que tmux et les sessions SSH. Vérifier la présence
+  et l’absence de TTY en entrée et en sortie, `TERM`, `COLORTERM`,
+  `NO_COLOR`, UTF-8 et ANSI, les thèmes clairs et sombres, les polices
+  standards, Alt, Meta et Option, le redimensionnement, le collage,
+  les interruptions et la restauration du terminal. Valider l’accès
+  au mode textuel lorsque la TUI est indisponible.
+- [ ] **Compatibilité pédagogique.** Vérifier les contextes annoncés des
+  exercices en distinguant les commandes POSIX et les syntaxes Bash, Zsh
+  et Fish, Readline et ZLE, les modes Emacs et vi, les raccourcis des
+  émulateurs et les particularités macOS/BSD et GNU/Linux. Confirmer que
+  les exercices se déroulent sans les outils enseignés et que la capture
+  de la touche par Clisati et son effet réel dans le shell sont
+  documentés séparément. [Règles éditoriales](docs/SPEC.md#règles-éditoriales-communes).
+- [ ] **Plateformes et preuves.** Qualifier nativement macOS et Linux sur
+  ARM64 et AMD64 avec les artefacts candidats. Consigner les essais BSD
+  comme expérimentaux et Windows comme hors du périmètre initial.
+  Identifier, pour chaque scénario, la plateforme, l’architecture, les
+  versions utiles, l’artefact, le résultat et les limites. Distinguer
+  tests unitaires, PTY, exécutions natives, recettes physiques et
+  compilations croisées. Rendre visibles les combinaisons non essayées.
+  Mutualiser les recettes natives avec P5.1 et l’automatisation avec
+  la CI de P5.2.
+- [ ] **Livrables et clôture.** Produire un inventaire des dépendances
+  obligatoires et facultatives, une matrice de compatibilité réelle et un
+  rapport des validations et limites. Publier la synthèse dans
+  `docs/COMPATIBILITY.md`, reporter les prérequis établis dans les sections
+  **Requirements** et **Prérequis** des README EN/FR, et détailler les
+  environnements et le dépannage dans le futur Wiki. Lever les écarts
+  bloquants avant diffusion et limiter les engagements publics aux
+  résultats établis sur la version distribuée.
+
+Privilégier les vérifications automatisées et les corrections proportionnées.
+Toute installation de logiciel ou modification des dotfiles, du shell par
+défaut ou des préférences personnelles du mainteneur requiert son
+autorisation.
+
 ### Validation de sécurité avant lancement
 
 Les réserves de portabilité, les validations natives complémentaires
@@ -670,7 +741,9 @@ sans achat ni réservation de nom de domaine.
   l'installation validée, une première séance, les trois familles pédagogiques,
   le fonctionnement hors ligne et la capture réelle. Actualiser les exemples
   issus du checkout, les libellés des menus et les liens de validation selon
-  la version distribuée. Renvoyer vers le Wiki,
+  la version distribuée. Ajouter les sections **Requirements** et
+  **Prérequis** à partir de la qualification [P5.1.1](#p511-shell-independence).
+  Renvoyer vers le Wiki,
   les releases, la licence et la contribution pour les détails.
 - [ ] **P6.2 — Démonstrations CleanShot X.** Préparer trois parcours sur la
   version candidate avec des données de démo. Capturer une séance générale
@@ -684,7 +757,8 @@ sans achat ni réservation de nom de domaine.
   navigation entre langues. Couvrir installation, premiers pas, parcours,
   modes Apprendre et Réviser, types d'exercices, raccourcis, commandes CLI,
   préférences et langue, progression et statistiques, dépannage, FAQ et
-  contribution. Lier les spécifications internes depuis le guide. À chaque
+  contribution. Détailler la compatibilité observée et les limites de
+  [P5.1.1](#p511-shell-independence). Lier les spécifications internes depuis le guide. À chaque
   release, relire les deux langues et les README sur le candidat, épingler
   les médias au tag ou commit correspondant, publier les mises à jour dans
   le dépôt Wiki distinct et vérifier les liens sur GitHub.
@@ -804,6 +878,7 @@ Les lignes P0/P1 ci-dessous sont historiques, sans travail à recommencer.
 | P2.5, finalisation — `content/p25-unix-git-modern-expansion` (publiée sur `dev`) | 184 ajouts, dont 14 utiles Unix. | Publiée à `ef5d6ba`. [Contrôles par jalon](docs/CURRICULUM.md#enrichissement-par-lots). |
 | P2.6 — `fix/p26-physical-acceptance` (publiée sur `dev`) | Recette validée sur macOS avec Ghostty. | Clôture à `91efab0`. [Rapport](docs/P26_FINAL_ACCEPTANCE.md) |
 | P3.0 — `docs/launch-roadmap-p3-p6` | Politique linguistique et cadrage du lancement. | Base `91efab0`. [Dépendances et lots](#lancement-public-p3-p6). |
+| P5.1.1 — `audit/shell-compatibility` (proposée) | Qualification de l’autonomie du binaire et des environnements de lancement. | Bloquant avant la première release publique. [Critères](#p511-shell-independence). |
 
 Les futures PR de code exécuteront les tests pertinents, `go test ./...`,
 `go vet ./...`, le contrôle de formatage et l'aide CLI concernée. Les tests
