@@ -38,10 +38,11 @@ go run ./cmd/clisati
 Clisati est en prérelease. Pour compiler depuis les sources, utiliser
 Go 1.26.0 ou ultérieur, de préférence le dernier correctif d’une branche
 maintenue. La première compilation peut nécessiter le téléchargement des
-dépendances. Une fois compilé, le programme fonctionne hors ligne avec
-son corpus embarqué. La TUI exige un terminal compatible en entrée et en
-sortie. Pour un entraînement textuel, utiliser `go run ./cmd/clisati train`.
-Les exercices se déroulent sans installer les outils enseignés.
+dépendances. Le binaire local qualifié sur macOS ARM64 fonctionne hors
+ligne, avec son corpus embarqué et sans shell ni outil tiers requis.
+La TUI et la capture exigent un terminal compatible en entrée et en
+sortie. Pour un entraînement textuel, utiliser `go run ./cmd/clisati train`
+depuis les sources, ou `clisati train` avec le binaire.
 
 <a id="demarrage-rapide"></a>
 
@@ -84,8 +85,8 @@ dédiée. Elle exige un terminal compatible et dépend des octets transmis
 par le clavier et l’émulateur. Pour désactiver les couleurs, lancer avec
 `NO_COLOR=1`. La première diffusion vise macOS et Linux sur ARM64 et
 AMD64. Les BSD restent expérimentaux et Windows est hors du périmètre
-initial. La qualification des binaires distribués, dont leur indépendance
-vis-à-vis du shell, est planifiée en P5.
+initial. La qualification des artefacts de distribution reste prévue
+en P5.2/P5.3.
 [Matrice de compatibilité](docs/COMPATIBILITY.md).
 
 ### Préférences et progression
@@ -150,11 +151,11 @@ go run ./cmd/clisati
 
 Clisati is in prerelease development. To build from source, use Go 1.26.0
 or later, preferably the latest patch of a supported branch. The first
-build may need to download dependencies. Once built, the program runs
-offline with its built-in corpus. The TUI
-requires a compatible terminal for both input and output. For text training,
-run `go run ./cmd/clisati train`. You can complete exercises without installing
-the tools they teach.
+build may need to download dependencies. The local binary tested on
+macOS ARM64 runs offline with its built-in corpus and requires no shell
+or third-party tools. The TUI and live capture require a compatible
+terminal for both input and output. For text training, run
+`go run ./cmd/clisati train` from source or `clisati train` with the binary.
 
 ### Quick start
 
@@ -193,8 +194,8 @@ summary. When it offers an action, use `c` to continue if exercises remain,
 path. It requires a compatible terminal and depends on the bytes sent by the
 keyboard and terminal emulator. Set `NO_COLOR=1` to disable colours. The
 first release targets macOS and Linux on ARM64 and AMD64. BSD is experimental
-and Windows is outside the initial release scope. P5 will qualify the
-release binaries, including shell independence.
+and Windows is outside the initial release scope. Distribution artefacts
+will be qualified in P5.2/P5.3.
 [Compatibility matrix](docs/COMPATIBILITY.md).
 
 ### Preferences and progress

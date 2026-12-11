@@ -292,7 +292,7 @@ Le mainteneur a intégré et publié P5.0 sur `dev` à `4ba82ab` le
 11 décembre 2026. Les contrôles CI obligatoires et les contrôles
 exécutables de publication restent planifiés en P5.2.
 
-## P5.1 — Acceptée localement, intégration et publication en attente
+## P5.1 — Acceptée, intégrée et publiée
 
 Clisati est en développement prérelease. P5.1 ajoute la licence MIT
 (© 2026 Benoît Abot), les notices tierces et un badge relié à la licence.
@@ -312,16 +312,35 @@ le minimum Go 1.26.0, les validations avec Go 1.26.12 et 1.27.5 et la
 conservation du stockage actuel. S2-PORT-01 reste ouvert. Les validations
 natives macOS AMD64 et Linux ARM64/AMD64 restent obligatoires avant leur
 annonce comme cibles officiellement prises en charge. Elles seront
-mutualisées entre P5.1.1 et P5.2. La clôture de P5.1 suit son intégration
-et sa publication sur `dev`.
+mutualisées en P5.2/P5.3. Le mainteneur a intégré et publié P5.1 sur
+`dev` à `e6334c4` (licence MIT, Go et plateformes), puis à `13a1019`
+(provenance graphique). P5.1 est clôturée.
 [Acceptation](docs/DECISIONS.md#acceptation-p51).
 
-[P5.1.1](TODO.md#p511-shell-independence) est la prochaine mission. La
-candidate obligatoire `v1.0.0-rc.1` sera publiée
-comme Pre-release GitHub à la convergence de P5.2 et P5.3 pour qualifier
-les artefacts et canaux effectifs. Un canal Homebrew de test distinct
-pourra servir à la recette. Le mainteneur réserve `main` et le tap stable
-à la stable `v1.0.0` en P6.6.
+## P5.1.1 — Acceptée localement, intégration et publication en attente
+
+Sur `audit/shell-compatibility` à partir de `13a1019`, le binaire macOS
+ARM64 construit avec Go 1.27.5 et CGO désactivé a réussi le parcours
+CLI en lancement direct et depuis Bash 3.2/5, Zsh, POSIX `sh` et Dash.
+Les essais vérifient le corpus embarqué, la réponse textuelle et le QCM,
+les préférences EN/FR et la progression. La TUI et la capture ont réussi
+sous PTY, et la TUI a été vérifiée dans tmux 3.8a. Le confinement macOS
+avec témoins de refus réseau et processus a confirmé l’autonomie de ces
+parcours locaux. Les tests Go ciblés sur le corpus et le terminal ont
+réussi. Le mainteneur accepte ces preuves d’autonomie, de fonctionnement
+hors ligne, d’indépendance du shell, de non-exécution des outils enseignés
+et de compatibilité terminal. Aucun écart bloquant sur le binaire local.
+[Matrice, inventaire et limites](docs/COMPATIBILITY.md#p511-execution).
+
+L’intégration et la publication dans `dev` clôtureront le lot local.
+P5.2, consacrée à GoReleaser, GitHub Actions et à la chaîne de
+distribution, est la prochaine mission. P5.2 et P5.3 mutualiseront
+l’exécution native des quatre artefacts candidats, dont macOS AMD64 et
+Linux ARM64/AMD64, la recherche éventuelle d’utilitaires à l’initialisation
+sous Linux, les essais Fish, SSH et des terminaux disponibles, le
+fonctionnement hors ligne et les parcours d’installation. S2-PORT-01
+reste ouverte. La qualification définitive de l’autonomie des artefacts
+est obligatoire avant la diffusion de `v1.0.0-rc.1`.
 [Cycle de la première release](docs/DECISIONS.md#cycle-v1).
 
 ## Historique des jalons P0 à P2
@@ -1179,7 +1198,7 @@ et le schéma JSON v1 de progression.
 [Décision de compatibilité](docs/DECISIONS.md#p30-compatibilite-des-preferences-en-pre-release).
 
 La [licence MIT](LICENSE) et les [notices tierces](THIRD_PARTY_NOTICES.md)
-sont livrées localement en P5.1, avec un minimum déclaré Go 1.26.0.
+sont intégrées depuis P5.1, avec un minimum déclaré Go 1.26.0.
 P5.2 épinglera la version de production et intégrera les notices aux
 artefacts. P6.1 reprendra le badge et la section licence dans les README
 EN/FR. La [matrice de compatibilité](docs/COMPATIBILITY.md) consigne
@@ -1196,13 +1215,10 @@ de notarisation hors de Git. La forme du tap et les modalités de lancement
 restent à instruire.
 [Décision de distribution](docs/DECISIONS.md#2026-12-10--clisati-licence-mit-et-chaîne-de-distribution).
 
-**P5.1.1 — Shell Independence & Runtime Dependencies Audit, planifiée le
-11 décembre 2026.** Sa validation conditionne la première release publique.
-La qualification devra établir, sur le binaire candidat, l’indépendance
-vis-à-vis des shells et des configurations personnelles, l’absence d’outil
-tiers obligatoire à l’exécution et le fonctionnement hors ligne. Les preuves
-réutiliseront la qualification locale de P5.1 et les tests natifs de P5.2.
-Le cadrage est documenté et la validation reste à réaliser.
+**P5.1.1 — Shell Independence & Runtime Dependencies Audit.** Le lot local
+est accepté sur macOS ARM64. Sa clôture suivra l’intégration et la
+publication dans `dev`. La qualification définitive des artefacts
+reste obligatoire avant la diffusion de `v1.0.0-rc.1`.
 [Périmètre et critères d’acceptation](TODO.md#p511-shell-independence).
 
 Le lancement P6 est planifié autour du dépôt source et de son README bilingue,

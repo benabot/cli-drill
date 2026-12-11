@@ -12,8 +12,9 @@ P4.3.4 et son complément sur la politique de release sont intégrés et
 publiés sur `dev` à `d32f68b`. Le mainteneur a accepté P4.3.5, l’a intégrée
 et publiée sur `dev` à `7a95d2a`, puis a supprimé la branche de travail.
 P4 et la transition Clisati sont clôturées. P5.0 est intégrée et publiée
-sur `dev` à `4ba82ab`. P5.1 est acceptée localement, en attente
-d’intégration et de publication sur `dev`.
+sur `dev` à `4ba82ab`. P5.1 est acceptée, intégrée et publiée sur `dev`
+à `e6334c4` et `13a1019`. P5.1.1 est acceptée localement et sera clôturée
+après intégration et publication dans `dev`. P5.2 est la prochaine mission.
 [Validation bilingue](docs/P34_BILINGUAL_VALIDATION.md) ·
 [Rapport P4.1](docs/P41_LEGACY_REFERENCES.md) ·
 [Rapport P4.2](docs/P42_RELEASE_CONSISTENCY.md).
@@ -351,7 +352,7 @@ de préparation déjà réalisées.
 | Moment | Travaux et conditions |
 | --- | --- |
 | Préparation commune | Mettre en œuvre la licence MIT choisie et qualifier les cibles de distribution, auditer les références V1, inventorier les textes et concevoir la localisation. |
-| Ordre des prochains lots | Intégrer et publier P5.0 sur `dev`, puis ouvrir [P5.1](#p51-licence-et-cibles). |
+| Ordre des prochains lots | Intégrer et publier le lot local [P5.1.1](#p511-shell-independence) sur `dev`, puis ouvrir P5.2. |
 | Version candidate | Publier la prérelease obligatoire `v1.0.0-rc.1` à la convergence de P5.2 et P5.3. Qualifier les artefacts et canaux réels avant la stable. |
 | Lancement | La release publique bilingue exige traductions et recettes validées, binaires et installateurs vérifiés, validation de [P5.1.1](#p511-shell-independence), README fidèle, Pages et Wiki EN/FR, licence et contribution. Les annonces suivent un essai complet de découverte, d’installation et de première séance. La [publication officielle P6.6](#p66-publication-officielle) et la communication requièrent une autorisation explicite. P7 est optionnel après la première release. |
 
@@ -629,19 +630,21 @@ P5 prépare la distribution de Clisati après la clôture de P4.
 - [x] **[P5.0 — Politique Git et versionnement des releases](#p50-politique-git-versionnement).**
   Acceptée, intégrée et publiée sur `dev` à `4ba82ab` le 11 décembre 2026.
   Le mainteneur a activé et vérifié via l’API GitHub les trois rulesets.
-- [ ] <a id="p51-licence-et-cibles"></a> **P5.1 — Licence MIT et qualification des plateformes.**
+- [x] <a id="p51-licence-et-cibles"></a> **P5.1 — Licence MIT et qualification des plateformes.**
   Acceptée le 11 décembre 2026. Licence MIT et notices
   ajoutées, Go 1.26.0 déclaré, stockage évalué et conservé. Go 1.26.12 et
   1.27.5 passent la campagne native et PTY sur macOS ARM64 et compilent les
-  quatre cibles envisagées. Clôture après intégration et publication
-  sur `dev`. S2-PORT-01 reste ouvert. Les qualifications natives
-  macOS AMD64 et Linux ARM64/AMD64 seront mutualisées avec P5.1.1 et P5.2
+  quatre cibles envisagées. Intégrée et publiée sur `dev` à `e6334c4`,
+  avec le complément de provenance graphique à `13a1019`.
+  S2-PORT-01 reste ouvert. Les qualifications natives
+  macOS AMD64 et Linux ARM64/AMD64 seront mutualisées en P5.2/P5.3
   avant leur annonce comme cibles officiellement prises en charge.
   [Matrice et réserves](docs/COMPATIBILITY.md) ·
   [Notices tierces](THIRD_PARTY_NOTICES.md).
 - [ ] **[P5.1.1 — Shell Independence & Runtime Dependencies Audit](#p511-shell-independence).**
-  Prochaine mission. Qualifier l’autonomie du
-  binaire de distribution. Validation bloquante avant la prérelease.
+  Inventaire et qualification locale macOS ARM64 acceptés. Clôture locale
+  après intégration et publication dans `dev`. La qualification définitive
+  de l’autonomie des artefacts est obligatoire avant `v1.0.0-rc.1`.
 - [ ] **P5.2 — Chaîne de release.** Préparer GoReleaser et GitHub Actions
   puis éprouver la chaîne en mode snapshot. La convergence de P5.2 et
   P5.3 donne lieu à la [prérelease obligatoire](#p51-premiere-candidate).
@@ -660,6 +663,9 @@ P5 prépare la distribution de Clisati après la clôture de P4.
   produire les artefacts. Tester la branche minimale Go et la version stable
   retenue. Exécuter nativement les cibles officielles envisagées sur des
   runners ou environnements appropriés, puis valider les planchers annoncés.
+  Reprendre la [recette d’autonomie sur les artefacts](docs/COMPATIBILITY.md#p511-execution),
+  dont le fonctionnement hors ligne, Fish, les autres environnements
+  pertinents et les prérequis TTY et de stockage.
   Réconcilier les notices avec les binaires réels et inclure `LICENSE` et
   `THIRD_PARTY_NOTICES.md` dans les archives et installateurs. Lever
   toute réserve de droits sur les ressources livrées avant publication.
@@ -712,8 +718,9 @@ et évaluer séparément l’accès aux révisions antérieures qui le contienne
 ### Première candidate obligatoire
 
 À la convergence de P5.2 et P5.3, identifier le SHA de la candidate sur
-`dev` ou sur une branche de stabilisation issue de `dev`. Après les
-contrôles et l’autorisation du mainteneur pour ce tag et ce SHA, publier
+`dev` ou sur une branche de stabilisation issue de `dev`. Après
+[qualification définitive de l’autonomie](docs/COMPATIBILITY.md#verdict-local-et-suite-pour-les-artefacts)
+des artefacts candidats et autorisation du mainteneur pour ce tag et ce SHA, publier
 `v1.0.0-rc.1` avec le statut **Pre-release** sur GitHub. Si un canal
 Homebrew est nécessaire pour la recette, employer un canal de test distinct.
 Le tap stable est réservé à la stable.
@@ -753,11 +760,14 @@ SemVer et l’autorisation de publication indépendamment du motif `v*`.
 
 ### P5.1.1 — Shell Independence & Runtime Dependencies Audit
 
-Sous-phase planifiée, à valider avant la première release publique. Branche
-proposée `audit/shell-compatibility`. Le candidat distribué doit permettre de
-lancer Clisati et de suivre les exercices avec le corpus embarqué, hors ligne,
-sans installer d’outil tiers et indépendamment du shell, des dotfiles et des
-personnalisations du mainteneur.
+Qualification locale acceptée le 11 décembre 2026 sur
+`audit/shell-compatibility` depuis `13a1019`. Aucun écart bloquant sur le
+binaire macOS ARM64. La clôture locale suit l’intégration et la
+publication dans `dev`.
+Le binaire macOS ARM64 a réussi avec des environnements vierges et le
+réseau effectivement bloqué. Les cases ouvertes portent sur les
+conditions de clôture et les contrôles d’artefacts à faire en P5.2/P5.3.
+[Résultats et suites](docs/COMPATIBILITY.md#p511-execution) ·
 [Décision](docs/DECISIONS.md#decision-p511-shell-independence).
 
 **Critères d’acceptation**
@@ -787,13 +797,13 @@ personnalisations du mainteneur.
   standards, Alt, Meta et Option, le redimensionnement, le collage,
   les interruptions et la restauration du terminal. Valider l’accès
   au mode textuel lorsque la TUI est indisponible.
-- [ ] **Compatibilité pédagogique.** Vérifier les contextes annoncés des
-  exercices en distinguant les commandes POSIX et les syntaxes Bash, Zsh
-  et Fish, Readline et ZLE, les modes Emacs et vi, les raccourcis des
-  émulateurs et les particularités macOS/BSD et GNU/Linux. Confirmer que
-  les exercices se déroulent sans les outils enseignés et que la capture
-  de la touche par Clisati et son effet réel dans le shell sont
-  documentés séparément. [Règles éditoriales](docs/SPEC.md#règles-éditoriales-communes).
+- [x] **Compatibilité pédagogique locale.** Les tests et la revue ciblée
+  ont vérifié le socle POSIX, les contextes Bash/Readline et Zsh/ZLE,
+  les modes Emacs et vi, les raccourcis des émulateurs et les
+  particularités macOS/BSD et GNU/Linux. Le corpus courant ne comporte
+  aucun contexte Fish explicite. Les tests ont
+  confirmé l’absence d’exécution des réponses et distingué la capture
+  des comportements enseignés. [Règles éditoriales](docs/SPEC.md#règles-éditoriales-communes).
 - [ ] **Plateformes et preuves.** Qualifier nativement macOS et Linux sur
   ARM64 et AMD64 avec les artefacts candidats. Consigner les essais BSD
   comme expérimentaux et Windows comme hors du périmètre initial.
@@ -801,8 +811,8 @@ personnalisations du mainteneur.
   versions utiles, l’artefact, le résultat et les limites. Distinguer
   tests unitaires, PTY, exécutions natives, recettes physiques et
   compilations croisées. Rendre visibles les combinaisons non essayées.
-  Réutiliser les preuves locales de P5.1 et mutualiser les recettes natives avec
-  la CI de P5.2.
+  Réutiliser les preuves locales de P5.1 et P5.1.1. Mutualiser les recettes
+  natives en P5.2 et les parcours d’installation en P5.3.
 - [ ] **Livrables et clôture.** Produire un inventaire des dépendances
   obligatoires et facultatives, une matrice de compatibilité réelle et un
   rapport des validations et limites. Publier la synthèse dans
@@ -1018,7 +1028,7 @@ Les lignes P0/P1 ci-dessous sont historiques, sans travail à recommencer.
 | P2.5, finalisation — `content/p25-unix-git-modern-expansion` (publiée sur `dev`) | 184 ajouts, dont 14 utiles Unix. | Publiée à `ef5d6ba`. [Contrôles par jalon](docs/CURRICULUM.md#enrichissement-par-lots). |
 | P2.6 — `fix/p26-physical-acceptance` (publiée sur `dev`) | Recette validée sur macOS avec Ghostty. | Clôture à `91efab0`. [Rapport](docs/P26_FINAL_ACCEPTANCE.md) |
 | P3.0 — `docs/launch-roadmap-p3-p6` | Politique linguistique et cadrage du lancement. | Base `91efab0`. [Dépendances et lots](#lancement-public-p3-p6). |
-| P5.1.1 — `audit/shell-compatibility` (proposée) | Qualification de l’autonomie du binaire et des environnements de lancement. | Bloquant avant la première release publique. [Critères](#p511-shell-independence). |
+| P5.1.1 — `audit/shell-compatibility` (acceptée localement) | Autonomie du binaire macOS ARM64, hors ligne et dans les environnements de lancement vérifiés. | Intégration et publication sur `dev` en attente. Qualification des artefacts en P5.2/P5.3 avant la diffusion de la candidate. [Critères](#p511-shell-independence). |
 
 Les futurs changements de code seront vérifiés avec les tests pertinents, `go test ./...`,
 `go vet ./...`, le contrôle de formatage et l'aide CLI concernée. Les tests

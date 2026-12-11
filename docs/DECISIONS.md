@@ -779,6 +779,26 @@ Ce positionnement reste une cible dont l’usage public dépend de la validation
 des artefacts distribués. Les prérequis établis alimenteront les deux README
 publics et le futur Wiki. [Critères et livrables](../TODO.md#p511-shell-independence).
 
+### 2026-12-11 — Acceptation locale de P5.1.1
+
+L’autonomie a été démontrée sur le binaire macOS ARM64 local avec
+Go 1.27.5, CGO désactivé et réseau bloqué au niveau du processus. Les
+preuves incluent le lancement direct et depuis Bash, Zsh, POSIX `sh`
+et Dash, la TUI et la capture sous PTY, et un parcours dans tmux. Les deux
+bibliothèques système des Mach-O restent requises. L’initialisation
+transitive du presse-papiers Linux peut chercher des utilitaires sans
+les lancer, et les chemins applicatifs retirés en S3 restent désactivés.
+Le mainteneur accepte ces preuves, dont la non-exécution des outils
+enseignés, et confirme l’absence d’écart bloquant sur le binaire local.
+La clôture locale suit l’intégration et la publication dans `dev`.
+P5.2 est la prochaine mission. Les contrôles natifs des quatre artefacts,
+la recherche d’utilitaires à l’initialisation sous Linux, Fish, SSH,
+les terminaux supplémentaires disponibles, le hors-ligne et les
+parcours d’installation sont mutualisés en P5.2/P5.3. S2-PORT-01 reste
+ouverte. L’autonomie des artefacts distribués doit être qualifiée
+définitivement avant la diffusion de `v1.0.0-rc.1`.
+[Résultats et qualifications restantes](COMPATIBILITY.md#p511-execution).
+
 <a id="decision-p433-identite-visuelle"></a>
 
 ## 2026-12-11 — Intégration de P4.3.2 et identité visuelle P4.3.3
@@ -1038,8 +1058,10 @@ Le mainteneur accepte la licence MIT, les notices tierces, le passage à
 Go 1.26.0, les validations avec Go 1.26.12 et 1.27.5 et la conservation de
 l’architecture du stockage avec la réserve S2-PORT-01. Les qualifications
 natives macOS AMD64 et Linux ARM64/AMD64 restent obligatoires avant toute
-annonce de prise en charge officielle de ces cibles. P5.1 sera clôturée
-après intégration et publication sur `dev`. P5.1.1 est la prochaine mission.
+annonce de prise en charge officielle de ces cibles. Le mainteneur a
+clôturé P5.1 après intégration et publication sur `dev` de `e6334c4`
+pour la licence, Go et les plateformes, puis de `13a1019` pour la
+clarification de la provenance graphique.
 
 Le kit graphique original confirme la provenance du symbole, du lettrage
 et du slogan en DejaVu Sans Mono vectorisé. L’ancienne bannière WebP reste
@@ -1053,9 +1075,10 @@ et du slogan en DejaVu Sans Mono vectorisé. L’ancienne bannière WebP reste
 
 Clisati reste en développement prérelease. Le mainteneur rend
 `v1.0.0-rc.1` obligatoire à la convergence de P5.2 et P5.3. La candidate
-sera publiée avec le statut **Pre-release** sur GitHub après autorisation
-explicite du tag et du SHA. Elle sert à qualifier les binaires, archives,
-installateurs et canaux de distribution en conditions réelles. Un canal
+sera publiée avec le statut **Pre-release** sur GitHub après qualification
+définitive de l’autonomie des artefacts destinés à la diffusion et
+autorisation explicite du tag et du SHA. Elle sert ensuite à vérifier les
+artefacts, installateurs et canaux effectivement publiés. Un canal
 Homebrew de test distinct pourra servir à la recette. Le tap stable est
 réservé aux versions stables.
 

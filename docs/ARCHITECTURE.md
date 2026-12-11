@@ -257,15 +257,11 @@ applicatifs à capacités terminal équivalentes. Les propriétés du terminal
 guident la TUI et la capture. L’accès au mode textuel doit rester possible
 lorsque ces capacités sont insuffisantes.
 
-P5.1.1 examinera les modules Go directs et transitifs, les usages de
-`os/exec` et leurs appels à `exec.Command` et `exec.LookPath`, les
-exécutables externes, les liens dynamiques et CGO, ainsi que l’usage des
-variables d’environnement et tout accès à des configurations shell.
-L’inventaire classera les dépendances selon leur rôle à la compilation,
-à l’exécution, en développement ou pendant les tests. Il identifiera
-aussi les fonctionnalités facultatives, leurs éventuels prérequis et les
-outils présents uniquement dans le corpus. La présence d’un module Go
-dans le graphe ne suffit pas à établir un prérequis sur la machine cible.
+P5.1.1 a vérifié cette autonomie sur un binaire macOS ARM64 local,
+avec un confinement par processus et des environnements vierges. Les
+dépendances Go incorporées, les bibliothèques système et les chemins
+transitifs facultatifs sont détaillés dans le rapport.
+[Inventaire et preuves locales](COMPATIBILITY.md#p511-execution) ·
 [Critères de qualification des artefacts](../TODO.md#p511-shell-independence).
 
 ## Séquence de migration et vérification

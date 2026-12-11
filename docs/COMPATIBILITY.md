@@ -3,6 +3,8 @@
 Clisati est en développement prérelease. Résultats P5.1 du 11 décembre 2026,
 sur `feat/p51-license-platforms`, base `4ba82ab`. Les preuves ci-dessous
 portent sur des binaires locaux et ont été acceptées dans ce périmètre.
+P5.1 est intégrée et publiée sur `dev` à `e6334c4` et `13a1019`.
+Le mainteneur a accepté la qualification locale P5.1.1 le 11 décembre 2026.
 Le support officiel dépend de la qualification des artefacts candidats
 et de leurs canaux de distribution.
 
@@ -40,7 +42,8 @@ applicables. Les ELF Linux sont statiques, sans interpréteur ELF ni entrée
 `DT_NEEDED`. Les Mach-O macOS chargent les bibliothèques système
 `/usr/lib/libSystem.B.dylib` et `/usr/lib/libresolv.9.dylib` même avec
 CGO désactivé. Le contrôle `-race` est une validation Go distincte des
-builds de ces binaires. L’étude des dépendances d’exécution reste en P5.1.1.
+builds de ces binaires. L’[inventaire P5.1.1](#p511-execution) détaille les
+dépendances d’exécution.
 [Niveaux CPU Go](https://go.dev/wiki/MinimumRequirements#architectures) ·
 [Critères P5.1.1](../TODO.md#p511-shell-independence).
 
@@ -74,6 +77,204 @@ builds de ces binaires. L’étude des dépendances d’exécution reste en P5.1
   clavier conditionnent les octets reçus. La campagne PTY injecte des
   octets et simule des capacités terminal.
   [Spécification des parcours](SPEC.md#8-terminal-sécurité-et-fonctionnement-local).
+
+<a id="p511-execution"></a>
+
+## P5.1.1 — Autonomie du binaire local
+
+Campagne du 11 décembre 2026 sur `audit/shell-compatibility`, base
+`13a1019fc7f62760adada38ad3684aec7c207c04`. Binaire natif local sur macOS
+27.2.1 (26B131), Apple Silicon, construit avec Go 1.27.5.
+
+```sh
+CGO_ENABLED=0 GOOS=darwin GOARCH=arm64 GOARM64=v8.0 \
+  go build -mod=readonly -o /chemin/temporaire/clisati ./cmd/clisati
+```
+
+`file`, `go version -m` et `otool -L` confirment l’architecture, la révision,
+les options et les deux bibliothèques système mentionnées pour P5.1.
+Les inspections des autres binaires sont reprises de P5.1.
+
+### Dépendances d’exécution
+
+| Rôle | Constat |
+| --- | --- |
+| Nécessaire | Un système et une architecture compatibles. Pour enregistrer, un répertoire de données accessible en écriture sur un volume compatible. Les Mach-O utilisent `libSystem.B.dylib` et `libresolv.9.dylib` de macOS. Les ELF Linux P5.1 sont statiques. |
+| Incorporé au binaire | Le runtime Go et 23 modules Go tiers, dont huit directs. Cobra/pflag pilotent la CLI, YAML charge les données, Bubble Tea/Bubbles et les bibliothèques d’affichage, de largeur et d’ANSI animent la TUI, et les interfaces Unix fournissent les contrôles TTY et de stockage. Le corpus YAML bilingue est intégré par `go:embed`, et le dessin textuel par le code de la TUI. [Modules et versions](../THIRD_PARTY_NOTICES.md#composants-go-des-binaires-inspectés) · [Embarquement](../data/defaults.go). |
+| Facultatif | Un terminal avec TTY en entrée et sortie pour la TUI et la capture dédiée, et les capacités de couleur ou de collage transmises par ce terminal. tmux peut transporter cette interaction. Cobra peut émettre les scripts de complétion des shells pris en charge à la demande. |
+| Compilation et tests | Une toolchain Go et les modules pour compiler depuis les sources. Python pilote les PTY, Node et `@xterm/headless` rejouent les trames de rendu, et l’outillage C de l’hôte sert à la validation `-race`. Un test Darwin invoque `/bin/chmod` pour préparer une ACL synthétique. [Notices pour l’outillage](../THIRD_PARTY_NOTICES.md#compilation-développement-et-tests). |
+| Enseignement | Les commandes Unix et shell et les modules tels que Git, fd, fzf, rg ou micro servent de sujets d’exercice. L’activation d’un module sélectionne les leçons correspondantes. |
+
+`go list -deps -json` sous `CGO_ENABLED=0` sélectionne 191 paquets pour
+Darwin ARM64 et 192 pour Linux ARM64, avec les mêmes 23 modules tiers et
+aucun fichier CGO sélectionné. Les sources sélectionnées et les symboles
+du Mach-O ont été examinés. Le code de production de Clisati n’appelle
+ni `os/exec`, ni `exec.Command`, `exec.CommandContext` ou `exec.LookPath`.
+Les usages transitifs se répartissent ainsi.
+
+- **Presse-papiers.** `bubbles/textinput` importe `atotto/clipboard` v0.1.4.
+  Le Mach-O contient encore son chemin de lecture qui pourrait appeler
+  `pbpaste`. S3 a retiré les appels applicatifs et désactivé les
+  raccourcis Bubbles qui déclenchaient ce chemin. Le test PTY à sentinelles
+  est de nouveau passé dans le filtre et la réponse. Sur Linux, la
+  source sélectionnée montre que l’initialisation d’`atotto/clipboard`
+  consulte éventuellement `WAYLAND_DISPLAY` et cherche des utilitaires
+  avec `exec.LookPath`. Leur absence est tolérée et la recherche
+  n’exécute aucun utilitaire. Les chemins de lecture et d’écriture de
+  la bibliothèque pourraient en lancer sur appel. La recette Linux
+  reste à faire sur la candidate. [Preuves S3](CLIPBOARD_SAFETY.md).
+- **Terminal.** Bubble Tea fournit `ExecProcess`, que Clisati n’utilise
+  pas. `colorprofile` contient une sonde facultative `tmux info` appelée
+  depuis sa propre détection de profil. Le chemin de rendu Clisati utilise
+  Lip Gloss/termenv, et la sonde `colorprofile` est absente des symboles
+  du Mach-O local. La TUI a fonctionné dans un vrai tmux avec `PATH` vide.
+- **Réseau.** Aucun appel applicatif de connexion, écoute, résolution DNS
+  ou client HTTP relevé. `net` est dans le graphe via pflag, dont les
+  types réseau analysent des adresses, et `net/url` est notamment utilisé
+  par ANSI pour construire des URI de terminal. Ni ces imports ni la
+  présence de `libresolv` n’établissent une connexion. Le test hors ligne
+  ci-dessous éprouve ce comportement par l’exécution.
+
+Clisati utilise `XDG_DATA_HOME`, ou `HOME` pour le repli, pour les
+données locales. `TERM` et `NO_COLOR` pilotent des choix applicatifs.
+Le rendu tient aussi compte de variables héritées telles que `COLORTERM`,
+`TERM_PROGRAM`, `COLORFGBG` et `CLICOLOR*`. La chaîne de largeur Unicode
+peut lire `LC_ALL`, `LC_CTYPE`, `LANG` et `RUNEWIDTH_EASTASIAN`.
+Les sources transitives offrent aussi la consultation de terminfo
+système ou utilisateur et de `TERMINFO`/`TERMINFO_DIRS`. La TUI locale
+avec `TERM` absent a fonctionné en monochrome. La langue des leçons et de
+l’interface suit la préférence Clisati, même avec `LANG=C`. Les
+commandes de complétion Cobra ont leurs propres variables facultatives,
+dont `BASH_COMP_DEBUG_FILE` pour leur journal de débogage.
+Aucun chemin applicatif de lecture des profils shell ou de Readline
+n’a été relevé, et `SHELL` ne sélectionne aucun comportement Clisati.
+
+### Lancement et fonctionnement hors ligne
+
+Chaque essai CLI utilise un dossier de travail vide hors du dépôt, un
+`HOME` et des répertoires XDG synthétiques. Le parcours commun vérifie
+l’aide, les 13 chapitres et leurs 446 exercices, la première réponse
+`pwd`, un QCM Readline, le JSON v1 et les statistiques, ainsi que la
+persistance d’une préférence française suivie d’une réponse en français.
+
+| Lancement | Mode et environnement | Résultat |
+| --- | --- | --- |
+| Direct, par chemin absolu | Aucun shell intermédiaire. `PATH` vide, `SHELL` absente. | Parcours commun réussi. |
+| Direct sous confinement macOS | `PATH` vide, `SHELL` pointe sur un chemin inexistant. | Parcours commun, module facultatif fd, TUI et capture PTY réussis hors ligne. |
+| Bash 3.2.57 macOS | Non interactif, `--noprofile --norc`, `PATH` vide, `SHELL` absente. | Parcours commun réussi. |
+| Bash 5.3.20 | Non interactif, `--noprofile --norc`, `PATH` vide, `SHELL` cohérente. | Parcours commun réussi. |
+| Zsh 5.9 | Non interactif, `-f`, `PATH` vide, `SHELL` invalide. | Parcours commun réussi. |
+| POSIX `/bin/sh` | Non interactif, `PATH` vide, `SHELL` absente. Sur cet hôte, `/bin/sh` délègue à Bash. | Parcours commun réussi. |
+| Dash système et Dash 0.5.13.6 | Non interactifs. `PATH` vide pour le premier et limité à `/usr/bin:/bin` pour le second. `SHELL` cohérente puis réglée sur Zsh. | Deux parcours communs réussis. |
+| Fish | Indisponible dans les emplacements vérifiés. | Essai reporté à P5.2. |
+
+L’absence de profils personnels, de frameworks shell, de thèmes de
+prompt et d’outils enseignés dans les parcours a été établie par le
+lancement direct, l’environnement vierge et le confinement. Les Bash et
+Dash de Homebrew ont servi de lanceurs. Le contrôle distinct du binaire
+sous confinement exclut toute nécessité de Homebrew pour les parcours
+testés. Le rendu PTY et les suites existantes utilisent du texte UTF-8 et
+des séquences ANSI, sans dépendance de Clisati à Nerd Fonts. Le dessin
+de glyphes et leur largeur apparente restent du ressort de l’émulateur
+et de la police choisie.
+
+Le profil par processus `sandbox-exec` interdit `network*`, les
+exécutables autres que Clisati et la lecture sous `/opt/homebrew` et
+`/usr/local`. Le témoin TCP sur la boucle locale accepte la connexion
+en IPv4 et IPv6 hors confinement et la refuse avec `EPERM` sous le
+même filtrage réseau. Des témoins séparés confirment le refus d’un
+exécutable externe et d’une lecture sous Homebrew. Sous ce profil,
+Clisati réussit le parcours CLI complet, la TUI, la capture et la
+sauvegarde, ainsi que l’activation et un QCM fd. Le test porte sur
+l’usage après acquisition du binaire. Les réglages réseau de l’hôte
+n’ont pas été modifiés.
+
+### Compatibilité terminal
+
+| Environnement | Résultat et niveau de preuve |
+| --- | --- |
+| PTY macOS, deux TTY | Sous confinement, accueil TUI, premier exercice français, UTF-8, correction et progression réussis. `TERM` absent et `vt100` donnent un rendu sans couleur. `xterm` et `xterm-256color` avec `COLORTERM=truecolor` donnent des couleurs. `NO_COLOR=1` les désactive, avec conservation des séquences de contrôle de l’interface. |
+| Pipes ou TTY d’un seul côté | Les trois combinaisons sans double TTY refusent la TUI et indiquent `clisati train`. Les réponses textuelles sur flux redirigés sont corrigées sans ANSI. |
+| Deux TTY, `TERM=dumb` | Diagnostic TUI avec repli textuel vérifié. La capture CLI peut fonctionner en mode sobre avec ses deux TTY sur Unix, d’après le code et les preuves PTY P2.6. |
+| Capture PTY macOS | `Ctrl+B` injecté, reconnu et enregistré. `SIGTERM` donne le statut 143 et restaure termios, avec la réponse sauvegardée. P5.1 couvre aussi les autres signaux traités, le collage et la restitution après capture. [Suite PTY](../testdata/capture_pty.py). |
+| Terminal.app, Ghostty, iTerm2 sur macOS | Recettes physiques historiques acceptées. Le mainteneur a validé le rendu sur fond blanc dans Terminal.app, sur fonds colorés dans Ghostty et sur fond noir dans iTerm2 en P4.3.3. Les parcours physiques Ghostty et Terminal.app et les preuves PTY de redimensionnement, de pagination et de collage sont réutilisés. [Rendu P4.3.3](DECISIONS.md#acceptation-p433) · [Recette P2.6](P26_FINAL_ACCEPTANCE.md). |
+| tmux 3.8a, macOS | Vrai serveur isolé, socket propre, configuration `/dev/null`, `tmux-256color`, `PATH` vide dans le panneau. Accueil, réponse `pwd`, progression et sortie Ctrl+C vérifiés. La capture dédiée dans tmux et les combinaisons émulateur/client restent à qualifier selon le support annoncé. |
+| Kitty, Alacritty, GNOME Terminal, Konsole, Warp, SSH | Aucun essai natif ou distant dans la campagne. Les tests Go pour les flèches incluent des octets du protocole Kitty et démontrent le décodage correspondant. Aucun service SSH de recette n’était disponible. Un SSH avec PTY peut transporter la TUI si les capacités arrivent intactes. Sans PTY, le mode textuel reste le parcours attendu. |
+
+Alt, Meta et Option dépendent des réglages clavier et de l’émulateur.
+Ils peuvent produire un préfixe Échap, un caractère Unicode ou être
+interceptés localement. La capture ne garantit pas les combinaisons
+modifiées et ignore notamment des séquences de flèche modifiée et des
+préfixes Meta dans les scénarios couverts. Les octets de flèches simples
+CSI, SS3 et de certains appuis étendus Kitty sont reconnus dans les
+exercices correspondants. [Capture et limites](../internal/app/capture_input.go) ·
+[Preuves existantes](P26_FINAL_ACCEPTANCE.md#h08--flèches-gauche-et-droite).
+
+### Compatibilité pédagogique
+
+Les tests Go ciblés de corpus, de projection bilingue, de métadonnées,
+de séances, de correction et de non-exécution ont réussi. Les champs
+`family`, `learning_order`, `difficulty` et `tools` portent la
+classification et les conditions du filtre. Les règles de portabilité
+sont exprimées dans les consignes et les explications.
+
+| Exemples revus | Contexte établi |
+| --- | --- |
+| `00-premiers-pas/pwd` et `glob-no-match-shells` | Socle POSIX simulé et différence Bash/Zsh conditionnée par les options de glob nommées dans le QCM. Fish figure dans la règle éditoriale. Aucun contexte Fish explicite relevé dans les chapitres courants. |
+| `ctrl-b-character-left`, `readline-unexpected-vi-mode`, `ctrl-u-zle-readline-scope` | Readline et ZLE, liaisons Emacs et mode commande vi précisés selon l’exercice. La capture vérifie un octet reçu, tandis que le déplacement ou l’édition dans le shell reste le comportement décrit par la leçon. |
+| `terminal-consumed-editing-key` | Le QCM attribue l’interception à l’émulateur quand la touche ne parvient pas à l’éditeur. |
+| `copy-exact-destination-gnu`, `stat-mode-macos`, `readlink-stored-target` | Les variantes GNU et macOS/BSD sont annoncées dans l’énoncé. |
+| `02-navigation-shell/fd-find-dir` | Activation manuelle et QCM réussis pendant le blocage des exécutables externes. Le moteur compare les réponses aux valeurs intégrées. |
+
+[Règles éditoriales](SPEC.md#règles-éditoriales-communes) ·
+[Références Bash, Zsh et émulateurs](CORPUS_P25_WAVE3.md).
+
+### Verdict local et suite pour les artefacts
+
+Le mainteneur a accepté les preuves locales d’autonomie, de fonctionnement
+hors ligne sous confinement macOS, d’indépendance du shell, de
+non-exécution des outils enseignés et de compatibilité terminal.
+Aucun écart bloquant sur le binaire local macOS ARM64. Le lot local
+sera clôturé après intégration et publication dans `dev`. Les
+limitations acceptables couvrent l’adaptation des couleurs, les touches
+modifiées et les sondes facultatives des dépendances. Les qualifications
+de plateforme restent ouvertes. S2-PORT-01 et les autres réserves de
+stockage ci-dessous restent applicables.
+
+Mutualiser les contrôles suivants en P5.2/P5.3. La qualification
+définitive de l’autonomie des artefacts destinés à la distribution
+est obligatoire avant la diffusion de `v1.0.0-rc.1`. Tracer le SHA,
+la version de Go, le système, l’architecture et le canal pour chaque résultat.
+
+1. Refaire l’inventaire et l’inspection des binaires exacts, de leurs
+   liens, des options CGO/CPU et des notices. Exécuter nativement les
+   artefacts macOS ARM64 et Intel AMD64 et Linux ARM64/AMD64, sur les
+   planchers OS retenus. Rosetta, si utilisé, constitue une preuve distincte.
+2. Sur les quatre cibles, appliquer une isolation réseau effective
+   avec témoin de refus et un environnement vierge sans outil tiers.
+   Vérifier aide, corpus EN/FR, réponse textuelle et QCM, préférences,
+   statistiques, capture et restauration TTY. Sous Linux, vérifier
+   la recherche éventuelle d’utilitaires à l’initialisation du
+   presse-papiers transitif et le fonctionnement en leur absence.
+   Inclure la première
+   création et la mise à jour des fichiers sur les volumes Linux
+   annoncés, avec le contrôle d’ACL applicable.
+3. Compléter le lancement avec Fish et les contextes shell absents des
+   hôtes de recette. Couvrir un terminal représentatif par plateforme,
+   puis SSH avec et sans PTY et les environnements annoncés à mesure
+   qu’ils deviennent disponibles. BSD reste expérimental et Windows
+   hors périmètre.
+4. Éprouver les archives, le `.pkg` macOS signé et notarisé et le canal
+   Homebrew de test si retenu. Vérifier intégrité, installation, premier
+   lancement hors ligne, mise à jour et désinstallation en préservant
+   les données. Contrôler les artefacts avant toute autorisation
+   de publication et éprouver les canaux effectifs avec la candidate
+   avant la stable. [Cycle de distribution](../TODO.md#p51-premiere-candidate).
+
+Les futurs README EN/FR reprendront les prérequis établis sur ces
+artefacts. Le Wiki détaillera les modes textuel et interactif, les
+variables de terminal, les touches modifiées et les environnements
+effectivement qualifiés.
 
 ## Portabilité du stockage sécurisé
 
@@ -140,10 +341,11 @@ modèle local à un écrivain justifie de conserver l’architecture actuelle.
   physique dans cette campagne.
   [Capture PTY](../testdata/capture_pty.py) ·
   [Rendu PTY](../testdata/tui_render_pty.py).
-- **P5.1.1.** Établir l’autonomie réelle selon le shell, l’environnement,
-  les dépendances à l’exécution et le terminal. Mutualiser avec P5.2 les
-  qualifications natives macOS AMD64 et Linux ARM64/AMD64, obligatoires
-  avant toute annonce de support officiel pour ces trois cibles.
+- **P5.1.1.** Build local ciblé, tests Go de corpus et de terminal,
+  matrice CLI, PTY et tmux et blocage réseau vérifié. Qualification
+  locale acceptée par le mainteneur, en attente d’intégration et de
+  publication dans `dev`.
+  [Autonomie et tests restant sur la candidate](#p511-execution).
 - **P5.2 et P5.3.** Qualifier nativement les cibles destinées au support,
   définir les planchers annoncés, intégrer les notices et éprouver les
   binaires, archives, installateurs et canaux avec la candidate obligatoire
