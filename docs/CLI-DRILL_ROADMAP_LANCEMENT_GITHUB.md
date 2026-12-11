@@ -28,8 +28,9 @@ Le 11 décembre, le mainteneur a accepté P4.3.3 après la recette dans
 Terminal macOS, Ghostty et iTerm et a publié `dev` à `2cfec30`. Il a
 validé le rendu clair du README sur GitHub. Le balisage et les SVG ont
 été contrôlés en P4.3.4. Le rendu sombre attend sa confirmation visuelle
-humaine. P4.3.5 validera l’ensemble de la transition après acceptation
-et intégration du lot documentaire.
+humaine. Le mainteneur a accepté et publié P4.3.5 sur `dev` à
+`7a95d2a`, puis a supprimé la branche de travail. P4 et la transition
+Clisati sont clôturées. [Clôture](DECISIONS.md#cloture-p4).
 [Publication](DECISIONS.md#publication-p433) · [Charte](BRAND.md).
 La palette cyan, menthe et fuchsia et les slogans
 **Make your terminal second nature.** et **Learn the terminal by doing.**
@@ -88,23 +89,25 @@ domaine vaut aussi pour P7.
 
 ### Politique Git et publication officielle
 
-- **P5.0 — Politique Git et versionnement des releases.** `main` accueillera
-  les versions stables destinées à la distribution. `dev` reste la branche de
-  développement et reçoit les branches temporaires par fast-forward.
-  Préparer la protection de `main`, le versionnement par tags SemVer,
-  les candidats et préreleases et les contrôles du déclenchement.
-  Éprouver la chaîne en mode snapshot ou prérelease en P5.2 avant
-  toute publication définitive.
-- **P6.6 — Publication officielle.** Après la validation finale et avec son
-  autorisation explicite, le mainteneur fusionne `dev` vers `main` et
-  publie le tag SemVer validé sur le commit de release. Ce tag déclenche
-  GitHub Actions et GoReleaser, la publication des artefacts sur GitHub
-  Releases et la mise à jour du tap Homebrew. Un push de branche ne
-  déclenche aucune release publique. Le numéro de la première release
-  reste à déterminer.
+- **P5.0 — Politique Git et versionnement.** Le mainteneur a validé
+  SemVer, `v1.0.0-rc.1` si une prérelease est nécessaire et `v1.0.0`
+  pour la première stable. `main` est réservée aux versions stables.
+  `dev` reçoit les branches temporaires par fast-forward, sans PR
+  obligatoire. Le mainteneur a accepté P5.0 et vérifié via l’API GitHub
+  les trois protections actives le 11 décembre 2026. La clôture attend
+  l’intégration et la publication sur `dev`.
+- **P5.1 puis P5.2 — Distribution.** Après clôture de P5.0, mettre en
+  œuvre la licence MIT et qualifier les plateformes en P5.1.
+  P5.2 étudiera les contrôles CI obligatoires, éprouvera la chaîne sur
+  un snapshot ou une prérelease et vérifiera le tag, le commit et
+  l’autorisation. Le tap stable est réservé aux stables.
+- **P6.6 — Publication officielle.** Après validation et autorisation
+  explicite, le mainteneur intègre `dev` dans `main` et publie le tag
+  stable sur le commit exact autorisé. Le tag déclenche la chaîne qui
+  publie artefacts et checksums puis actualise le tap Homebrew. Un push
+  de branche ne déclenche aucune release publique.
 
-La mise en œuvre reste planifiée.
-[Décision](DECISIONS.md#decision-politique-git-releases) ·
+[Acceptation et protections actives](DECISIONS.md#acceptation-p50) ·
 [P5.0](../TODO.md#p50-politique-git-versionnement) ·
 [P6.6](../TODO.md#p66-publication-officielle).
 
@@ -512,7 +515,9 @@ go install github.com/benabot/cli-drill/cmd/cli-drill@latest
 
 Documentation : <https://goreleaser.com/>
 
-Chaîne cible :
+Chaîne envisagée en novembre. Le tag `v0.1.0` du schéma était un exemple
+historique. Le [versionnement P5.0](DECISIONS.md#decision-p50-versionnement)
+fixe la première stable à `v1.0.0`.
 
 ```text
 Tag Git validé (ex. v0.1.0)

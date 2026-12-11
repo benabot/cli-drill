@@ -873,6 +873,8 @@ publication officielle reste soumise à l’autorisation explicite du mainteneur
 La décision est documentaire à ce stade. Sa mise en œuvre relève de
 [P5.0](../TODO.md#p50-politique-git-versionnement) et de
 [P6.6](../TODO.md#p66-publication-officielle).
+Le [complément P5.0](#decision-p50-versionnement) fixe depuis le numéro de
+la première release et précise le fonctionnement opérationnel.
 
 <a id="acceptation-p434"></a>
 
@@ -913,3 +915,90 @@ P4.3.4. [Résultats et limites](CLISATI_TRANSITION.md#validation-p435) ·
 P4.3 sera définitivement clôturée après intégration et publication de
 P4.3.5 sur `dev`. La prochaine mission est
 [P5.0 — Politique Git et versionnement des releases](../TODO.md#p50-politique-git-versionnement).
+L’[intégration ultérieure](#cloture-p4) clôture cette étape.
+
+<a id="cloture-p4"></a>
+
+## 2026-12-11 — Intégration de P4.3.5 et clôture de P4
+
+Le mainteneur a intégré et publié P4.3.5 sur `dev` à
+`7a95d2a1b4e7f43401e98ef725618ae956ec9fe2`, puis supprimé la branche de
+travail. La référence distante a été vérifiée. P4 et la transition Clisati
+sont clôturées avec les limites déjà acceptées.
+
+<a id="decision-p50-versionnement"></a>
+
+## 2026-12-11 — P5.0, versionnement de Clisati
+
+Le mainteneur adopte [SemVer](https://semver.org/lang/fr/) pour la distribution.
+La première stable sera `v1.0.0`. La première candidate sera `v1.0.0-rc.1`
+si une prérelease est nécessaire. Le relevé du 11 décembre ne montre ni
+tag local ou distant ni release GitHub. La roadmap historique évoquait
+`v0.1.0` comme exemple et la V2 fonctionnelle désignait l’évolution de
+CLI-Drill. Le versionnement public de Clisati débute donc en `v1`.
+
+Le module racine conserve `github.com/benabot/clisati`. Les deux versions
+retenues sont compatibles avec ce chemin. Pour une future version Go
+`v2` ou supérieure, préparer le suffixe majeur correspondant (`/v2`,
+`/v3`, etc.) et la migration du chemin d’installation.
+[Référence Go](https://go.dev/ref/mod#major-version-suffixes).
+
+Incrémenter le correctif pour une correction compatible, la mineure pour
+une fonctionnalité rétrocompatible et la majeure pour une rupture du
+contrat public documenté, notamment les commandes, options et formats
+pris en charge. Conserver les tags publiés à leur emplacement et publier
+les corrections sous une nouvelle version.
+
+### Politique Git de distribution
+
+- `main` porte les versions stables. `dev` reçoit le développement et la
+  préparation des releases. Le mainteneur intègre les branches `feat/`,
+  `fix/`, `refactor/`, `docs/`, `test/` et `audit/` par fast-forward dans
+  `dev`, sans pull request obligatoire. Une branche `release/` se justifie
+  si un candidat doit être stabilisé pendant que `dev` avance.
+- Le mainteneur supprime une branche temporaire après avoir vérifié
+  l’intégration de tous ses commits, la publication de la branche cible
+  et l’absence de worktree associé. Conserver `main` et `dev`.
+- Réserver l’intégration de `dev` vers `main` aux releases validées et
+  utiliser un fast-forward lorsque l’ascendance le permet. L’autorisation
+  explicite identifie la version et le commit exact. Aucun force push,
+  aucune réécriture destructive et aucune suppression ou modification de
+  tag publié.
+- Si `dev` peut être publiée, y intégrer le correctif urgent puis suivre
+  le cycle stable. Sinon, partir de la tête stable de `main` sur une
+  branche `fix/`, valider le correctif seul, avancer `main` par fast-forward
+  et publier la corrective selon le même cycle. Réintégrer ensuite
+  `main` dans `dev` par fast-forward si possible. Si les branches ont divergé,
+  préparer et valider sur une branche temporaire issue de `dev` un commit
+  de merge de `main`, puis avancer `dev` par fast-forward. Ce merge conserve
+  les deux historiques et permet le fast-forward de la prochaine stable.
+  Les protections contre la suppression et les force pushes restent
+  actives pendant cette réintégration. Consigner le merge exceptionnel.
+
+[Cycle stable et reprise](../TODO.md#p66-publication-officielle).
+
+<a id="acceptation-p50"></a>
+
+## 2026-12-11 — Acceptation locale de P5.0 et protections GitHub actives
+
+Le mainteneur accepte définitivement P5.0 et confirme `v1.0.0` pour la
+première stable et `v1.0.0-rc.1` si une prérelease est nécessaire. Il a
+configuré manuellement les trois rulesets de `benabot/clisati` et vérifié
+leur configuration directement via l’API GitHub le 11 décembre 2026.
+
+| Ruleset actif | ID | Cibles | Règles API | Exception |
+| --- | --- | --- | --- | --- |
+| Protect permanent branches | `29276561` | `refs/heads/main`, `refs/heads/dev` | `deletion`, `non_fast_forward` | Aucune |
+| Protect release tags | `29276628` | `refs/tags/v*` | `deletion`, `non_fast_forward`, `update` | Aucune |
+| Restrict release tag creation | `29276729` | `refs/tags/v*` | `creation` | Permanente pour le rôle `Repository admin` |
+
+Cette configuration est conforme à la politique retenue. Aucune pull
+request n’est obligatoire. L’absence de règle d’historique linéaire permet
+le merge exceptionnel de réintégration d’un correctif urgent. La politique
+de travail réserve les mises à jour de `main` au mainteneur. Les rulesets
+actuels ne limitent pas ces mises à jour à un acteur particulier.
+
+Les contrôles CI obligatoires et les contrôles exécutables de publication
+restent planifiés en P5.2. P5.0 sera clôturée après intégration et publication
+sur `dev`. [P5.1 — Licence MIT et qualification des plateformes](../TODO.md#p51-licence-et-cibles)
+constitue la prochaine mission.

@@ -251,24 +251,7 @@ Le mainteneur a intégré et publié le lot sur `dev` à `d32f68b`. La
 référence locale `origin/dev` et la branche distante `dev` concordaient
 avec ce commit au début de la validation P4.3.5.
 
-#### Politique Git de distribution décidée
-
-Le mainteneur a désigné `main` comme future branche officielle des versions
-stables. Le développement se poursuit sur `dev` avec des branches
-temporaires intégrées par fast-forward. [P5.0](TODO.md#p50-politique-git-versionnement)
-prévoit la protection de `main`, la préparation des candidats et préreleases
-et les contrôles des tags SemVer. Les essais de distribution en mode snapshot
-ou prérelease précéderont la [publication officielle P6.6](TODO.md#p66-publication-officielle).
-Seul un tag de release validé sur un commit de `main` déclenchera une release
-stable, après autorisation explicite du mainteneur. Le numéro de la
-première release reste à déterminer.
-
-P5.0 et P6.6 sont inscrites dans la feuille de route. Le complément accepté
-consigne la décision. La configuration et la qualification de la chaîne
-ainsi que la première publication restent à réaliser.
-[Décision](docs/DECISIONS.md#decision-politique-git-releases).
-
-### P4.3.5 — Validation acceptée localement
+### P4.3.5 — Validation acceptée, intégrée et publiée
 
 Le 11 décembre 2026, tous les contrôles bloquants ont réussi sur macOS
 ARM64 à partir de `d32f68b`. La campagne couvre les suites Go 1.27.5 et le
@@ -280,10 +263,34 @@ P4.3.4 restent applicables.
 
 Le 11 décembre 2026, le mainteneur a accepté P4.3.5 et l’ensemble des
 résultats de validation de la transition Clisati, avec leurs limites.
-P4.3 sera définitivement clôturée après intégration et publication de
-P4.3.5 sur `dev`. [Décision d’acceptation](docs/DECISIONS.md#acceptation-p435).
+Il a intégré et publié P4.3.5 sur `dev` à `7a95d2a` et supprimé la branche
+de travail. P4 et la transition Clisati sont clôturées.
+[Acceptation](docs/DECISIONS.md#acceptation-p435) ·
+[Clôture](docs/DECISIONS.md#cloture-p4).
 
-La prochaine mission est [P5.0 — Politique Git et versionnement des releases](TODO.md#p50-politique-git-versionnement).
+## P5.0 — Acceptée localement, intégration et publication en attente
+
+Le mainteneur a validé SemVer, avec `v1.0.0-rc.1` si une prérelease est
+nécessaire et `v1.0.0` pour la première stable. Le module reste
+`github.com/benabot/clisati`. La politique réserve `main` aux releases
+validées et conserve les intégrations fast-forward sur `dev`.
+[Décision de versionnement et politique Git](docs/DECISIONS.md#decision-p50-versionnement).
+
+L’inventaire initial du 11 décembre 2026 a confirmé que `main` (`c66f329`)
+est ancêtre de `dev` (`7a95d2a`), avec 54 commits d’écart et sans commit de
+merge dans cet intervalle. Les listes de tags locaux, distants et de
+releases GitHub étaient vides.
+
+Le mainteneur a accepté définitivement P5.0 le 11 décembre 2026. Il a activé
+les trois rulesets protégeant `main`, `dev` et les tags `v*`, puis vérifié
+leur configuration via l’API GitHub. Les règles préservent les intégrations
+directes et permettent la réintégration exceptionnelle d’un correctif urgent.
+[Acceptation et configuration effective](docs/DECISIONS.md#acceptation-p50).
+
+La mise à jour documentaire a été contrôlée avec `git diff --check HEAD`.
+Les contrôles CI obligatoires et les contrôles exécutables de publication
+restent planifiés en P5.2. La clôture de P5.0 attend l’intégration et la
+publication sur `dev`, avant [P5.1 — Licence MIT et qualification des plateformes](TODO.md#p51-licence-et-cibles).
 
 ## Historique des jalons P0 à P2
 

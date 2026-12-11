@@ -21,8 +21,8 @@ Examiner le code courant avant de décrire un comportement implémenté.
 corpus intégré vérifié, saisie de commandes simulées et capture réelle des
 raccourcis compatibles. La [spécification](docs/SPEC.md) définit le périmètre.
 
-La migration V2 est partiellement réalisée. Consulter [PROJECT_STATE.md](PROJECT_STATE.md)
-pour les travaux intégrés et ceux qui attendent une validation humaine.
+P4 et la transition Clisati sont clôturées. Consulter [PROJECT_STATE.md](PROJECT_STATE.md)
+pour les travaux intégrés, les limites de validation et la préparation de la distribution.
 Distinguer code existant, choix futurs et preuves réellement obtenues.
 Le README présente l’entraînement disponible depuis les sources. Sa refonte
 publique relève de P6.1. La [charte](docs/BRAND.md) décrit l’identité intégrée.
@@ -104,18 +104,26 @@ Avant un changement important : résumer l'intention, lister les fichiers,
 expliquer les risques et proposer les validations. Préserver les changements
 existants ; ne pas faire de reset destructif ou de stash automatique.
 
-Pour les changements V2, travailler sur la branche préparée par le mainteneur
-depuis `dev` propre et à jour. Une branche porte un objectif cohérent
-(`refactor/<scope>`, `fix/<scope>`, `content/<scope>`, `test/<scope>` ou
-`docs/<scope>`). Le mainteneur privilégie l’intégration par fast-forward
-dans `dev`. Le projet fonctionne sans PR.
+Travailler sur la branche préparée par le mainteneur, normalement depuis
+`dev` propre et à jour. Une branche porte un objectif cohérent
+(`feat/`, `fix/`, `refactor/`, `docs/`, `test/` ou `audit/`).
+Réserver `release/` aux besoins de stabilisation identifiés. Le mainteneur
+intègre les branches temporaires dans `dev` par fast-forward, sans PR obligatoire.
 
 Le mainteneur réserve `main` aux versions stables destinées à la distribution.
-La protection de la branche et les contrôles de publication seront mis en
-place en [P5.0](TODO.md#p50-politique-git-versionnement). Une publication
-officielle requiert son autorisation explicite et un tag de release SemVer
-validé sur un commit de `main`. Les pushs de branche servent au développement
-et à l’intégration. [Déroulement de la publication](TODO.md#p66-publication-officielle).
+Seule une release validée autorise l’intégration de `dev` dans `main`.
+Les mises à jour de `main` relèvent exclusivement du mainteneur selon la
+politique de travail. GitHub protège les branches permanentes et les tags
+de version. L’historique linéaire reste une pratique d’intégration courante,
+avec l’exception documentée pour les correctifs urgents.
+Toute publication requiert l’autorisation explicite du mainteneur. Le tag
+stable SemVer pointe vers le commit exact autorisé de `main`. Un push de
+branche ne déclenche aucune release publique. Aucun force push, aucune
+réécriture destructive de l’historique, aucun déplacement ni suppression
+de tag publié.
+[Politique et correctifs urgents](docs/DECISIONS.md#decision-p50-versionnement) ·
+[Protections actives](docs/DECISIONS.md#acceptation-p50) ·
+[Publication](TODO.md#p66-publication-officielle).
 
 Laisser les modifications locales non indexées et non commitées.
 L’indexation, les commits, les merges et les pushs relèvent du mainteneur.
@@ -191,16 +199,16 @@ The project maintainer retains control over Git integration and publication.
 
 Agents may inspect the repository, branches, history, status and diffs.
 
-Staging, commits, merges and pushes belong to the maintainer, who prefers
-fast-forward integration into `dev`. The project uses no pull requests.
+Staging, commits, merges and pushes belong to the maintainer. Routine
+integration into `dev` uses fast-forward without mandatory pull requests.
 Agents do not rebase or perform destructive Git operations.
 
 Après intégration et publication, le mainteneur vérifie que tous les
 commits de la branche sont intégrés dans `dev` et que `dev` est publiée
 sur `origin/dev`. Il supprime ensuite la branche de travail avec
 `git branch -d`, sauf raison explicite de la conserver. Seul le mainteneur
-supprime des branches. `main`, `dev` et les branches utilisées par un
-worktree sont protégées. Les branches avec des commits non intégrés ne
+supprime des branches. Exclure de cette suppression `main`, `dev` et les
+branches utilisées par un worktree. Les branches avec des commits non intégrés ne
 sont jamais supprimées automatiquement.
 
 Preserve existing local changes, untracked files and separate worktrees.

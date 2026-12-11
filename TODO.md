@@ -9,8 +9,9 @@ S3 et S4 sont intégrés et publiés sur `dev` à `e03e9e2` et `dc8a9c7`.
 P4.3.1 est intégrée et publiée à `d2e9ca7`. P4.3.2 est intégrée dans `dev`
 à `a445967`. P4.3.3 est acceptée, intégrée et publiée sur `dev` à `2cfec30`.
 P4.3.4 et son complément sur la politique de release sont intégrés et
-publiés sur `dev` à `d32f68b`. Le mainteneur a accepté P4.3.5 localement.
-Son intégration et sa publication sur `dev` clôtureront P4.3.
+publiés sur `dev` à `d32f68b`. Le mainteneur a accepté P4.3.5, l’a intégrée
+et publiée sur `dev` à `7a95d2a`, puis a supprimé la branche de travail.
+P4 et la transition Clisati sont clôturées.
 [Validation bilingue](docs/P34_BILINGUAL_VALIDATION.md) ·
 [Rapport P4.1](docs/P41_LEGACY_REFERENCES.md) ·
 [Rapport P4.2](docs/P42_RELEASE_CONSISTENCY.md).
@@ -348,8 +349,8 @@ de préparation déjà réalisées.
 | Moment | Travaux et conditions |
 | --- | --- |
 | Préparation commune | Mettre en œuvre la licence MIT choisie et qualifier les cibles de distribution, auditer les références V1, inventorier les textes et concevoir la localisation. |
-| Ordre des prochains lots | Intégrer et publier P4.3.5 sur `dev` pour clôturer P4.3, puis ouvrir P5.0. |
-| Version candidate | P3.4 et P4.2 sont acceptées. Valider le renommage en P4.3, tester les artefacts P5 et vérifier P6 sur les parcours et la version distribués. |
+| Ordre des prochains lots | Intégrer et publier P5.0 sur `dev`, puis ouvrir [P5.1](#p51-licence-et-cibles). |
+| Version candidate | Le renommage est validé. Tester les artefacts P5 et vérifier P6 sur les parcours et la version distribués. |
 | Lancement | La release publique bilingue exige traductions et recettes validées, binaires et installateurs vérifiés, validation de [P5.1.1](#p511-shell-independence), README fidèle, Pages et Wiki EN/FR, licence et contribution. Les annonces suivent un essai complet de découverte, d’installation et de première séance. La [publication officielle P6.6](#p66-publication-officielle) et la communication requièrent une autorisation explicite. P7 est optionnel après la première release. |
 
 Le choix entre bêta technique et sortie publique unique reste ouvert.
@@ -611,9 +612,9 @@ références historiques. Le chantier ShellReflex reste hors périmètre.
 - [x] **P4.3.5 — Acceptation locale par le mainteneur le 11 décembre 2026.**
   L’ensemble des résultats, réserves et limites de validation est accepté.
   [Décision](docs/DECISIONS.md#acceptation-p435).
-- [ ] **P4.3.5 — Intégration et publication sur `dev` par le mainteneur.**
-  Clôturer P4.3 après publication. La prochaine mission est
-  [P5.0 — Politique Git et versionnement des releases](#p50-politique-git-versionnement).
+- [x] **P4.3.5 — Intégration et publication sur `dev` à `7a95d2a`.**
+  La suppression de la branche de travail par le mainteneur et la
+  [clôture de P4](docs/DECISIONS.md#cloture-p4) sont consignées.
 - [x] **P4.3.6 — GitHub.** Le mainteneur a renommé le dépôt en
   [`benabot/clisati`](https://github.com/benabot/clisati), configuré le
   remote SSH `git@github.com:benabot/clisati.git` et vérifié le fetch.
@@ -621,15 +622,15 @@ références historiques. Le chantier ShellReflex reste hors périmètre.
 
 ## P5 — Distribution multiplateforme
 
-P5 commence après P4.3 et prépare la distribution de Clisati.
+P5 prépare la distribution de Clisati après la clôture de P4.
 
 - [ ] **[P5.0 — Politique Git et versionnement des releases](#p50-politique-git-versionnement).**
-  Définir la protection de `main`, la préparation des candidats et préreleases
-  et les contrôles du déclenchement de la distribution. Réserver `main` aux
-  versions stables et poursuivre le développement sur `dev`, avec intégration
-  des branches temporaires par fast-forward. Retenir des tags SemVer. Le
-  numéro de la première release reste à déterminer.
-- [ ] **P5.1 — Mise en œuvre MIT et qualification des cibles.** Ajouter
+  Acceptée définitivement le 11 décembre 2026. Le mainteneur a activé et
+  vérifié via l’API GitHub les trois rulesets. Versionnement validé avec
+  `v1.0.0` pour la première stable et `v1.0.0-rc.1` si une prérelease
+  est nécessaire. Clôture après intégration et publication sur `dev`.
+- [ ] <a id="p51-licence-et-cibles"></a> **P5.1 — Licence MIT et qualification des plateformes.**
+  Prochaine mission après clôture de P5.0. Ajouter
   `LICENSE` (`SPDX: MIT`), prévoir le badge dans les deux README et vérifier
   les obligations et notices tierces à inclure dans les artefacts. Valider
   nativement macOS et Linux sur ARM64 et AMD64. Les BSD restent
@@ -644,8 +645,16 @@ P5 commence après P4.3 et prépare la distribution de Clisati.
 - [ ] **P5.2 — Chaîne de release.** Préparer GoReleaser et GitHub Actions
   puis tester la distribution à partir d’un candidat en mode snapshot ou
   prérelease avant la publication définitive. La publication stable suit
-  les contrôles de P5.0 et le déroulement de P6.6. Documenter tests Go,
-  contrôles statiques, permissions minimales des workflows et accès au tap,
+  les contrôles de P5.0 et le déroulement de P6.6. Avant toute publication,
+  vérifier le SemVer complet, la catégorie de tag, le SHA résolu du tag
+  et l’autorisation explicite portant sur ce tag et ce SHA exacts.
+  Pour une stable, vérifier aussi que ce SHA correspond au commit
+  autorisé sur `main`. Éprouver le refus d’un tag invalide, d’un commit
+  différent, d’une autorisation absente et d’un push de branche.
+  Étudier les checks CI obligatoires une fois les workflows disponibles
+  et vérifier leur compatibilité avec les pushes fast-forward directs.
+  Documenter les tests Go, les contrôles statiques, les permissions
+  minimales des workflows et les accès au tap,
   artefacts, checksums SHA-256, notes de version et critères bloquants.
   Épingler la version corrective stable et maintenue de Go utilisée pour
   produire les artefacts. Tester en CI le minimum Go et la version stable
@@ -682,15 +691,27 @@ La release publique bilingue dépend de P3.4 et de la convergence P4 à P6.
 
 <a id="p50-politique-git-versionnement"></a>
 
-### Déclenchement de la distribution en P5.0
+### P5.0 — Préparation des releases et protections actives
 
-Seul un tag de release SemVer validé, pointant vers un commit de `main`,
-peut déclencher la publication stable. Un push de branche ne déclenche
-aucune release publique. Les essais snapshot ou prérelease servent à
-qualifier les artefacts avant la publication officielle et restent
-distincts du canal stable et de son tap Homebrew. Toute publication
-officielle requiert l’autorisation explicite du mainteneur.
-[Décision](docs/DECISIONS.md#decision-politique-git-releases).
+- **Snapshot.** Produire des artefacts de test depuis `dev` ou un commit
+  candidat, en les identifiant par leur SHA. Les conserver dans le canal
+  de test, sans publication stable.
+- **Release candidate.** Identifier et tester le commit candidat. Si une
+  prérelease est nécessaire, utiliser `v1.0.0-rc.1` pour la première et
+  ne la publier sur GitHub comme prérelease qu’après autorisation explicite.
+  Le tap Homebrew stable est réservé aux stables.
+- **Release stable.** Suivre [P6.6](#p66-publication-officielle) après
+  validation du candidat et autorisation explicite. Seul un tag stable
+  SemVer validé sur le commit autorisé de `main` peut déclencher cette
+  publication. Un push de branche peut lancer des contrôles ou un
+  snapshot et ne déclenche aucune release publique.
+
+Les trois rulesets actifs sont consultables dans **Settings → Rules →
+Rulesets**. L’exception du rôle `Repository admin` concerne uniquement
+la création des tags `v*`. En P5.2, confirmer les droits distincts de
+publication sur GitHub et d’écriture dans le tap, puis vérifier le
+SemVer et l’autorisation de publication indépendamment du motif `v*`.
+[Configuration vérifiée par le mainteneur](docs/DECISIONS.md#acceptation-p50).
 
 <a id="p511-shell-independence"></a>
 
@@ -835,13 +856,29 @@ sans achat ni réservation de nom de domaine.
 
 ### P6.6 — Publication officielle
 
-- [ ] Valider le candidat final après les essais de distribution et obtenir
-  l’autorisation explicite du mainteneur.
-- [ ] Le mainteneur fusionne `dev` vers `main`, vérifie le commit de
-  publication puis crée et publie le tag SemVer validé sur ce commit.
-- [ ] Le tag déclenche GitHub Actions et GoReleaser pour publier les
-  artefacts sur GitHub Releases et mettre à jour le tap Homebrew. Vérifier
-  les artefacts et le parcours d’installation sur les canaux publiés.
+1. Vérifier les tests, artefacts, installateurs et documentation du
+   candidat. Obtenir l’autorisation explicite du mainteneur pour la
+   version et le commit destinés à la distribution.
+2. Le mainteneur intègre `dev` dans `main` et publie `main`.
+3. Vérifier que le SHA exact de publication correspond à l’autorisation,
+   au candidat validé et au commit publié sur `main`. Si le SHA a changé,
+   revalider ce commit et obtenir l’autorisation correspondante.
+4. Le mainteneur crée et publie le tag stable SemVer sur ce commit.
+5. Le tag déclenche GitHub Actions et GoReleaser. Les contrôles P5.2
+   doivent réussir avant la publication.
+6. Publier sur GitHub Releases les artefacts, checksums SHA-256 et notes
+   de version.
+7. Actualiser le tap Homebrew stable une fois les artefacts disponibles.
+8. Vérifier l’intégrité et l’installation depuis les canaux publiés.
+9. Consigner le tag, le SHA, la date, les canaux et les résultats.
+
+**Reprise.** Conserver le tag publié. En cas d’échec transitoire, reprendre
+la chaîne sur le même tag et SHA après vérification de l’état de GitHub
+Releases et du tap. Terminer l’étape manquante si les artefacts attendus
+sont identiques. Si le code ou le contenu déjà publié doit changer,
+consigner l’incident et publier, après validation, une nouvelle version
+corrective ou une candidate suivante (par exemple `-rc.2`). Signaler
+dans les notes une version déjà distribuée qui doit être remplacée.
 
 La recette P6 suit le parcours d'un nouveau lecteur dans chaque langue.
 Il doit pouvoir comprendre rapidement le produit, l'installer puis
@@ -945,7 +982,7 @@ Les lignes P0/P1 ci-dessous sont historiques, sans travail à recommencer.
 | P3.0 — `docs/launch-roadmap-p3-p6` | Politique linguistique et cadrage du lancement. | Base `91efab0`. [Dépendances et lots](#lancement-public-p3-p6). |
 | P5.1.1 — `audit/shell-compatibility` (proposée) | Qualification de l’autonomie du binaire et des environnements de lancement. | Bloquant avant la première release publique. [Critères](#p511-shell-independence). |
 
-Les futures PR de code exécuteront les tests pertinents, `go test ./...`,
+Les futurs changements de code seront vérifiés avec les tests pertinents, `go test ./...`,
 `go vet ./...`, le contrôle de formatage et l'aide CLI concernée. Les tests
 utilisateur emploieront des fixtures synthétiques isolées, jamais les vraies
 configurations. La livraison documentaire précédente n'a pas modifié Go.
