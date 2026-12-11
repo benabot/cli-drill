@@ -38,8 +38,8 @@ les exemples depuis les sources, les générations de complétion, les
 contrôles de préférences, de progression et du corpus, les tests Go
 ciblés et les contrôles de documentation et de diff ont réussi. Les
 parcours interactifs et la restauration reposent sur les preuves P2.6
-et P3.4. Linux et BSD restent sans recette native, et Go 1.23.0 est le
-minimum déclaré par le module. Aucune page Wiki du projet n’a été
+et P3.4. Linux et BSD restaient sans recette native, et le module déclarait
+alors Go 1.23.0. Aucune page Wiki du projet n’a été
 accessible pour cette revue.
 
 Le navigateur TUI offre une liste de chapitres avec recherche. La
@@ -100,8 +100,9 @@ Le 10 décembre 2026, le mainteneur a accepté S2 et l’architecture
 `internal/storage` après la relecture finale ciblée. APP-04 et RST-02
 restent réduits et leurs risques résiduels sont acceptés dans le modèle
 local à un seul écrivain. Le mainteneur accepte l’absence du RED de bout
-en bout d’APP-01. La validation native NetBSD et S2-PORT-01 restent
-différés à P5. Le mainteneur a intégré S2 et publié `dev` à `c4f0135`, puis
+en bout d’APP-01. La validation native NetBSD et S2-PORT-01 ont été
+différés à P5. [Évaluation et suites de P5.1](docs/COMPATIBILITY.md#portabilité-du-stockage-sécurisé).
+Le mainteneur a intégré S2 et publié `dev` à `c4f0135`, puis
 supprimé sa branche de travail.
 [Décision d’acceptation](docs/DECISIONS.md#2026-12-10--acceptation-définitive-de-s2) ·
 [Bilan de l’audit](docs/SECURITY_AUDIT.md) ·
@@ -268,10 +269,9 @@ de travail. P4 et la transition Clisati sont clôturées.
 [Acceptation](docs/DECISIONS.md#acceptation-p435) ·
 [Clôture](docs/DECISIONS.md#cloture-p4).
 
-## P5.0 — Acceptée localement, intégration et publication en attente
+## P5.0 — Acceptée, intégrée et publiée
 
-Le mainteneur a validé SemVer, avec `v1.0.0-rc.1` si une prérelease est
-nécessaire et `v1.0.0` pour la première stable. Le module reste
+Le mainteneur a validé SemVer et `v1.0.0` pour la première stable. Le module reste
 `github.com/benabot/clisati`. La politique réserve `main` aux releases
 validées et conserve les intégrations fast-forward sur `dev`.
 [Décision de versionnement et politique Git](docs/DECISIONS.md#decision-p50-versionnement).
@@ -288,9 +288,41 @@ directes et permettent la réintégration exceptionnelle d’un correctif urgent
 [Acceptation et configuration effective](docs/DECISIONS.md#acceptation-p50).
 
 La mise à jour documentaire a été contrôlée avec `git diff --check HEAD`.
-Les contrôles CI obligatoires et les contrôles exécutables de publication
-restent planifiés en P5.2. La clôture de P5.0 attend l’intégration et la
-publication sur `dev`, avant [P5.1 — Licence MIT et qualification des plateformes](TODO.md#p51-licence-et-cibles).
+Le mainteneur a intégré et publié P5.0 sur `dev` à `4ba82ab` le
+11 décembre 2026. Les contrôles CI obligatoires et les contrôles
+exécutables de publication restent planifiés en P5.2.
+
+## P5.1 — Acceptée localement, intégration et publication en attente
+
+Clisati est en développement prérelease. P5.1 ajoute la licence MIT
+(© 2026 Benoît Abot), les notices tierces et un badge relié à la licence.
+Le module déclare Go 1.26.0. Avec Go 1.26.12 et 1.27.5, les tests Go,
+les builds en lecture seule et les suites CLI/TUI et de capture sous PTY
+ont réussi sur macOS ARM64. Race, vet et vérification des modules ont
+réussi avec 1.27.5. Les quatre cibles envisagées ont été compilées et
+inspectées avec les deux versions. La campagne locale couvre nativement
+macOS ARM64 et conserve l’architecture du stockage après examen des ACL
+et d’`os.Root`. La qualification native des autres cibles, des planchers
+système et des artefacts reste à faire.
+[Matrice et limites](docs/COMPATIBILITY.md) ·
+[Notices tierces](THIRD_PARTY_NOTICES.md).
+
+Le 11 décembre 2026, le mainteneur a accepté la licence MIT, les notices,
+le minimum Go 1.26.0, les validations avec Go 1.26.12 et 1.27.5 et la
+conservation du stockage actuel. S2-PORT-01 reste ouvert. Les validations
+natives macOS AMD64 et Linux ARM64/AMD64 restent obligatoires avant leur
+annonce comme cibles officiellement prises en charge. Elles seront
+mutualisées entre P5.1.1 et P5.2. La clôture de P5.1 suit son intégration
+et sa publication sur `dev`.
+[Acceptation](docs/DECISIONS.md#acceptation-p51).
+
+[P5.1.1](TODO.md#p511-shell-independence) est la prochaine mission. La
+candidate obligatoire `v1.0.0-rc.1` sera publiée
+comme Pre-release GitHub à la convergence de P5.2 et P5.3 pour qualifier
+les artefacts et canaux effectifs. Un canal Homebrew de test distinct
+pourra servir à la recette. Le mainteneur réserve `main` et le tap stable
+à la stable `v1.0.0` en P6.6.
+[Cycle de la première release](docs/DECISIONS.md#cycle-v1).
 
 ## Historique des jalons P0 à P2
 
@@ -1146,11 +1178,12 @@ rétrogradation. La mise à niveau doit préserver les préférences valides
 et le schéma JSON v1 de progression.
 [Décision de compatibilité](docs/DECISIONS.md#p30-compatibilite-des-preferences-en-pre-release).
 
-La licence MIT de Clisati est décidée. La mise en œuvre reste en P5 et P6,
-dont `LICENSE`, les badges EN/FR et les obligations tierces dans les
-artefacts. S2 utilise encore Go 1.23.0. P5 vise Go 1.26 comme minimum
-si elle reste maintenue, avec une version corrective stable épinglée et
-une CI qui teste ces deux versions. La réévaluation d’`os.Root` relève de P5.
+La [licence MIT](LICENSE) et les [notices tierces](THIRD_PARTY_NOTICES.md)
+sont livrées localement en P5.1, avec un minimum déclaré Go 1.26.0.
+P5.2 épinglera la version de production et intégrera les notices aux
+artefacts. P6.1 reprendra le badge et la section licence dans les README
+EN/FR. La [matrice de compatibilité](docs/COMPATIBILITY.md) consigne
+les preuves locales et l’évaluation d’`os.Root`.
 
 La première diffusion vise macOS et Linux ARM64/AMD64. Les BSD restent
 expérimentaux et Windows hors du périmètre initial. P5 prévoit des binaires
@@ -1168,7 +1201,7 @@ restent à instruire.
 La qualification devra établir, sur le binaire candidat, l’indépendance
 vis-à-vis des shells et des configurations personnelles, l’absence d’outil
 tiers obligatoire à l’exécution et le fonctionnement hors ligne. Les preuves
-seront mutualisées avec la qualification native de P5.1 et la CI de P5.2.
+réutiliseront la qualification locale de P5.1 et les tests natifs de P5.2.
 Le cadrage est documenté et la validation reste à réaliser.
 [Périmètre et critères d’acceptation](TODO.md#p511-shell-independence).
 

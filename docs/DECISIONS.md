@@ -931,8 +931,10 @@ sont clôturées avec les limites déjà acceptées.
 ## 2026-12-11 — P5.0, versionnement de Clisati
 
 Le mainteneur adopte [SemVer](https://semver.org/lang/fr/) pour la distribution.
-La première stable sera `v1.0.0`. La première candidate sera `v1.0.0-rc.1`
-si une prérelease est nécessaire. Le relevé du 11 décembre ne montre ni
+La première stable sera `v1.0.0`. P5.0 a retenu `v1.0.0-rc.1` pour la
+première candidate, initialement envisagée comme optionnelle. Le
+[complément du mainteneur](#cycle-v1) la rend obligatoire. Le relevé du
+11 décembre ne montre ni
 tag local ou distant ni release GitHub. La roadmap historique évoquait
 `v0.1.0` comme exemple et la V2 fonctionnelle désignait l’évolution de
 CLI-Drill. Le versionnement public de Clisati débute donc en `v1`.
@@ -982,7 +984,8 @@ les corrections sous une nouvelle version.
 ## 2026-12-11 — Acceptation locale de P5.0 et protections GitHub actives
 
 Le mainteneur accepte définitivement P5.0 et confirme `v1.0.0` pour la
-première stable et `v1.0.0-rc.1` si une prérelease est nécessaire. Il a
+première stable et retient `v1.0.0-rc.1` pour la première candidate.
+Le [complément au cycle initial](#cycle-v1) impose cette candidate. Il a
 configuré manuellement les trois rulesets de `benabot/clisati` et vérifié
 leur configuration directement via l’API GitHub le 11 décembre 2026.
 
@@ -999,6 +1002,65 @@ de travail réserve les mises à jour de `main` au mainteneur. Les rulesets
 actuels ne limitent pas ces mises à jour à un acteur particulier.
 
 Les contrôles CI obligatoires et les contrôles exécutables de publication
-restent planifiés en P5.2. P5.0 sera clôturée après intégration et publication
-sur `dev`. [P5.1 — Licence MIT et qualification des plateformes](../TODO.md#p51-licence-et-cibles)
-constitue la prochaine mission.
+restent planifiés en P5.2. Le mainteneur a intégré et publié P5.0 sur
+`dev` à `4ba82ab` le 11 décembre 2026. P5.0 est clôturée.
+
+<a id="decision-p51"></a>
+
+## 2026-12-11 — P5.1, licence, minimum Go et qualification des plateformes
+
+Le mainteneur retient MIT avec la mention de copyright 2026 Benoît Abot.
+Le texte officiel est à la racine. Le README actuel affiche le badge lié
+à ce texte et les README EN/FR de P6.1 reprendront le badge et la section
+de licence. P5.2 intégrera la licence et les notices tierces aux archives
+et installateurs, après vérification sur les artefacts effectivement produits.
+[Licence](../LICENSE) · [Notices tierces](../THIRD_PARTY_NOTICES.md).
+
+Le module déclare Go 1.26.0, minimum de la branche maintenue au 11 décembre.
+Les contrôles locaux couvrent les correctifs 1.26.12 et 1.27.5. Le module
+conserve son chemin et ses versions de dépendances, sans nouvelle directive
+`toolchain`. La version de production sera épinglée en P5.2. Les preuves
+historiques avec Go 1.23.0 restent applicables à leurs bases respectives.
+
+Les quatre cibles envisagées restent macOS et Linux ARM64/AMD64. La
+qualification locale réussie porte sur macOS ARM64. Les autres cibles
+ont été compilées et inspectées. Les preuves natives requises seront
+mutualisées entre P5.1.1 et P5.2. Les BSD restent expérimentaux. P5.1 conserve le stockage relatif
+au descripteur et le modèle local à un écrivain après examen d’`os.Root`
+et des ACL. Les refus conservateurs et les qualifications restantes sont
+consignés dans la [matrice de compatibilité](COMPATIBILITY.md).
+
+<a id="acceptation-p51"></a>
+
+### 2026-12-11 — Acceptation locale de P5.1
+
+Le mainteneur accepte la licence MIT, les notices tierces, le passage à
+Go 1.26.0, les validations avec Go 1.26.12 et 1.27.5 et la conservation de
+l’architecture du stockage avec la réserve S2-PORT-01. Les qualifications
+natives macOS AMD64 et Linux ARM64/AMD64 restent obligatoires avant toute
+annonce de prise en charge officielle de ces cibles. P5.1 sera clôturée
+après intégration et publication sur `dev`. P5.1.1 est la prochaine mission.
+
+Le kit graphique original confirme la provenance du symbole, du lettrage
+et du slogan en DejaVu Sans Mono vectorisé. L’ancienne bannière WebP reste
+à vérifier et est exclue des futurs artefacts de distribution.
+[Notices tierces](../THIRD_PARTY_NOTICES.md) ·
+[Suivi de la bannière WebP](../TODO.md#p51-banniere-webp).
+
+<a id="cycle-v1"></a>
+
+## 2026-12-11 — Prérelease obligatoire avant v1.0.0
+
+Clisati reste en développement prérelease. Le mainteneur rend
+`v1.0.0-rc.1` obligatoire à la convergence de P5.2 et P5.3. La candidate
+sera publiée avec le statut **Pre-release** sur GitHub après autorisation
+explicite du tag et du SHA. Elle sert à qualifier les binaires, archives,
+installateurs et canaux de distribution en conditions réelles. Un canal
+Homebrew de test distinct pourra servir à la recette. Le tap stable est
+réservé aux versions stables.
+
+`main` est réservée aux versions stables. En P6.6, après validation
+de la candidate et autorisation explicite, le mainteneur intégrera
+`dev` dans `main`, puis publiera `v1.0.0` sur le commit autorisé.
+[Candidate](../TODO.md#p51-premiere-candidate) ·
+[Publication stable](../TODO.md#p66-publication-officielle).

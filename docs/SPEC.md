@@ -545,7 +545,8 @@ plugins ni configurations Readline personnelles. Après acquisition du
 binaire, les exercices doivent fonctionner hors ligne sans installer les
 outils enseignés ni aucun autre outil tiers. Lorsque la TUI est indisponible,
 le mode textuel doit rester accessible.
-[Matrice de validation prévue](../TODO.md#p511-shell-independence).
+[Matrice de compatibilité](COMPATIBILITY.md) ·
+[Critères de qualification de l’autonomie](../TODO.md#p511-shell-independence).
 
 ## 9. Non-objectifs du nouveau MVP
 

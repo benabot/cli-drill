@@ -19,6 +19,11 @@ logiciel est Clisati, avec la commande `clisati`, l’entrée `cmd/clisati/`
 et le module `github.com/benabot/clisati`. Le nom de cette skill et son
 chemin historique sont conservés.
 
+Le module déclare Go 1.26.0. Utiliser un correctif Go maintenu et distinguer
+le minimum déclaré, les versions testées et la version de production des
+artefacts. La [matrice de compatibilité](../../../docs/COMPATIBILITY.md)
+consigne les preuves par plateforme et les limites de qualification.
+
 ## Contraintes qui orientent le travail
 
 - Construire l'entraînement autour du corpus YAML intégré, de la saisie de

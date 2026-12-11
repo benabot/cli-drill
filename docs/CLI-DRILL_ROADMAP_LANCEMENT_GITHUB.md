@@ -90,17 +90,23 @@ domaine vaut aussi pour P7.
 ### Politique Git et publication officielle
 
 - **P5.0 — Politique Git et versionnement.** Le mainteneur a validé
-  SemVer, `v1.0.0-rc.1` si une prérelease est nécessaire et `v1.0.0`
-  pour la première stable. `main` est réservée aux versions stables.
+  SemVer et `v1.0.0` pour la première stable. `main` est réservée aux
+  versions stables.
   `dev` reçoit les branches temporaires par fast-forward, sans PR
   obligatoire. Le mainteneur a accepté P5.0 et vérifié via l’API GitHub
-  les trois protections actives le 11 décembre 2026. La clôture attend
-  l’intégration et la publication sur `dev`.
-- **P5.1 puis P5.2 — Distribution.** Après clôture de P5.0, mettre en
-  œuvre la licence MIT et qualifier les plateformes en P5.1.
+  les trois protections actives le 11 décembre 2026. P5.0 est intégrée
+  et publiée sur `dev` à `4ba82ab`.
+- **P5.1, puis P5.1.1 — Fondations.** P5.1 est acceptée localement et sera
+  clôturée après intégration et publication sur `dev`. P5.1.1 qualifiera
+  l’autonomie à l’exécution et mutualisera avec P5.2 les qualifications
+  natives encore requises. [Acceptation P5.1](DECISIONS.md#acceptation-p51).
+- **P5.2 et P5.3 — Distribution et candidate.**
   P5.2 étudiera les contrôles CI obligatoires, éprouvera la chaîne sur
-  un snapshot ou une prérelease et vérifiera le tag, le commit et
-  l’autorisation. Le tap stable est réservé aux stables.
+  un snapshot et vérifiera le tag, le commit et l’autorisation. À la
+  convergence de P5.2 et P5.3, publier obligatoirement `v1.0.0-rc.1` en
+  **Pre-release** sur GitHub pour qualifier les binaires, archives,
+  installateurs et canaux réels. Prévoir un canal Homebrew de test distinct
+  si nécessaire. Le tap stable est réservé aux versions stables.
 - **P6.6 — Publication officielle.** Après validation et autorisation
   explicite, le mainteneur intègre `dev` dans `main` et publie le tag
   stable sur le commit exact autorisé. Le tag déclenche la chaîne qui
@@ -108,24 +114,23 @@ domaine vaut aussi pour P7.
   de branche ne déclenche aucune release publique.
 
 [Acceptation et protections actives](DECISIONS.md#acceptation-p50) ·
-[P5.0](../TODO.md#p50-politique-git-versionnement) ·
+[Candidate obligatoire](../TODO.md#p51-premiere-candidate) ·
 [P6.6](../TODO.md#p66-publication-officielle).
 
 ### Distribution retenue pour Clisati
 
-- **Licence MIT (`SPDX: MIT`).** Ajouter `LICENSE` à la racine et un badge
-  MIT dans chaque README public (anglais et français). Vérifier les licences
-  et obligations des dépendances tierces et inclure les notices nécessaires
-  dans les artefacts.
+- **Licence MIT (`SPDX: MIT`).** La licence, le badge du README actuel et
+  les notices tierces sont livrés dans P5.1. Reprendre le badge et la
+  section de licence dans chaque README public. P5.2 incorporera les
+  notices confirmées pour les artefacts.
 - **Cibles initiales.** Valider nativement macOS et Linux sur ARM64 et
   AMD64. Garder les BSD expérimentaux jusqu’à qualification native et
   placer Windows hors du périmètre initial.
-- **Chaîne Go.** Le module déclare Go 1.23.0. P5 réévaluera ce minimum.
-  Go 1.26 reste la cible si cette branche est encore maintenue lors de la
-  diffusion.
+- **Chaîne Go.** Le module déclare Go 1.26.0. Les contrôles P5.1 portent
+  sur Go 1.26.12 et 1.27.5.
   Épingler en CI/CD une version corrective stable et maintenue pour les
-  artefacts, tester le minimum et la version stable retenue et réévaluer
-  `os.Root` pendant la modernisation.
+  artefacts et tester la branche minimale maintenue ainsi que la stable
+  retenue. [Matrice et évaluation du stockage](COMPATIBILITY.md).
 - **Binaires et installateur macOS.** Vérifier les identités Developer ID
   Application et Developer ID Installer du mainteneur. Signer les binaires
   macOS ARM64 et AMD64 avec Hardened Runtime lorsque applicable. Produire
@@ -142,8 +147,8 @@ domaine vaut aussi pour P7.
 **Shell Independence & Runtime Dependencies Audit** est un jalon bloquant
 avant la première release publique. Il doit établir l’autonomie du binaire
 distribué hors ligne, sans outil tiers installé ni personnalisation de
-shell. La qualification s’appuiera sur les exécutions natives de P5.1 et
-les contrôles automatisés de P5.2.
+shell. La qualification s’appuiera sur les preuves locales de P5.1
+et les contrôles natifs de P5.2.
 [Périmètre et critères d’acceptation](../TODO.md#p511-shell-independence).
 
 **Shell-agnostic. Zero third-party runtime dependencies. Fully offline.**
@@ -518,6 +523,9 @@ Documentation : <https://goreleaser.com/>
 Chaîne envisagée en novembre. Le tag `v0.1.0` du schéma était un exemple
 historique. Le [versionnement P5.0](DECISIONS.md#decision-p50-versionnement)
 fixe la première stable à `v1.0.0`.
+Le [cycle complété en P5.1](DECISIONS.md#cycle-v1) impose la candidate
+`v1.0.0-rc.1` en amont et réserve l’actualisation du tap stable au
+déclenchement stable.
 
 ```text
 Tag Git validé (ex. v0.1.0)
@@ -659,6 +667,8 @@ Les phases de rédaction, de capture et d'outillage peuvent se préparer en para
 - [ ] Les exemples d'installation ne nécessitent pas de compilation pour les plateformes annoncées « faciles à installer ».
 - [ ] Les tests et la validation des releases sont reproductibles.
 - [ ] Les systèmes/architectures annoncés ont été testés.
+- [ ] La prérelease `v1.0.0-rc.1` a été publiée et les binaires, archives,
+  installateurs et canaux de distribution effectifs ont été qualifiés.
 - [ ] [P5.1.1](../TODO.md#p511-shell-independence) est validée avant la première
   release publique. Les prérequis, la compatibilité publiée et les
   limites correspondent aux preuves obtenues sur les artefacts distribués.

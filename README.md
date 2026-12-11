@@ -10,6 +10,8 @@
 
 **Learn the terminal by doing.**
 
+[![License MIT](https://img.shields.io/badge/license-MIT-blue.svg)](LICENSE)
+
 [Français](#français) · [English](#english) · [État du projet](PROJECT_STATE.md) · [Recette P2.6](docs/P26_FINAL_ACCEPTANCE.md)
 
 </div>
@@ -33,8 +35,10 @@ Depuis la racine du dépôt :
 go run ./cmd/clisati
 ```
 
-Le module déclare Go 1.23.0. La première compilation peut nécessiter le téléchargement
-des dépendances. Une fois compilé, le programme fonctionne hors ligne avec
+Clisati est en prérelease. Pour compiler depuis les sources, utiliser
+Go 1.26.0 ou ultérieur, de préférence le dernier correctif d’une branche
+maintenue. La première compilation peut nécessiter le téléchargement des
+dépendances. Une fois compilé, le programme fonctionne hors ligne avec
 son corpus embarqué. La TUI exige un terminal compatible en entrée et en
 sortie. Pour un entraînement textuel, utiliser `go run ./cmd/clisati train`.
 Les exercices se déroulent sans installer les outils enseignés.
@@ -82,7 +86,7 @@ par le clavier et l’émulateur. Pour désactiver les couleurs, lancer avec
 AMD64. Les BSD restent expérimentaux et Windows est hors du périmètre
 initial. La qualification des binaires distribués, dont leur indépendance
 vis-à-vis du shell, est planifiée en P5.
-[Critères de qualification](TODO.md#p511-shell-independence).
+[Matrice de compatibilité](docs/COMPATIBILITY.md).
 
 ### Préférences et progression
 
@@ -144,8 +148,10 @@ From the repository root:
 go run ./cmd/clisati
 ```
 
-The module declares Go 1.23.0. The first build may need to download dependencies.
-Once built, the program runs offline with its built-in corpus. The TUI
+Clisati is in prerelease development. To build from source, use Go 1.26.0
+or later, preferably the latest patch of a supported branch. The first
+build may need to download dependencies. Once built, the program runs
+offline with its built-in corpus. The TUI
 requires a compatible terminal for both input and output. For text training,
 run `go run ./cmd/clisati train`. You can complete exercises without installing
 the tools they teach.
@@ -189,7 +195,7 @@ keyboard and terminal emulator. Set `NO_COLOR=1` to disable colours. The
 first release targets macOS and Linux on ARM64 and AMD64. BSD is experimental
 and Windows is outside the initial release scope. P5 will qualify the
 release binaries, including shell independence.
-[Qualification criteria](TODO.md#p511-shell-independence).
+[Compatibility matrix](docs/COMPATIBILITY.md).
 
 ### Preferences and progress
 
@@ -250,5 +256,15 @@ To propose a fix, describe the issue and include your verification results.
 [Issues](https://github.com/benabot/clisati/issues)
 
 [Spécification](docs/SPEC.md) · [Architecture](docs/ARCHITECTURE.md) · [Décisions](docs/DECISIONS.md) · [Backlog](TODO.md) · [Consignes](AGENTS.md)
+
+## Licence / License
+
+Clisati est sous [licence MIT](LICENSE), © 2026 Benoît Abot.
+Les dépendances et ressources tierces conservent leurs licences.
+[Notices tierces](THIRD_PARTY_NOTICES.md).
+
+Clisati is licensed under the [MIT License](LICENSE), © 2026 Benoît Abot.
+Third-party dependencies and resources retain their respective licenses.
+[Third-party notices](THIRD_PARTY_NOTICES.md).
 
 Créé par / Created by [benabot](https://github.com/benabot).

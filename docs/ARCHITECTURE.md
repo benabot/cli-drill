@@ -217,7 +217,8 @@ Un résultat de publication incertaine empêche la TUI de relancer une
 séance, dont le passage vers la capture dédiée. Une publication confirmée
 avec avertissement reste une sauvegarde réussie pour l’application des
 préférences.
-[Contrat et limites S2](STORAGE_WRITE_SAFETY.md).
+[Contrat et limites S2](STORAGE_WRITE_SAFETY.md) ·
+[Évaluation d’`os.Root` et portabilité](COMPATIBILITY.md#portabilité-du-stockage-sécurisé).
 
 ## Risques de migration
 
@@ -237,9 +238,10 @@ préférences.
 ## Dépendances
 
 Conserver Cobra, Bubble Tea, Bubbles, Lip Gloss, `x/term` et YAML.
-Le retrait de `BurntSushi/toml` après suppression de ses usages est consigné dans
-P0.3. Ne modifier ni `go.mod` ni `go.sum` dans la mission documentaire.
-Aucune nouvelle dépendance n'est nécessaire à cette cible.
+Le retrait de `BurntSushi/toml` après suppression de ses usages est consigné
+dans P0.3. Le module déclare Go 1.26.0 depuis P5.1.
+[Compatibilité et versions testées](COMPATIBILITY.md) ·
+[Inventaire de redistribution](../THIRD_PARTY_NOTICES.md).
 
 `atotto/clipboard` v0.1.4 reste indirecte via `bubbles/textinput` v0.21.0.
 Les chemins d’accès applicatifs ont été supprimés dans S3.

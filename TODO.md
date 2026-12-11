@@ -11,7 +11,9 @@ P4.3.1 est intégrée et publiée à `d2e9ca7`. P4.3.2 est intégrée dans `dev`
 P4.3.4 et son complément sur la politique de release sont intégrés et
 publiés sur `dev` à `d32f68b`. Le mainteneur a accepté P4.3.5, l’a intégrée
 et publiée sur `dev` à `7a95d2a`, puis a supprimé la branche de travail.
-P4 et la transition Clisati sont clôturées.
+P4 et la transition Clisati sont clôturées. P5.0 est intégrée et publiée
+sur `dev` à `4ba82ab`. P5.1 est acceptée localement, en attente
+d’intégration et de publication sur `dev`.
 [Validation bilingue](docs/P34_BILINGUAL_VALIDATION.md) ·
 [Rapport P4.1](docs/P41_LEGACY_REFERENCES.md) ·
 [Rapport P4.2](docs/P42_RELEASE_CONSISTENCY.md).
@@ -350,7 +352,7 @@ de préparation déjà réalisées.
 | --- | --- |
 | Préparation commune | Mettre en œuvre la licence MIT choisie et qualifier les cibles de distribution, auditer les références V1, inventorier les textes et concevoir la localisation. |
 | Ordre des prochains lots | Intégrer et publier P5.0 sur `dev`, puis ouvrir [P5.1](#p51-licence-et-cibles). |
-| Version candidate | Le renommage est validé. Tester les artefacts P5 et vérifier P6 sur les parcours et la version distribués. |
+| Version candidate | Publier la prérelease obligatoire `v1.0.0-rc.1` à la convergence de P5.2 et P5.3. Qualifier les artefacts et canaux réels avant la stable. |
 | Lancement | La release publique bilingue exige traductions et recettes validées, binaires et installateurs vérifiés, validation de [P5.1.1](#p511-shell-independence), README fidèle, Pages et Wiki EN/FR, licence et contribution. Les annonces suivent un essai complet de découverte, d’installation et de première séance. La [publication officielle P6.6](#p66-publication-officielle) et la communication requièrent une autorisation explicite. P7 est optionnel après la première release. |
 
 Le choix entre bêta technique et sortie publique unique reste ouvert.
@@ -624,28 +626,26 @@ références historiques. Le chantier ShellReflex reste hors périmètre.
 
 P5 prépare la distribution de Clisati après la clôture de P4.
 
-- [ ] **[P5.0 — Politique Git et versionnement des releases](#p50-politique-git-versionnement).**
-  Acceptée définitivement le 11 décembre 2026. Le mainteneur a activé et
-  vérifié via l’API GitHub les trois rulesets. Versionnement validé avec
-  `v1.0.0` pour la première stable et `v1.0.0-rc.1` si une prérelease
-  est nécessaire. Clôture après intégration et publication sur `dev`.
+- [x] **[P5.0 — Politique Git et versionnement des releases](#p50-politique-git-versionnement).**
+  Acceptée, intégrée et publiée sur `dev` à `4ba82ab` le 11 décembre 2026.
+  Le mainteneur a activé et vérifié via l’API GitHub les trois rulesets.
 - [ ] <a id="p51-licence-et-cibles"></a> **P5.1 — Licence MIT et qualification des plateformes.**
-  Prochaine mission après clôture de P5.0. Ajouter
-  `LICENSE` (`SPDX: MIT`), prévoir le badge dans les deux README et vérifier
-  les obligations et notices tierces à inclure dans les artefacts. Valider
-  nativement macOS et Linux sur ARM64 et AMD64. Les BSD restent
-  expérimentaux et Windows hors du périmètre initial. Définir la politique
-  BSD, évaluer les ACL triviales FreeBSD, le remplacement de l’appel
-  système Darwin déprécié et `os.Root`. Réévaluer le minimum Go déclaré
-  (1.23.0). Go 1.26 reste le minimum visé si cette branche est encore
-  maintenue lors de la diffusion.
+  Acceptée le 11 décembre 2026. Licence MIT et notices
+  ajoutées, Go 1.26.0 déclaré, stockage évalué et conservé. Go 1.26.12 et
+  1.27.5 passent la campagne native et PTY sur macOS ARM64 et compilent les
+  quatre cibles envisagées. Clôture après intégration et publication
+  sur `dev`. S2-PORT-01 reste ouvert. Les qualifications natives
+  macOS AMD64 et Linux ARM64/AMD64 seront mutualisées avec P5.1.1 et P5.2
+  avant leur annonce comme cibles officiellement prises en charge.
+  [Matrice et réserves](docs/COMPATIBILITY.md) ·
+  [Notices tierces](THIRD_PARTY_NOTICES.md).
 - [ ] **[P5.1.1 — Shell Independence & Runtime Dependencies Audit](#p511-shell-independence).**
-  Qualifier l’autonomie du binaire de distribution. Validation bloquante
-  avant la première release publique.
+  Prochaine mission. Qualifier l’autonomie du
+  binaire de distribution. Validation bloquante avant la prérelease.
 - [ ] **P5.2 — Chaîne de release.** Préparer GoReleaser et GitHub Actions
-  puis tester la distribution à partir d’un candidat en mode snapshot ou
-  prérelease avant la publication définitive. La publication stable suit
-  les contrôles de P5.0 et le déroulement de P6.6. Avant toute publication,
+  puis éprouver la chaîne en mode snapshot. La convergence de P5.2 et
+  P5.3 donne lieu à la [prérelease obligatoire](#p51-premiere-candidate).
+  La publication stable suit le déroulement de P6.6. Avant toute publication,
   vérifier le SemVer complet, la catégorie de tag, le SHA résolu du tag
   et l’autorisation explicite portant sur ce tag et ce SHA exacts.
   Pour une stable, vérifier aussi que ce SHA correspond au commit
@@ -657,8 +657,13 @@ P5 prépare la distribution de Clisati après la clôture de P4.
   minimales des workflows et les accès au tap,
   artefacts, checksums SHA-256, notes de version et critères bloquants.
   Épingler la version corrective stable et maintenue de Go utilisée pour
-  produire les artefacts. Tester en CI le minimum Go et la version stable
-  retenue. Épingler les scanners et les actions GitHub, ces dernières à des
+  produire les artefacts. Tester la branche minimale Go et la version stable
+  retenue. Exécuter nativement les cibles officielles envisagées sur des
+  runners ou environnements appropriés, puis valider les planchers annoncés.
+  Réconcilier les notices avec les binaires réels et inclure `LICENSE` et
+  `THIRD_PARTY_NOTICES.md` dans les archives et installateurs. Lever
+  toute réserve de droits sur les ressources livrées avant publication.
+  Épingler les scanners et les actions GitHub, ces dernières à des
   SHA complets. Analyser les dépendances en CI,
   limiter les permissions et isoler les secrets de publication. Vérifier
   la provenance des artefacts et produire des attestations lorsque
@@ -678,7 +683,8 @@ P5 prépare la distribution de Clisati après la clôture de P4.
   vérification d'intégrité, l'aide, la TUI et le premier entraînement
   hors ligne, ainsi que la mise à jour et la désinstallation. Valider le
   parcours `.pkg` sur macOS en vérifiant la préservation des données
-  utilisateur pour ces trois opérations.
+  utilisateur pour ces trois opérations. Préparer un canal Homebrew de
+  test distinct si nécessaire pour qualifier la candidate.
 - [ ] **P5.4 — Paquets Debian, complément.** Définir la matrice `.deb`,
   produire et tester les paquets de release installés depuis un fichier
   local. La distribution par un dépôt APT reste différée.
@@ -689,6 +695,37 @@ reproductible pour chaque cible annoncée. Les instructions décrivent
 les canaux éprouvés.
 La release publique bilingue dépend de P3.4 et de la convergence P4 à P6.
 
+<a id="p51-banniere-webp"></a>
+
+### Ancienne bannière WebP
+
+Vérifier la provenance et les droits de `docs/assets/cli-drill-hero.webp`.
+Exclure ce fichier des futurs artefacts de distribution, dont les archives
+de sources. Si les droits ne peuvent pas être établis, traiter sa
+présence dans le dépôt public avant diffusion, sans réécriture de
+l’historique. Prévoir un retrait de l’arbre courant par commit ordinaire
+et évaluer séparément l’accès aux révisions antérieures qui le contiennent.
+[Inventaire des ressources](THIRD_PARTY_NOTICES.md#corpus-et-ressources-graphiques).
+
+<a id="p51-premiere-candidate"></a>
+
+### Première candidate obligatoire
+
+À la convergence de P5.2 et P5.3, identifier le SHA de la candidate sur
+`dev` ou sur une branche de stabilisation issue de `dev`. Après les
+contrôles et l’autorisation du mainteneur pour ce tag et ce SHA, publier
+`v1.0.0-rc.1` avec le statut **Pre-release** sur GitHub. Si un canal
+Homebrew est nécessaire pour la recette, employer un canal de test distinct.
+Le tap stable est réservé à la stable.
+
+Qualifier les binaires, archives, checksums, installateurs et canaux
+effectivement publiés sur chaque cible annoncée. Consigner le SHA, les
+preuves natives et les résultats d’installation, de mise à jour et de
+désinstallation. Le passage de `dev` vers `main` et la publication de
+`v1.0.0` interviennent en [P6.6](#p66-publication-officielle), après
+validation de la candidate et autorisation explicite.
+[Décision](docs/DECISIONS.md#cycle-v1).
+
 <a id="p50-politique-git-versionnement"></a>
 
 ### P5.0 — Préparation des releases et protections actives
@@ -696,10 +733,9 @@ La release publique bilingue dépend de P3.4 et de la convergence P4 à P6.
 - **Snapshot.** Produire des artefacts de test depuis `dev` ou un commit
   candidat, en les identifiant par leur SHA. Les conserver dans le canal
   de test, sans publication stable.
-- **Release candidate.** Identifier et tester le commit candidat. Si une
-  prérelease est nécessaire, utiliser `v1.0.0-rc.1` pour la première et
-  ne la publier sur GitHub comme prérelease qu’après autorisation explicite.
-  Le tap Homebrew stable est réservé aux stables.
+- **Release candidate.** Identifier et tester le commit candidat.
+  Suivre le [cycle de la première candidate](#p51-premiere-candidate)
+  pour `v1.0.0-rc.1`.
 - **Release stable.** Suivre [P6.6](#p66-publication-officielle) après
   validation du candidat et autorisation explicite. Seul un tag stable
   SemVer validé sur le commit autorisé de `main` peut déclencher cette
@@ -765,7 +801,7 @@ personnalisations du mainteneur.
   versions utiles, l’artefact, le résultat et les limites. Distinguer
   tests unitaires, PTY, exécutions natives, recettes physiques et
   compilations croisées. Rendre visibles les combinaisons non essayées.
-  Mutualiser les recettes natives avec P5.1 et l’automatisation avec
+  Réutiliser les preuves locales de P5.1 et mutualiser les recettes natives avec
   la CI de P5.2.
 - [ ] **Livrables et clôture.** Produire un inventaire des dépendances
   obligatoires et facultatives, une matrice de compatibilité réelle et un
@@ -806,8 +842,9 @@ sans achat ni réservation de nom de domaine.
   Compacter l’en-tête et éviter le doublon visuel du nom entre le titre
   et la bannière tout en gardant un titre principal accessible. Conserver
   les bannières et la palette Clisati. Déplacer les liens de recette
-  interne hors de la présentation principale. Afficher des badges vérifiables
-  et intégrer les démonstrations réelles de P6.2. Associer le slogan
+  interne hors de la présentation principale. Reprendre le badge MIT lié
+  à `LICENSE` et la section Licence ou License avec les notices dans chacun
+  des deux README. Intégrer les démonstrations réelles de P6.2. Associer le slogan
   **Make your terminal second nature.** au
   positionnement **Learn the terminal by doing.** Prendre Gum, zoxide et bat
   comme références de démonstration, de concision et de structure, avec
@@ -856,9 +893,10 @@ sans achat ni réservation de nom de domaine.
 
 ### P6.6 — Publication officielle
 
-1. Vérifier les tests, artefacts, installateurs et documentation du
-   candidat. Obtenir l’autorisation explicite du mainteneur pour la
-   version et le commit destinés à la distribution.
+1. Vérifier les résultats de la [candidate obligatoire](#p51-premiere-candidate)
+   et la qualification de ses artefacts, installateurs et canaux.
+   Obtenir l’autorisation explicite du mainteneur pour `v1.0.0`
+   et le commit destiné à la distribution.
 2. Le mainteneur intègre `dev` dans `main` et publie `main`.
 3. Vérifier que le SHA exact de publication correspond à l’autorisation,
    au candidat validé et au commit publié sur `main`. Si le SHA a changé,

@@ -77,6 +77,9 @@ Le module Go `github.com/benabot/clisati` est à la racine. Le point d’entrée
 est `cmd/clisati/` et la commande publique est `clisati`. Le dépôt est
 [benabot/clisati](https://github.com/benabot/clisati), avec le remote SSH
 `git@github.com:benabot/clisati.git`.
+Le minimum déclaré est Go 1.26.0. Utiliser un correctif maintenu et
+consulter la [matrice de compatibilité](docs/COMPATIBILITY.md) pour les
+versions testées et les conditions de distribution.
 Le code interne vit dans `internal/`, les chapitres intégrés et l'embarquement
 dans `data/`, les fixtures dans `testdata/` et la documentation dans `docs/`.
 Le périmètre courant comprend `app`, `chapter`, `exercise`, `i18n`,
@@ -121,8 +124,12 @@ stable SemVer pointe vers le commit exact autorisé de `main`. Un push de
 branche ne déclenche aucune release publique. Aucun force push, aucune
 réécriture destructive de l’historique, aucun déplacement ni suppression
 de tag publié.
+Clisati est en prérelease. `v1.0.0-rc.1` est une étape obligatoire,
+publiée comme Pre-release GitHub à la convergence de P5.2 et P5.3.
+Le tap Homebrew stable évolue lors de la publication de `v1.0.0` en P6.6.
 [Politique et correctifs urgents](docs/DECISIONS.md#decision-p50-versionnement) ·
 [Protections actives](docs/DECISIONS.md#acceptation-p50) ·
+[Cycle de la première release](docs/DECISIONS.md#cycle-v1) ·
 [Publication](TODO.md#p66-publication-officielle).
 
 Laisser les modifications locales non indexées et non commitées.
