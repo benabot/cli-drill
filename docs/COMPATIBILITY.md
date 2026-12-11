@@ -385,7 +385,7 @@ Le mainteneur a accepté ces résultats sur le snapshot local `-dirty`.
 Le proxy Go a servi à la compilation. L’exécution depuis l’archive a
 été vérifiée séparément avec le réseau bloqué.
 
-P5.2.2 prépare la qualification des quatre snapshots sur les runners
+P5.2.2 a qualifié les quatre snapshots sur les runners
 ci-dessous. P5.2.3 doit qualifier la distribution Apple signée et
 notarisée. S2-PORT-01 reste ouverte.
 [Détails des artefacts](RELEASE.md).
@@ -394,14 +394,18 @@ notarisée. S2-PORT-01 reste ouverte.
 
 ## P5.2.2 — Qualification native GitHub Actions
 
-| Archive | Runner standard GitHub | Deuxième run à `92406e6` |
+| Archive | Runner standard GitHub | Troisième run à `6764150` |
 | --- | --- | --- |
-| macOS ARM64 | `macos-15` | Tests Go et qualification de l’archive réussis. |
-| macOS AMD64 | `macos-15-intel` | Qualification de l’archive réussie, dont le scénario PTY S4 corrigé. |
-| Linux ARM64 | `ubuntu-24.04-arm` | Ubuntu 24.04.5. Confinement réseau, parcours CLI, PTY et lancements sh, Bash et Fish réussis. Assertion XDG après Fish en échec. |
-| Linux AMD64 | `ubuntu-24.04` | Ubuntu 24.04.5. Même couverture et même échec de l’assertion XDG. |
+| macOS ARM64 | `macos-15` | Qualification native réussie sur macOS 15.8.3. |
+| macOS AMD64 | `macos-15-intel` | Qualification native réussie sur macOS 15.8.3. |
+| Linux ARM64 | `ubuntu-24.04-arm` | Qualification native réussie sur Ubuntu 24.04.5 LTS. |
+| Linux AMD64 | `ubuntu-24.04` | Qualification native réussie sur Ubuntu 24.04.5 LTS, avec SSH local. |
 
-[Résultats du deuxième run et preuve Linux locale](RELEASE.md#deuxieme-run-p522).
+Les quatre jobs natifs ont également réussi sur `dev` au même SHA.
+Les deux premiers runs et la validation locale Linux sont conservés
+dans le journal de qualification.
+[Preuves distantes](RELEASE.md#qualification-p522) ·
+[Historique du deuxième run](RELEASE.md#deuxieme-run-p522).
 
 Les labels sont documentés pour les runners standard des dépôts publics.
 Chaque qualification compare l’architecture du runner, celle du processus
@@ -433,10 +437,21 @@ vide après les commandes de lecture seule. La recette utilise
 `strace` pendant `--version` pour relever les recherches `xclip`,
 `wl-copy` et `wl-paste`, l’absence d’exécution d’un auxiliaire et
 l’absence d’accès aux données Clisati. Des sentinelles X11 et Wayland
-couvrent également le collage sous PTY. Un client et un serveur SSH
-utilisent la boucle locale avec des clés de fixture. Le test exerce
-l’entraînement textuel sans PTY, les statistiques et l’aide avec un
-PTY. Il a réussi dans la VM locale ARM64 et reste à confirmer dans
-le job GitHub AMD64.
-Fish sur macOS, les terminaux graphiques, les serveurs SSH externes et
-leurs réglages restent hors de cette campagne.
+couvrent également le collage sous PTY. Les deux jobs Linux ont
+confirmé que les recherches d’utilitaires se font sans exécution
+d’auxiliaire. La recette SSH du runner Linux AMD64 a validé
+l’entraînement textuel sans PTY, la progression persistée et l’aide
+avec PTY, via la boucle locale et des clés de fixture. Elle avait aussi
+réussi dans la VM locale ARM64.
+[Log Linux AMD64](https://github.com/benabot/clisati/actions/runs/48826934735/job/150131344368) ·
+[Log Linux ARM64](https://github.com/benabot/clisati/actions/runs/48826934735/job/150131344701).
+
+Les témoins IPv4/IPv6, les parcours hors ligne et le stockage ont
+réussi sur les quatre runners, avec validation des modes des fichiers
+et répertoires créés. Les tests PTY ont confirmé la capture, la
+sauvegarde, les protections S4 et la restitution de `termios`.
+Les lancements avec `PATH` vide ont réussi sous sh et Bash sur les
+quatre runners, sous Zsh sur macOS et sous Fish sur Linux. Fish sur
+macOS, les terminaux graphiques, les serveurs SSH externes et leurs
+réglages restent hors de cette campagne. Les versions minimales et
+les artefacts définitifs de la candidate signée restent à qualifier.

@@ -80,5 +80,7 @@ Valider le binaire extrait des archives réellement produites. Préserver
 les sorties de `dist/` pour les recettes locales, distinguer inspection
 croisée, exécution native et PTY, et vérifier le confinement réseau par
 des témoins. Le mainteneur pousse le commit exact pour lancer la recette
-distante. L’acceptation, les protections GitHub, les tags et la
-publication suivent les décisions du dépôt.
+distante. Avant le fast-forward, vérifier les neuf checks obligatoires sur
+ce SHA. Après le push dans `dev`, vérifier les workflows et l’attestation.
+Suivre la [procédure Git protégée](../../../AGENTS.md#integration-protegee).
+Distinguer la qualification des snapshots de celle de la candidate signée.

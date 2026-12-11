@@ -15,9 +15,10 @@ P4 et la transition Clisati sont clôturées. P5.0 est intégrée et publiée
 sur `dev` à `4ba82ab`. P5.1 est acceptée, intégrée et publiée sur `dev`
 à `e6334c4` et `13a1019`. P5.1.1 est acceptée localement, intégrée et
 publiée sur `dev` à `cae098d`. P5.2.1 est acceptée, intégrée et
-publiée sur `dev` à `c018b74`. Le deuxième run de P5.2.2 a validé
-la CI, les archives et les deux qualifications macOS. Le correctif
-Linux validé en VM ARM64 attend le troisième push.
+publiée sur `dev` à `c018b74`. P5.2.2 est acceptée techniquement,
+intégrée et publiée sur `dev` à `6764150`. La clôture documentaire
+attend sa publication sous la nouvelle protection. P5.2.3 est la
+prochaine mission.
 [Validation bilingue](docs/P34_BILINGUAL_VALIDATION.md) ·
 [Rapport P4.1](docs/P41_LEGACY_REFERENCES.md) ·
 [Rapport P4.2](docs/P42_RELEASE_CONSISTENCY.md).
@@ -355,7 +356,7 @@ de préparation déjà réalisées.
 | Moment | Travaux et conditions |
 | --- | --- |
 | Préparation commune | Mettre en œuvre la licence MIT choisie et qualifier les cibles de distribution, auditer les références V1, inventorier les textes et concevoir la localisation. |
-| Ordre des prochains lots | Valider le commit [P5.2.2](#p522-ci) sur la branche temporaire distante, puis examiner les résultats avant intégration. |
+| Ordre des prochains lots | Publier la [clôture documentaire P5.2.2](#p522-ci) sous les nouvelles protections, puis traiter P5.2.3. |
 | Version candidate | Publier la prérelease obligatoire `v1.0.0-rc.1` à la convergence de P5.2 et P5.3. Qualifier les artefacts et canaux réels avant la stable. |
 | Lancement | La release publique bilingue exige traductions et recettes validées, binaires et installateurs vérifiés, validation de [P5.1.1](#p511-shell-independence), README fidèle, Pages et Wiki EN/FR, licence et contribution. Les annonces suivent un essai complet de découverte, d’installation et de première séance. La [publication officielle P6.6](#p66-publication-officielle) et la communication requièrent une autorisation explicite. P7 est optionnel après la première release. |
 
@@ -657,21 +658,12 @@ P5 prépare la distribution de Clisati après la clôture de P4.
     macOS ARM64 extrait réussi sous confinement. Acceptée, intégrée et
     publiée sur `dev` à `c018b74`. [Preuves](docs/RELEASE.md).
   - [ ] <a id="p522-ci"></a> **P5.2.2 — GitHub Actions, CI multiplateforme et contrôles de publication.**
-    `--version`, workflows, inspections d’archives et garde-fou testable
-    préparés. Archives de sources GitHub ZIP et TAR.GZ vérifiées à
-    `c018b74`. Au deuxième run, `92406e6` valide la CI, la production
-    snapshot et macOS ARM64/AMD64. Les deux jobs Linux passent le réseau
-    et les PTY, puis échouent sur les données XDG propres à Fish.
-    La recette corrigée passe en VM ARM64 sur l’archive GitHub, avec
-    X11, Wayland et SSH. Au troisième push sur
-    `build/p522-github-actions`, examiner les quatre jobs natifs du
-    nouveau SHA. Relever les noms de checks réussis avant d’étudier
-    une obligation sur `dev` compatible fast-forward. Vérifier la
-    provenance sur `dev` lorsque le job d’attestation s’y exécute.
-    Le signalement privé GitHub est actif. Les planchers système et
-    la qualification des artefacts candidats restent ouverts avant diffusion.
-    [Procédure et preuves](docs/RELEASE.md#p522-ci) ·
-    [Matrice native](docs/COMPATIBILITY.md#p522-native).
+    - [x] Acceptation technique, neuf jobs réussis sur la branche temporaire,
+      intégration à `6764150` et dix jobs réussis sur `dev` avec attestation.
+      [Preuves](docs/RELEASE.md#qualification-p522).
+    - [ ] Publier la clôture documentaire lors de la première intégration
+      soumise aux [neuf checks obligatoires](docs/DECISIONS.md#protections-p522).
+      [Procédure Git](AGENTS.md#integration-protegee).
   - [ ] **P5.2.3 — Signature Apple, notarisation et PKG universel.**
     Vérifier les identités Developer ID Application et Developer ID
     Installer. Signer les binaires ARM64/AMD64 avec Hardened Runtime
@@ -754,7 +746,7 @@ Rulesets**. L’exception du rôle `Repository admin` concerne uniquement
 la création des tags `v*`. En P5.2, confirmer les droits distincts de
 publication sur GitHub et d’écriture dans le tap, puis vérifier le
 SemVer et l’autorisation de publication indépendamment du motif `v*`.
-[Configuration vérifiée par le mainteneur](docs/DECISIONS.md#acceptation-p50).
+[Configuration vérifiée par le mainteneur](docs/DECISIONS.md#protections-p522).
 
 <a id="p511-shell-independence"></a>
 

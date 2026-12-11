@@ -1022,7 +1022,8 @@ de travail réserve les mises à jour de `main` au mainteneur. Les rulesets
 actuels ne limitent pas ces mises à jour à un acteur particulier.
 
 Les contrôles CI obligatoires et les contrôles exécutables de publication
-restent planifiés en P5.2. Le mainteneur a intégré et publié P5.0 sur
+restaient planifiés à cette date. Voir la [décision P5.2.2](#protections-p522).
+Le mainteneur a intégré et publié P5.0 sur
 `dev` à `4ba82ab` le 11 décembre 2026. P5.0 est clôturée.
 
 <a id="decision-p51"></a>
@@ -1174,3 +1175,46 @@ la préparation et les validations locales. Le mainteneur garde la main
 sur le premier push et les trois rulesets.
 [Procédure et contrôles](RELEASE.md#p522-ci) ·
 [Cycle des releases](#cycle-v1).
+
+<a id="protections-p522"></a>
+
+### 2026-12-11 — Acceptation technique P5.2.2 et neuf checks obligatoires
+
+Le mainteneur accepte P5.2.2 sur les validations locales et distantes.
+Le commit `676415055c39cc1af39d53761b2b4d8fe47d66f6` a obtenu neuf jobs
+réussis sur `build/p522-github-actions`, puis dix jobs réussis sur `dev`
+après intégration, avec attestation de provenance pour les quatre archives.
+La clôture documentaire deviendra définitive après sa publication.
+[Preuves de qualification](RELEASE.md#qualification-p522).
+
+L’API GitHub a confirmé le 11 décembre 2026 les trois rulesets actifs.
+**Protect permanent branches** (`29276561`) cible `main` et `dev`.
+Il interdit la suppression et les force pushes, sans bypass ni PR
+obligatoire. Les flags `strict_required_status_checks_policy` et
+`do_not_enforce_on_create` sont tous deux à `false`. Les checks
+s’appliquent aussi à la création d’une ref ciblée. Les neuf checks
+suivants sont associés à GitHub Actions (`integration_id: 15368`).
+
+1. `Source and workflow quality`
+2. `Go tests (Linux AMD64, Go 1.26)`
+3. `Go tests (Linux AMD64, Go 1.27)`
+4. `Go tests (macOS ARM64, Go 1.27)`
+5. `Build and verify snapshot archives`
+6. `Qualify snapshot (darwin_amd64)`
+7. `Qualify snapshot (darwin_arm64)`
+8. `Qualify snapshot (linux_amd64)`
+9. `Qualify snapshot (linux_arm64)`
+
+Le job `Attest qualified dev snapshot` est vérifié après le push dans
+`dev`, sa seule branche d’exécution. Les rulesets de tags
+`29276628` et `29276729` conservent les protections adoptées en P5.0.
+Le signalement privé des vulnérabilités est actif.
+[Ruleset des branches permanentes](https://github.com/benabot/clisati/rules/29276561) ·
+[Procédure d’intégration](../AGENTS.md#integration-protegee).
+
+Restent à traiter avant diffusion les planchers système, l’artefact
+définitif de `v1.0.0-rc.1`, la signature Apple, la notarisation,
+le PKG universel, l’installation, la mise à jour et la désinstallation.
+S2-PORT-01, la provenance et les droits de l’ancienne bannière WebP,
+les antériorités du nom Clisati et l’audit différentiel final restent
+ouverts. La prochaine mission est P5.2.3.

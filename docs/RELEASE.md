@@ -224,7 +224,7 @@ permissions supplémentaires sont `id-token: write` et
 `attestations: write`. GitHub fournit ce mécanisme aux dépôts publics.
 L’attestation associe le digest à la provenance GitHub Actions. La
 sécurité du code, la signature Apple et la reproductibilité bit à bit
-s’évaluent séparément. Après un premier run sur `dev`, vérifier les
+s’évaluent séparément. Après chaque run sur `dev`, vérifier les
 archives téléchargées avec `gh attestation verify <archive> -R benabot/clisati`.
 [Attestations GitHub](https://docs.github.com/en/actions/how-tos/secure-your-work/use-artifact-attestations/use-artifact-attestations).
 
@@ -315,32 +315,40 @@ les parcours CLI et PTY, les modes et le stockage, sh/Bash/Fish,
 les recherches de presse-papiers X11 et Wayland sans exécution
 d’auxiliaire, ainsi que l’entraînement, les statistiques et l’aide
 avec PTY via SSH en boucle locale. Cette validation porte sur ARM64
-virtualisé. La qualification du correctif sur les deux runners Linux
-attend le troisième push.
+virtualisé. Le troisième run a ensuite confirmé le correctif sur les
+deux runners Linux.
 
-### Déclencher le troisième run
+<a id="qualification-p522"></a>
 
-Une fois le commit de correction créé par le mainteneur sur
-`build/p522-github-actions`, les commandes suivantes poussent ce commit
-et listent ses exécutions. L’aide Git locale ou l’onglet Actions permet de
-suivre leurs résultats.
+### Qualification et acceptation du 11 décembre 2026
 
-```sh
-git rev-parse HEAD
-git push -u origin build/p522-github-actions
-gh run list --branch build/p522-github-actions --commit "$(git rev-parse HEAD)"
-```
+Le mainteneur a accepté P5.2.2 sur le SHA
+`676415055c39cc1af39d53761b2b4d8fe47d66f6`. La troisième validation
+sur `build/p522-github-actions` compte neuf jobs réussis, dont
+GoReleaser et les quatre qualifications natives sous macOS 15.8.3
+et Ubuntu 24.04.5 LTS.
+[CI de la branche](https://github.com/benabot/clisati/actions/runs/48826935134) ·
+[Snapshot de la branche](https://github.com/benabot/clisati/actions/runs/48826934735) ·
+[Matrice et preuves par plateforme](COMPATIBILITY.md#p522-native).
 
-Les trois rulesets existants demeurent actifs. Une fois les deux workflows
-réussis sur le SHA exact de la branche temporaire, relever les vrais
-noms et sources des checks. Examiner alors avec le mainteneur une règle
-de checks sur `dev`, sans règle imposant une PR. L’intégration fast-forward
-doit porter sur le même SHA vert. Si la tête de `dev` a changé et que le
-commit d’intégration diffère, valider ce nouveau SHA sur une branche
-temporaire avant tout push dans `dev`. Les réglages GitHub viennent après
-la preuve distante et relèvent du mainteneur.
-[Checks de rulesets](https://docs.github.com/en/repositories/configuring-branches-and-merges-in-your-repository/managing-rulesets/available-rules-for-rulesets#require-status-checks-to-pass-before-merging).
+Après intégration et publication du même SHA dans `dev`, dix jobs ont
+réussi. L’attestation SLSA de provenance `79919412` identifie le
+workflow Snapshot lancé depuis `refs/heads/dev`, le commit et les
+digests SHA-256 des quatre archives `.tar.gz` de ce run.
+[CI dev](https://github.com/benabot/clisati/actions/runs/48828413390) ·
+[Snapshot dev](https://github.com/benabot/clisati/actions/runs/48828413508) ·
+[Attestation](https://github.com/benabot/clisati/attestations/79919412).
 
-P5.2.2 attend la qualification distante du correctif. P5.2.3 couvre signature
-Apple, notarisation et PKG universel. Les planchers système, S2-PORT-01 et
-la qualification de la candidate restent ouverts.
+### Intégration de la clôture documentaire
+
+Le mainteneur suit la [procédure Git protégée](../AGENTS.md#integration-protegee)
+pour ce premier lot soumis aux neuf checks obligatoires. Il vérifie
+les checks du commit documentaire sur la branche temporaire, puis
+les workflows de ce même SHA et son attestation après le push dans
+`dev`. La publication rendra la clôture définitive.
+[Rulesets et checks obligatoires](DECISIONS.md#protections-p522).
+
+Les preuves P5.2.2 qualifient les snapshots. La prochaine mission
+P5.2.3 couvre la signature Apple, la notarisation et le PKG universel.
+Les [réserves de diffusion](DECISIONS.md#protections-p522) s’appliquent
+encore à la candidate et aux canaux d’installation.

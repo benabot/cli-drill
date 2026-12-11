@@ -361,7 +361,7 @@ excluent l’ancienne bannière WebP. La provenance et les droits de la
 ressource restent à confirmer. [Acceptation](docs/DECISIONS.md#acceptation-p521) ·
 [Contrôles des archives](docs/RELEASE.md#archives-de-sources-et-bannière-webp).
 
-## P5.2.2 — Deuxième run distant et validation Linux locale
+## P5.2.2 — Acceptée techniquement, intégrée et publiée sur dev
 
 `clisati --version` affiche l’identifiant du build et le SHA Go sans accéder
 aux données utilisateur. Deux workflows préparent les tests Go, la qualité,
@@ -379,22 +379,21 @@ Les versions GoReleaser de candidate et de stable ont été éprouvées
 sur des tags synthétiques. Les scanners, actionlint et les refus du
 garde-fou ont réussi dans leur périmètre documenté.
 
-Le premier push sur `build/p522-github-actions`, au commit `26ca38a`,
-a validé la CI et la production des quatre archives. Les deux
-qualifications Linux ont buté sur le témoin réseau IPv6. Sur macOS Intel,
-le scénario PTY S4 a échoué à l’ouverture fragmentée du collage.
-Le deuxième push à `92406e6` a validé la CI, la production snapshot,
-les deux qualifications macOS et les parcours Linux jusqu’au contrôle
-des écritures XDG. Fish crée son propre répertoire à l’initialisation.
-La correction locale sépare son emplacement de celui de Clisati et
-conserve le contrôle d’absence d’écriture pour Clisati. La recette
-Linux ARM64 complète a réussi en VM sous Ubuntu, sur l’archive GitHub du
-deuxième run, y compris les scénarios presse-papiers et le SSH en boucle
-locale. Le troisième push du mainteneur doit confirmer le correctif sur
-les runners. Les planchers système, S2-PORT-01, la qualification de la
-candidate et la distribution Apple signée restent ouverts.
-[Procédure et validations](docs/RELEASE.md#p522-ci) ·
-[Matrice](docs/COMPATIBILITY.md#p522-native).
+Le mainteneur a accepté P5.2.2 le 11 décembre 2026 et l’a intégrée
+dans `dev` à `676415055c39cc1af39d53761b2b4d8fe47d66f6`. Les neuf
+jobs du troisième run sur `build/p522-github-actions` ont réussi.
+Le même SHA publié dans `dev` a obtenu dix jobs réussis, avec
+l’attestation des quatre archives. Les qualifications natives des
+snapshots couvrent macOS et Linux ARM64/AMD64.
+[Preuves distantes](docs/RELEASE.md#qualification-p522) ·
+[Matrice et périmètre](docs/COMPATIBILITY.md#p522-native).
+
+La clôture documentaire attend sa publication dans `dev`. Elle sera
+la première intégration sous la règle des neuf checks obligatoires
+sur le SHA exact. La prochaine mission est P5.2.3, signature Apple,
+notarisation et PKG universel.
+[Procédure Git](AGENTS.md#integration-protegee) ·
+[Protections et réserves](docs/DECISIONS.md#protections-p522).
 
 ## Historique des jalons P0 à P2
 

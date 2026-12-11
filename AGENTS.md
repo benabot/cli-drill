@@ -110,8 +110,32 @@ existants ; ne pas faire de reset destructif ou de stash automatique.
 Travailler sur la branche préparée par le mainteneur, normalement depuis
 `dev` propre et à jour. Une branche porte un objectif cohérent
 (`feat/`, `fix/`, `refactor/`, `docs/`, `test/` ou `audit/`).
-Réserver `release/` aux besoins de stabilisation identifiés. Le mainteneur
-intègre les branches temporaires dans `dev` par fast-forward, sans PR obligatoire.
+Réserver `release/` aux besoins de stabilisation identifiés.
+
+<a id="integration-protegee"></a>
+
+### Intégration dans dev sous protections GitHub
+
+Les neuf checks GitHub Actions sont obligatoires sur `dev` et `main`.
+L’intégration courante dans `dev` se fait par fast-forward, sans PR obligatoire.
+
+1. Créer une branche temporaire depuis `dev` à jour.
+2. Effectuer les modifications et validations locales prévues pour le lot.
+3. Faire créer le commit par le mainteneur.
+4. Le mainteneur pousse la branche temporaire.
+5. Vérifier la réussite des [neuf checks obligatoires](docs/DECISIONS.md#protections-p522)
+   sur le SHA exact du commit à intégrer.
+6. Le mainteneur intègre ce même SHA dans `dev` par fast-forward.
+7. Le mainteneur pousse `dev`.
+8. Vérifier la CI, le workflow Snapshot et l’attestation de ses quatre
+   archives sur ce SHA dans `dev`.
+9. Le mainteneur supprime la branche temporaire distante et locale après
+   vérification de son intégration complète et de l’absence de worktree associé,
+   sauf raison explicite de la conserver.
+
+Si le SHA à intégrer change, obtenir les neuf checks sur le nouveau SHA
+depuis la branche temporaire distante avant de pousser `dev`. Le job
+`Attest qualified dev snapshot` s’exécute après le push dans `dev`.
 
 Le mainteneur réserve `main` aux versions stables destinées à la distribution.
 Seule une release validée autorise l’intégration de `dev` dans `main`.
@@ -128,7 +152,7 @@ Clisati est en prérelease. `v1.0.0-rc.1` est une étape obligatoire,
 publiée comme Pre-release GitHub à la convergence de P5.2 et P5.3.
 Le tap Homebrew stable évolue lors de la publication de `v1.0.0` en P6.6.
 [Politique et correctifs urgents](docs/DECISIONS.md#decision-p50-versionnement) ·
-[Protections actives](docs/DECISIONS.md#acceptation-p50) ·
+[Protections actives](docs/DECISIONS.md#protections-p522) ·
 [Cycle de la première release](docs/DECISIONS.md#cycle-v1) ·
 [Publication](TODO.md#p66-publication-officielle).
 
@@ -210,13 +234,10 @@ Staging, commits, merges and pushes belong to the maintainer. Routine
 integration into `dev` uses fast-forward without mandatory pull requests.
 Agents do not rebase or perform destructive Git operations.
 
-Après intégration et publication, le mainteneur vérifie que tous les
-commits de la branche sont intégrés dans `dev` et que `dev` est publiée
-sur `origin/dev`. Il supprime ensuite la branche de travail avec
-`git branch -d`, sauf raison explicite de la conserver. Seul le mainteneur
-supprime des branches. Exclure de cette suppression `main`, `dev` et les
-branches utilisées par un worktree. Les branches avec des commits non intégrés ne
-sont jamais supprimées automatiquement.
+Pour la suppression des branches, appliquer la [procédure d’intégration
+sous protections](#integration-protegee). Seul le mainteneur supprime les
+branches temporaires. Conserver `main`, `dev` et les branches avec des
+commits non intégrés.
 
 Preserve existing local changes, untracked files and separate worktrees.
 
