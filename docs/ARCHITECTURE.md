@@ -1,4 +1,4 @@
-# CLI-Drill V2 — Architecture cible
+# Clisati V2 — Architecture cible
 
 **Cible du 7 novembre 2026, complétée par P2.0 le 8 novembre 2026 ; réalisation partielle.**
 L'[état courant](../PROJECT_STATE.md) décrit le code disponible ; la
@@ -18,7 +18,7 @@ Chapitres YAML intégrés -> chargement et validation
                     correction -> progression JSON locale
 ```
 
-Le module reste à la racine, le point d'entrée dans `cmd/cli-drill/`,
+Le module `github.com/benabot/clisati` est à la racine, le point d’entrée dans `cmd/clisati/`,
 l'embarquement dans `data/defaults.go` et le corpus dans `data/chapters/`.
 Les données éditables sont des sources pédagogiques maintenues dans le projet ;
 aucun dossier utilisateur ne remplace automatiquement le corpus intégré.
@@ -34,7 +34,7 @@ aucun dossier utilisateur ne remplace automatiquement le corpus intégré.
 | `internal/storage` | Lectures bornées, observation des fichiers, contrôle des collisions et mutations relatives au parent ouvert. |
 | `internal/i18n` | Catalogue de messages EN/FR pour la CLI, la TUI et la capture dédiée. |
 | `internal/tui` | Navigation, choix de séance, saisie, feedback et rendu Bubble Tea. |
-| `internal/xdg` | Résolution des chemins distincts de progression et de préférences depuis une base de données absolue. |
+| `internal/xdg` | Sélection d’un dossier de données sous une base absolue, avec compatibilité du chemin `cli-drill/`. |
 
 Conserver ces frontières. Aucun package de services, interface de stockage,
 registre de moteurs ou framework de session supplémentaire n'est nécessaire.
@@ -69,11 +69,12 @@ Pas de framework de configuration, de service de session ou d'interface de
 stockage générique. La préparation de séance ne déclenche aucune écriture.
 La correction reste dans `exercise` via `chapter.Item.MatchAnswer`, et chaque
 réponse passe par `progress.RecordAnswer` et le stockage commun durci en S2.
-Le résolveur XDG reste sans effet de bord. `app` signale l’absence d’une
-base valide quand un chemin par défaut est requis. À la première écriture,
+Le résolveur XDG reste sans effet de bord. `app` sélectionne le dossier avant
+le chargement de la langue, conserve le choix toute l’invocation et signale
+un emplacement invalide quand un chemin par défaut est requis. À la première écriture,
 `storage` demande les modes `0700` pour les répertoires manquants et
 `0600` pour les nouveaux fichiers.
-[Politique XDG et transition prévue](CLISATI_TRANSITION.md).
+[Politique XDG et compatibilité historique](CLISATI_TRANSITION.md#compatibilite-p432).
 
 ## Séquence initiale des retraits P0 — historique
 
@@ -175,7 +176,7 @@ navigation restent propres à chaque interface. Une fonction concrète ou une
 fonction de rappel suffit si un point de partage est nécessaire ; ne pas
 introduire un bus d'événements ni fusionner les boucles d'interface.
 
-La progression reste en JSON version 1, avec ses champs, chemins et clés actuels.
+La progression reste en JSON version 1, avec les mêmes champs, clés et nom de fichier.
 La [politique de compatibilité](SPEC.md#7-progression-et-donnees-heritees) impose
 la conservation intégrale des données héritées. Aucun code de migration ne doit
 purger, déplacer ou réécrire automatiquement les JSON, YAML ou TOML utilisateur.

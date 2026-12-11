@@ -3,9 +3,9 @@ package tui
 import (
 	"testing"
 
-	"github.com/benabot/cli-drill/internal/chapter"
-	"github.com/benabot/cli-drill/internal/exercise"
-	"github.com/benabot/cli-drill/internal/i18n"
+	"github.com/benabot/clisati/internal/chapter"
+	"github.com/benabot/clisati/internal/exercise"
+	"github.com/benabot/clisati/internal/i18n"
 	tea "github.com/charmbracelet/bubbletea"
 )
 

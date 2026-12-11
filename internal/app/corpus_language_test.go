@@ -8,10 +8,10 @@ import (
 	"strings"
 	"testing"
 
-	"github.com/benabot/cli-drill/data"
-	"github.com/benabot/cli-drill/internal/chapter"
-	"github.com/benabot/cli-drill/internal/i18n"
-	"github.com/benabot/cli-drill/internal/progress"
+	"github.com/benabot/clisati/data"
+	"github.com/benabot/clisati/internal/chapter"
+	"github.com/benabot/clisati/internal/i18n"
+	"github.com/benabot/clisati/internal/progress"
 )
 
 func TestCorpusLanguageChangeKeepsAcquiredExercise(t *testing.T) {

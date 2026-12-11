@@ -8,7 +8,7 @@ import (
 	"path/filepath"
 	"testing"
 
-	"github.com/benabot/cli-drill/internal/storage"
+	"github.com/benabot/clisati/internal/storage"
 	"golang.org/x/sys/unix"
 )
 

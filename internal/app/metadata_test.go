@@ -10,8 +10,7 @@ import (
 	"testing"
 	"testing/fstest"
 
-	"github.com/benabot/cli-drill/internal/progress"
-	"github.com/benabot/cli-drill/internal/xdg"
+	"github.com/benabot/clisati/internal/progress"
 )
 
 func TestSelectedPedagogicalMetadataDoesNotChangeCorrectionOrProgress(t *testing.T) {
@@ -25,7 +24,7 @@ func TestSelectedPedagogicalMetadataDoesNotChangeCorrectionOrProgress(t *testing
 	for _, lesson := range []string{legacy, annotated} {
 		args := []string{"train", "embedded"}
 		if lesson == annotated {
-			writeAppTestFileContent(t, xdg.PreferencesFile(), `{"version":1,"enabled_tools":["not-installed-example"]}`)
+			writeAppTestFileContent(t, testPreferencesFile(), `{"version":1,"enabled_tools":["not-installed-example"]}`)
 			args = append(args, "--difficulty", "advanced")
 		}
 		path := filepath.Join(t.TempDir(), "progress.json")

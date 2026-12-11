@@ -1,4 +1,4 @@
-module github.com/benabot/cli-drill
+module github.com/benabot/clisati
 
 go 1.23.0
 

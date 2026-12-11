@@ -4,8 +4,8 @@ import (
 	"slices"
 	"testing"
 
-	"github.com/benabot/cli-drill/data"
-	"github.com/benabot/cli-drill/internal/exercise"
+	"github.com/benabot/clisati/data"
+	"github.com/benabot/clisati/internal/exercise"
 )
 
 func TestWave3LineEditing(t *testing.T) {

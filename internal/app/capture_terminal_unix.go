@@ -11,7 +11,7 @@ import (
 	"syscall"
 	"time"
 
-	"github.com/benabot/cli-drill/internal/i18n"
+	"github.com/benabot/clisati/internal/i18n"
 	"github.com/charmbracelet/x/ansi"
 	"github.com/charmbracelet/x/term"
 	"golang.org/x/sys/unix"

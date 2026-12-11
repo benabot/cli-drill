@@ -7,13 +7,12 @@ import (
 	"strings"
 	"testing"
 
-	"github.com/benabot/cli-drill/data"
-	"github.com/benabot/cli-drill/internal/xdg"
+	"github.com/benabot/clisati/data"
 )
 
 func TestCLISessionDifficultyAndModules(t *testing.T) {
 	isolateChapterHome(t)
-	prefs := writeAppTestFileContent(t, xdg.PreferencesFile(), `{"version":1,"enabled_tools":["fd","fzf","retired-tool"],"default_difficulty":"intermediate"}`)
+	prefs := writeAppTestFileContent(t, testPreferencesFile(), `{"version":1,"enabled_tools":["fd","fzf","retired-tool"],"default_difficulty":"intermediate"}`)
 	path := filepath.Join(t.TempDir(), "progress.json")
 
 	for _, tc := range []struct {
@@ -51,14 +50,14 @@ func TestCLISessionDifficultyAndModules(t *testing.T) {
 			if _, err := os.Stat(path); !os.IsNotExist(err) {
 				t.Fatalf("empty input or selection wrote progress: %v", err)
 			}
-			assertPreferencesBytes(t, xdg.PreferencesFile(), prefs)
+			assertPreferencesBytes(t, testPreferencesFile(), prefs)
 		})
 	}
 }
 
 func TestCLIStatsProjectsActiveAcquiredWithoutWritingHistory(t *testing.T) {
 	isolateChapterHome(t)
-	writeAppTestFileContent(t, xdg.PreferencesFile(), `{"version":1,"enabled_tools":["fd","fzf","retired-tool"],"default_difficulty":"intermediate"}`)
+	writeAppTestFileContent(t, testPreferencesFile(), `{"version":1,"enabled_tools":["fd","fzf","retired-tool"],"default_difficulty":"intermediate"}`)
 	path := filepath.Join(t.TempDir(), "progress.json")
 	historical := writeAppTestFileContent(t, path, `{"version":1,"completed_exercises":["02-navigation-shell/fd-fzf-dir","02-navigation-shell/retired","00-premiers-pas/pwd"],"chapter_scores":{"02-navigation-shell":{"attempts":7,"correct":3},"retired":{"attempts":2,"correct":1}},"last_session":null,"streak":4}`)
 	output, err := runSessionCLI(path, "", "stats")

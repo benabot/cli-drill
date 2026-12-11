@@ -17,7 +17,7 @@ Examiner le code courant avant de décrire un comportement implémenté.
 
 ## Direction produit et transition V2
 
-**CLI-Drill — Learn the terminal by doing.** La V2 vise l'entraînement par
+**Clisati — Learn the terminal by doing.** La V2 vise l'entraînement par
 corpus intégré vérifié, saisie de commandes simulées et capture réelle des
 raccourcis compatibles. La [spécification](docs/SPEC.md) définit le périmètre.
 
@@ -72,7 +72,8 @@ ni implémentation hors d'une tâche explicitement consacrée à la sous-phase.
 
 ## Structure du projet
 
-Le module Go est à la racine ; le point d'entrée est `cmd/cli-drill/`.
+Le module Go `github.com/benabot/clisati` est à la racine. Le point d’entrée
+est `cmd/clisati/` et la commande publique est `clisati`.
 Le code interne vit dans `internal/`, les chapitres intégrés et l'embarquement
 dans `data/`, les fixtures dans `testdata/` et la documentation dans `docs/`.
 Le périmètre courant comprend `app`, `chapter`, `exercise`, `i18n`,

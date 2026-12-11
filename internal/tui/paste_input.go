@@ -8,7 +8,7 @@ import (
 	"time"
 	"unicode/utf8"
 
-	"github.com/benabot/cli-drill/internal/terminalinput"
+	"github.com/benabot/clisati/internal/terminalinput"
 )
 
 var (

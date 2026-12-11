@@ -24,9 +24,9 @@ func (c Catalog) CLI() CLIText {
 			Chapters:       CommandText{"Lister les chapitres disponibles", ""},
 			Train:          CommandText{"S’entraîner sur un chapitre dans le terminal", "Entraînement par lots de six au maximum. learn privilégie les exercices non acquis. review mélange tous les exercices éligibles. --all lance le chapitre filtré entier. Sans identifiant, le premier chapitre textuel éligible est choisi. Au bilan, utilise c pour continuer, r pour revoir les erreurs ou q pour terminer."},
 			Stats:          CommandText{"Afficher la progression locale", ""},
-			Reset:          CommandText{"Réinitialiser la progression locale", "Avec --yes, réinitialise un fichier de progression CLI-Drill v1 reconnu. Les liens symboliques et les fichiers à plusieurs liens physiques sont refusés. Une progression absente est déjà réinitialisée."},
+			Reset:          CommandText{"Réinitialiser la progression locale", "Avec --yes, réinitialise un fichier de progression JSON v1 reconnu. Les liens symboliques et les fichiers à plusieurs liens physiques sont refusés. Une progression absente est déjà réinitialisée."},
 			Prefs:          CommandText{"Afficher ou modifier les préférences", "Afficher ou enregistrer les préférences pour les séances futures. Les modules proviennent des exercices intégrés et ne nécessitent aucune installation. Les séances en cours sont conservées."},
-			Help:           CommandText{"Afficher l’aide d’une commande", "Afficher l’aide de cli-drill ou d’une de ses commandes."},
+			Help:           CommandText{"Afficher l’aide d’une commande", "Afficher l’aide de clisati ou d’une de ses commandes."},
 			Completion:     CommandText{"Générer un script d’autocomplétion", "Générer un script d’autocomplétion pour le shell indiqué."},
 			ProgressFlag:   "chemin du fichier JSON de progression",
 			DifficultyFlag: "niveau de séance (beginner, intermediate, advanced), selon les préférences par défaut",
@@ -47,9 +47,9 @@ func (c Catalog) CLI() CLIText {
 		Root:     CommandText{"Learn the terminal by doing", "Learn the terminal by doing. Practise commands and keyboard shortcuts with built-in chapters, locally and offline."},
 		Chapters: CommandText{"List available chapters", ""},
 		Train:    CommandText{"Train from a chapter in the terminal", "Train in batches of up to six. Learn focuses on exercises you have not acquired. Review mixes all eligible exercises. Use --all for the full filtered chapter in one batch. Without an ID, start the first eligible text chapter. At the summary, use c to continue, r to review mistakes or q to finish."},
-		Stats:    CommandText{"Show local progress", ""}, Reset: CommandText{"Reset local progress", "With --yes, reset a recognized CLI-Drill v1 progress file. Symbolic links and files with multiple hard links are refused. Missing progress is already reset."},
+		Stats:    CommandText{"Show local progress", ""}, Reset: CommandText{"Reset local progress", "With --yes, reset a recognized JSON v1 progress file. Symbolic links and files with multiple hard links are refused. Missing progress is already reset."},
 		Prefs:          CommandText{"Show or change learning preferences", "Show or save preferences for future sessions. Modules come from the built-in exercises and do not need to be installed. Current sessions are unchanged."},
-		Help:           CommandText{"Help about any command", "Help about cli-drill or one of its commands."},
+		Help:           CommandText{"Help about any command", "Help about clisati or one of its commands."},
 		Completion:     CommandText{"Generate a completion script", "Generate a completion script for the specified shell."},
 		ProgressFlag:   "path to progress JSON",
 		DifficultyFlag: "session difficulty (beginner, intermediate, advanced), defaults to preferences",
@@ -132,7 +132,7 @@ func (c Catalog) diagnostic(kind Diagnostic, value, context string) string {
 		case InvalidLanguage:
 			return "language doit valoir en ou fr"
 		case UnknownModule:
-			return fmt.Sprintf("module inconnu %q, utilise cli-drill prefs pour lister les modules", value)
+			return fmt.Sprintf("module inconnu %q, utilise clisati prefs pour lister les modules", value)
 		case ChapterNotFound:
 			return fmt.Sprintf("chapitre introuvable : %s", value)
 		case ResetConfirmation:
@@ -140,7 +140,7 @@ func (c Catalog) diagnostic(kind Diagnostic, value, context string) string {
 		case ResetInvalidTarget:
 			return "reset exige un chemin valide vers un fichier ordinaire à lien unique"
 		case ResetInvalidFormat:
-			return "le fichier n’est pas reconnu comme une progression CLI-Drill v1"
+			return "le fichier n’est pas reconnu comme une progression JSON v1"
 		case ResetTargetChanged:
 			return "le fichier a changé pendant la réinitialisation"
 		case ResetUnavailable:
@@ -150,11 +150,11 @@ func (c Catalog) diagnostic(kind Diagnostic, value, context string) string {
 		case ResetIOFailed:
 			return "impossible de vérifier ou de supprimer la progression"
 		case NoTTY:
-			return "l’interface interactive nécessite un terminal en entrée et en sortie. Utilise cli-drill train pour un entraînement textuel"
+			return "l’interface interactive nécessite un terminal en entrée et en sortie. Utilise clisati train pour un entraînement textuel"
 		case DumbTerminal:
-			return "l’interface interactive est indisponible avec TERM=dumb. Utilise cli-drill train pour un entraînement textuel"
+			return "l’interface interactive est indisponible avec TERM=dumb. Utilise clisati train pour un entraînement textuel"
 		case StartTUI:
-			return "impossible de démarrer l’interface interactive. Utilise cli-drill train pour un entraînement textuel"
+			return "impossible de démarrer l’interface interactive. Utilise clisati train pour un entraînement textuel"
 		case PreferencesUnavailable:
 			return "Préférences indisponibles. Valeurs par défaut appliquées."
 		case PreferencesSaveFailed:
@@ -164,7 +164,7 @@ func (c Catalog) diagnostic(kind Diagnostic, value, context string) string {
 		case OperationFailed:
 			return fmt.Sprintf("échec de %s", value)
 		case EmptySelection:
-			return fmt.Sprintf("%s : aucun exercice éligible au niveau %s. Essaie --difficulty ou vérifie cli-drill prefs.", context, value)
+			return fmt.Sprintf("%s : aucun exercice éligible au niveau %s. Essaie --difficulty ou vérifie clisati prefs.", context, value)
 		case RawCaptureFailed:
 			return "impossible d’activer la capture clavier brute"
 		case RestoreTerminalFailed:
@@ -203,7 +203,7 @@ func (c Catalog) diagnostic(kind Diagnostic, value, context string) string {
 	case InvalidLanguage:
 		return "language must be en or fr"
 	case UnknownModule:
-		return fmt.Sprintf("unknown module %q; run cli-drill prefs to list available modules", value)
+		return fmt.Sprintf("unknown module %q; run clisati prefs to list available modules", value)
 	case ChapterNotFound:
 		return fmt.Sprintf("chapter not found: %s", value)
 	case ResetConfirmation:
@@ -211,7 +211,7 @@ func (c Catalog) diagnostic(kind Diagnostic, value, context string) string {
 	case ResetInvalidTarget:
 		return "reset requires a valid path to a regular file with a single link"
 	case ResetInvalidFormat:
-		return "the file is not recognized as CLI-Drill v1 progress"
+		return "the file is not recognized as JSON v1 progress"
 	case ResetTargetChanged:
 		return "the file changed during reset"
 	case ResetUnavailable:
@@ -221,11 +221,11 @@ func (c Catalog) diagnostic(kind Diagnostic, value, context string) string {
 	case ResetIOFailed:
 		return "could not verify or remove progress"
 	case NoTTY:
-		return "the interactive interface requires a terminal for input and output. Run cli-drill train for text training"
+		return "the interactive interface requires a terminal for input and output. Run clisati train for text training"
 	case DumbTerminal:
-		return "the interactive interface is unavailable with TERM=dumb. Run cli-drill train for text training"
+		return "the interactive interface is unavailable with TERM=dumb. Run clisati train for text training"
 	case StartTUI:
-		return "could not start the interactive interface. Run cli-drill train for text training"
+		return "could not start the interactive interface. Run clisati train for text training"
 	case PreferencesUnavailable:
 		return "Preferences unavailable. Using defaults."
 	case PreferencesSaveFailed:
@@ -233,7 +233,7 @@ func (c Catalog) diagnostic(kind Diagnostic, value, context string) string {
 	case ProgressCollision:
 		return "--progress cannot point to the preferences file"
 	case EmptySelection:
-		return fmt.Sprintf("%s: No eligible exercises at %s difficulty. Try --difficulty or check cli-drill prefs.", context, value)
+		return fmt.Sprintf("%s: No eligible exercises at %s difficulty. Try --difficulty or check clisati prefs.", context, value)
 	case RawCaptureFailed:
 		return "could not activate raw keyboard capture"
 	case RestoreTerminalFailed:
@@ -265,9 +265,9 @@ func (c Catalog) AllAcquired(title string) string {
 }
 func (c Catalog) MissingModules(groups []string, example string) string {
 	if c.french {
-		return fmt.Sprintf("Active tous les modules de l’un de ces groupes : %s. Active chaque module séparément, par exemple : cli-drill prefs --enable %s.", strings.Join(groups, " ou "), example)
+		return fmt.Sprintf("Active tous les modules de l’un de ces groupes : %s. Active chaque module séparément, par exemple : clisati prefs --enable %s.", strings.Join(groups, " ou "), example)
 	}
-	return fmt.Sprintf("Enable all modules in one of these groups: %s. Enable each module separately, for example: cli-drill prefs --enable %s.", strings.Join(groups, " or "), example)
+	return fmt.Sprintf("Enable all modules in one of these groups: %s. Enable each module separately, for example: clisati prefs --enable %s.", strings.Join(groups, " or "), example)
 }
 func (c Catalog) Statistics(level string, acquired, total, completed, chapters, streak int) string {
 	if c.french {

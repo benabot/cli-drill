@@ -10,7 +10,7 @@ import (
 	"testing/fstest"
 	"time"
 
-	"github.com/benabot/cli-drill/internal/progress"
+	"github.com/benabot/clisati/internal/progress"
 )
 
 func TestInvalidProgressStructureIsPreserved(t *testing.T) {

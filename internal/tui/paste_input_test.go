@@ -9,7 +9,7 @@ import (
 	"testing/iotest"
 	"unicode/utf8"
 
-	"github.com/benabot/cli-drill/internal/terminalinput"
+	"github.com/benabot/clisati/internal/terminalinput"
 )
 
 func TestTerminalInputPreservesFragmentedUTF8(t *testing.T) {

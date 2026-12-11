@@ -7,7 +7,7 @@ import (
 	"slices"
 	"strings"
 
-	"github.com/benabot/cli-drill/internal/exercise"
+	"github.com/benabot/clisati/internal/exercise"
 	"gopkg.in/yaml.v3"
 )
 

@@ -7,9 +7,8 @@ import (
 	"strings"
 	"testing"
 
-	"github.com/benabot/cli-drill/data"
-	"github.com/benabot/cli-drill/internal/tui"
-	"github.com/benabot/cli-drill/internal/xdg"
+	"github.com/benabot/clisati/data"
+	"github.com/benabot/clisati/internal/tui"
 	"github.com/charmbracelet/x/ansi"
 )
 
@@ -38,7 +37,7 @@ func TestRootDiagnosesUnavailableTUI(t *testing.T) {
 			cmd.SetErr(&out)
 			err := cmd.Execute()
 			if err == nil || !strings.Contains(err.Error(), tc.reason) ||
-				!strings.Contains(err.Error(), "cli-drill train") ||
+				!strings.Contains(err.Error(), "clisati train") ||
 				strings.Contains(out.String(), "\x1b") {
 				t.Fatalf("missing usable text fallback: %v\n%s", err, out.String())
 			}
@@ -67,10 +66,10 @@ func TestMissingModulesExplainAlternativesAndActivation(t *testing.T) {
 	cmd.SetArgs([]string{"train", "06-recherche-fichiers-contenu", "--difficulty", "intermediate"})
 	err := cmd.Execute()
 	if err == nil || !strings.Contains(err.Error(), "fd + fzf") ||
-		!strings.Contains(err.Error(), "rg") || !strings.Contains(err.Error(), "cli-drill prefs --enable fd") {
+		!strings.Contains(err.Error(), "rg") || !strings.Contains(err.Error(), "clisati prefs --enable fd") {
 		t.Fatalf("missing module diagnostic: %v\n%s", err, &out)
 	}
-	if _, err := os.Stat(xdg.PreferencesFile()); !os.IsNotExist(err) {
+	if _, err := os.Stat(testPreferencesFile()); !os.IsNotExist(err) {
 		t.Fatalf("the diagnostic must not create preferences: %v", err)
 	}
 }

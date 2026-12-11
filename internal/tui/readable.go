@@ -2,7 +2,7 @@ package tui
 
 import (
 	"fmt"
-	"github.com/benabot/cli-drill/internal/i18n"
+	"github.com/benabot/clisati/internal/i18n"
 	"strings"
 
 	"github.com/charmbracelet/lipgloss"

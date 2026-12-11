@@ -9,8 +9,8 @@ import (
 	"testing"
 	"testing/fstest"
 
-	"github.com/benabot/cli-drill/internal/i18n"
-	"github.com/benabot/cli-drill/internal/tui"
+	"github.com/benabot/clisati/internal/i18n"
+	"github.com/benabot/clisati/internal/tui"
 	"github.com/spf13/cobra"
 )
 
@@ -231,7 +231,7 @@ func TestCLICompletionPreservesTechnicalNames(t *testing.T) {
 			}
 		}
 		for _, shell := range []string{"bash", "zsh", "fish", "powershell"} {
-			if err := f.command("completion", shell).Execute(); err != nil || !strings.Contains(f.out.String(), "cli-drill") {
+			if err := f.command("completion", shell).Execute(); err != nil || !strings.Contains(f.out.String(), "clisati") {
 				t.Fatalf("%s: %v %s", shell, err, &f.out)
 			}
 		}

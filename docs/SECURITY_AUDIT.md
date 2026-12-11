@@ -55,7 +55,7 @@ réserves **RST-01** et **RST-02**. Il a ensuite intégré et publié S1 sur
 | **APP-03** | Corrigé dans le périmètre retenu en S2 pour le stockage et en S4 pour les autres entrées. Les limites résiduelles du collage terminal sont acceptées. |
 | **APP-04** | Risque réduit en S2. La fenêtre résiduelle est acceptée dans le modèle local. |
 | **APP-05** | Corrigé en S4 sur les parcours CLI, TUI et complétion Cobra examinés. |
-| **APP-06** | Correctif XDG livré localement en P4.3.1, en attente d’intégration. [Contrat et tests](CLISATI_TRANSITION.md#politique-xdg-et-correction-app-06). |
+| **APP-06** | Corrigé en P4.3.1. Le mainteneur a accepté, intégré et publié le correctif sur `dev` à `d2e9ca74d5bfe2f951a0038a77bd9e9140d48918`. [Contrat et tests](CLISATI_TRANSITION.md#politique-xdg-et-correction-app-06). |
 | **RST-01**, **RST-02** | Risques résiduels de reconnaissance et de substitution concurrente, acceptés dans le modèle local. Réexamen ciblé en S2 si pertinent. |
 
 Les faux positifs techniques écartés sont distingués des alertes
@@ -66,8 +66,8 @@ dans la conversation de l’audit. [Backlog de remédiation](../TODO.md#remédia
 ## Conditions de diffusion
 
 Le logiciel reste en préparation. Les quatre lots S1 à S4 sont clos et
-publiés sur `dev`. La tête publiée `dc8a9c7` intègre S4. P4.3.1 livre
-le correctif APP-06 et prépare la transition vers Clisati.
+publiés sur `dev`. S4 est intégré à `dc8a9c7`. P4.3.1 a été publiée à
+`d2e9ca7` avec le correctif APP-06 et la préparation de la transition vers Clisati.
 Les réserves de portabilité et les validations natives complémentaires
 restent planifiées en P5 avec la sécurité de distribution. P5 doit utiliser une
 chaîne Go maintenue et épinglée, vérifier les dépendances et la provenance

@@ -7,8 +7,7 @@ import (
 	"strings"
 	"testing"
 
-	"github.com/benabot/cli-drill/data"
-	"github.com/benabot/cli-drill/internal/xdg"
+	"github.com/benabot/clisati/data"
 )
 
 func TestHelpExposesCurrentCommands(t *testing.T) {
@@ -42,7 +41,7 @@ func TestRemovedInterfaceRejectsRequestsAndPreservesLegacyFiles(t *testing.T) {
 	files := map[string]string{
 		filepath.Join(legacyConfigRoot(t), "config.toml"):          "[broken legacy TOML",
 		filepath.Join(legacyConfigRoot(t), "chapters", "old.yaml"): "items: [",
-		xdg.ProgressFile(): `{"version":1,"completed_exercises":["old/item"],"chapter_scores":{},"last_session":null,"streak":0}`,
+		testProgressFile(): `{"version":1,"completed_exercises":["old/item"],"chapter_scores":{},"last_session":null,"streak":0}`,
 	}
 	for path, content := range files {
 		writeAppTestFile(t, filepath.Dir(path), filepath.Base(path), content)

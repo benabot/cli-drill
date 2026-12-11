@@ -7,16 +7,17 @@ import (
 	"io"
 	"io/fs"
 	"os"
+	"path/filepath"
 	"strings"
 	"time"
 
-	"github.com/benabot/cli-drill/internal/chapter"
-	"github.com/benabot/cli-drill/internal/exercise"
-	"github.com/benabot/cli-drill/internal/i18n"
-	"github.com/benabot/cli-drill/internal/progress"
-	"github.com/benabot/cli-drill/internal/storage"
-	"github.com/benabot/cli-drill/internal/tui"
-	"github.com/benabot/cli-drill/internal/xdg"
+	"github.com/benabot/clisati/internal/chapter"
+	"github.com/benabot/clisati/internal/exercise"
+	"github.com/benabot/clisati/internal/i18n"
+	"github.com/benabot/clisati/internal/progress"
+	"github.com/benabot/clisati/internal/storage"
+	"github.com/benabot/clisati/internal/tui"
+	"github.com/benabot/clisati/internal/xdg"
 	"github.com/charmbracelet/x/term"
 	"github.com/spf13/cobra"
 )
@@ -32,6 +33,8 @@ type Options struct {
 	PreferencesPath    string
 	initialPreferences *preferences
 	preferencesError   error
+	dataDirectory      xdg.DataDirectory
+	dataDirectoryError error
 }
 
 var (
@@ -52,7 +55,7 @@ func NewRootCommand(defaultFS fs.FS) *cobra.Command {
 
 func newRootCommand(opts Options) *cobra.Command {
 	root := &cobra.Command{
-		Use: "cli-drill",
+		Use: "clisati",
 		RunE: func(cmd *cobra.Command, args []string) error {
 			runOpts := commandOptions(cmd, opts)
 			if err := checkTUITerminal(runOpts); err != nil {
@@ -66,9 +69,8 @@ func newRootCommand(opts Options) *cobra.Command {
 			if err != nil {
 				return err
 			}
-			preferencesPath := preferencePath(runOpts)
 			for {
-				ui := tuiOptions(chapter.InLanguage(chapters, runOpts.Messages.Language()), progressPath(runOpts), preferencesPath)
+				ui := tuiOptions(chapter.InLanguage(chapters, runOpts.Messages.Language()), runOpts)
 				ui.In, ui.Out = runOpts.In, runOpts.Out
 				ui.Messages = runOpts.Messages
 				ui.CaptureUnavailable = !canCaptureKeys(runOpts)
@@ -141,7 +143,7 @@ func newTrainCommand(opts *Options) *cobra.Command {
 			if cmd.Flags().Changed("mode") && sessionMode != chapter.ModeLearn && sessionMode != chapter.ModeReview {
 				return runOpts.diagnostic(i18n.InvalidMode, mode, "", nil)
 			}
-			prefs := preferencesFor(cmd, runOpts)
+			prefs := *runOpts.initialPreferences
 			runOpts.Messages = i18n.New(prefs.effectiveLanguage())
 			filter := cliSessionFilter(chapters, prefs)
 			if difficulty != "" {
@@ -196,18 +198,24 @@ func preferencePath(opts Options) string {
 	if opts.PreferencesPath != "" {
 		return opts.PreferencesPath
 	}
-	return xdg.PreferencesFile()
+	if opts.dataDirectory.Path != "" {
+		return filepath.Join(opts.dataDirectory.Path, "preferences.json")
+	}
+	return ""
 }
 
-func preferencesFor(cmd *cobra.Command, opts Options) preferences {
-	if opts.initialPreferences != nil {
-		return *opts.initialPreferences
+func (opts Options) loadPreferences() (preferences, error) {
+	if opts.PreferencesPath == "" && opts.dataDirectoryError != nil {
+		return defaultPreferences(), opts.dataDirectoryError
 	}
-	state, err := loadPreferences(preferencePath(opts))
-	if err != nil {
-		warnPreferences(cmd, opts.Messages, err)
-	}
-	return state
+	return loadPreferences(preferencePath(opts))
+}
+
+func (opts *Options) loadInitialPreferences() {
+	opts.dataDirectory, opts.dataDirectoryError = xdg.ResolveDataDirectory()
+	state, err := opts.loadPreferences()
+	opts.initialPreferences, opts.preferencesError = &state, err
+	opts.Messages = i18n.New(state.effectiveLanguage())
 }
 
 func warnPreferences(cmd *cobra.Command, messages i18n.Catalog, err error) {
@@ -247,7 +255,7 @@ func newStatsCommand(opts *Options) *cobra.Command {
 			if err != nil {
 				return err
 			}
-			filter := cliSessionFilter(chapters, preferencesFor(cmd, runOpts))
+			filter := cliSessionFilter(chapters, *runOpts.initialPreferences)
 			acquired, total := filter.ActiveCounts(chapters, state.CompletedExercises)
 			_, _ = fmt.Fprint(runOpts.Out, runOpts.Messages.Statistics(string(filter.Difficulty), acquired, total, len(state.CompletedExercises), state.ChaptersWithAttempts(), state.Streak))
 			return nil
@@ -266,7 +274,7 @@ func newResetCommand(opts *Options) *cobra.Command {
 			}
 			path := progressPath(runOpts)
 			if path == "" {
-				return localizeResetError(runOpts.Messages, xdg.ErrDataHome)
+				return runOpts.diagnostic(i18n.ResetIOFailed, "", "", runOpts.dataDirectoryError)
 			}
 			if err := progress.Reset(path, preferencePath(runOpts)); err != nil {
 				return localizeResetError(runOpts.Messages, err)
@@ -579,12 +587,13 @@ func commandOptions(cmd *cobra.Command, opts Options) Options {
 	opts.In = cmd.InOrStdin()
 	opts.Out = cmd.OutOrStdout()
 	if opts.initialPreferences == nil {
-		state, err := loadPreferences(preferencePath(opts))
-		opts.initialPreferences, opts.preferencesError = &state, err
-		opts.Messages = i18n.New(state.effectiveLanguage())
+		opts.loadInitialPreferences()
 	}
 	if opts.preferencesError != nil {
 		warnPreferences(cmd, opts.Messages, opts.preferencesError)
+	}
+	if opts.dataDirectory.LegacyPath != "" && cmd.Name() != "chapters" {
+		_, _ = fmt.Fprintln(cmd.ErrOrStderr(), opts.Messages.DataDirectoriesCoexist(opts.dataDirectory.Path, opts.dataDirectory.LegacyPath))
 	}
 	return opts
 }
@@ -593,13 +602,16 @@ func progressPath(opts Options) string {
 	if opts.ProgressPath != "" {
 		return opts.ProgressPath
 	}
-	return xdg.ProgressFile()
+	if opts.dataDirectory.Path != "" {
+		return filepath.Join(opts.dataDirectory.Path, "progress.json")
+	}
+	return ""
 }
 
 func checkProgressOverride(opts Options) error {
 	path := progressPath(opts)
 	if path == "" {
-		return opts.progressError(false, xdg.ErrDataHome)
+		return opts.progressError(false, opts.dataDirectoryError)
 	}
 	if err := storage.CheckDistinct(path, preferencePath(opts)); err != nil {
 		if errors.Is(err, storage.ErrCollision) {
@@ -647,15 +659,16 @@ type storageDiagnostic struct {
 func (err storageDiagnostic) Error() string { return err.message }
 func (err storageDiagnostic) Unwrap() error { return err.cause }
 
-func tuiOptions(chapters []chapter.Chapter, progressPath, preferencesPath string) tui.Options {
+func tuiOptions(chapters []chapter.Chapter, opts Options) tui.Options {
 	var loaded preferences
 	var loadErr error
+	progressPath, preferencesPath := progressPath(opts), preferencePath(opts)
 	return tui.Options{
 		Chapters:        chapters,
 		ProgressPath:    progressPath,
 		PreferencesPath: preferencesPath,
 		LoadPreferences: func() ([]string, chapter.Difficulty, string, error) {
-			loaded, loadErr = loadPreferences(preferencesPath)
+			loaded, loadErr = opts.loadPreferences()
 			return loaded.EnabledTools, loaded.DefaultDifficulty, loaded.Language, loadErr
 		},
 		SavePreferences: func(tools []string, level chapter.Difficulty, language string) error {

@@ -4,7 +4,7 @@ import (
 	"slices"
 	"testing"
 
-	"github.com/benabot/cli-drill/data"
+	"github.com/benabot/clisati/data"
 )
 
 func TestModernExpansionEligibilityAndAnswers(t *testing.T) {

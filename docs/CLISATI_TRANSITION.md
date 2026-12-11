@@ -1,10 +1,16 @@
-# P4.3.1 — Transition vers Clisati
+# Transition vers Clisati — P4.3.1 et P4.3.2
 
-**10 décembre 2026.** Lot local sur `fix/p431-clisati-foundations`,
-basé sur `dc8a9c79ad7a55c6364948f52983840a899ec30f`. S1 à S4 sont
-clos. S4 est intégré et publié sur `dev` à `dc8a9c7`, confirmé par
-[la branche publique](https://api.github.com/repos/benabot/clisati/branches/dev).
-L’application livrée par ce lot s’appelle toujours CLI-Drill.
+**10 décembre 2026.** P4.3.1 a été réalisée sur `fix/p431-clisati-foundations`,
+depuis `dc8a9c79ad7a55c6364948f52983840a899ec30f`. Le mainteneur a accepté
+le lot, puis l’a intégré et publié sur `dev` à
+`d2e9ca74d5bfe2f951a0038a77bd9e9140d48918`. Il corrige APP-06. S1 à S4
+étaient déjà clos, avec S4 intégré et publié à `dc8a9c7`. L’application
+livrée par P4.3.1 s’appelait encore CLI-Drill.
+
+**11 décembre 2026.** Le mainteneur accepte P4.3.2 pour intégration dans
+`dev`. Le lot reste local sur `refactor/p432-clisati-rename`, à partir de
+`d2e9ca7`. La régularisation de P4.3.1 est terminée.
+[Décision d’acceptation](DECISIONS.md#acceptation-p432).
 
 <a id="disponibilite-du-nom"></a>
 
@@ -67,7 +73,7 @@ si ces services entrent dans le périmètre.
 [Méthode INPI](https://www.inpi.fr/ressources/propriete-intellectuelle/rechercher-une-marque-base-marques) ·
 [Classification de Nice](https://nclpub.wipo.int/enfr/)
 
-## Inventaire pour le renommage
+## Inventaire historique avant le renommage
 
 Inventaire des sources suivies à la base P4.3.1. Les changements sont
 répartis selon le [backlog P4.3](../TODO.md#p43--renommage-et-identité-clisati).
@@ -115,7 +121,7 @@ conservés. Un remplacement global du nom toucherait ces références.
   fichiers lors d’un remplacement autorisé. Aucun chmod ni changement
   d’ACL sur un répertoire existant. Les conditions S2 de préservation
   et de refus de métadonnées s’appliquent aux fichiers.
-- Le résolveur reste sans écriture. Les fichiers actuels restent sous
+- En P4.3.1, le résolveur reste sans écriture et les fichiers restent sous
   `cli-drill/`, avec leurs noms, formats JSON v1 et garanties S1 à S4.
   L’appréciation de la confidentialité d’un répertoire préexistant
   dépend toujours de ses permissions et ACL. Le modèle de stockage
@@ -123,7 +129,7 @@ conservés. Un remplacement global du nom toucherait ces références.
 
 <a id="compatibilite-p432"></a>
 
-## Compatibilité historique proposée pour P4.3.2
+## Compatibilité historique mise en œuvre en P4.3.2
 
 Choisir **un seul répertoire par défaut** pour l’ensemble progression et
 préférences, une fois par invocation, avant de charger la langue de la CLI.
@@ -131,7 +137,7 @@ Examiner uniquement les entrées `clisati/` et `cli-drill/` sous la base
 absolue effective. Fonder la sélection sur la présence du répertoire pour
 que l’absence d’un fichier, notamment après un reset, ne change pas de source.
 
-| Situation | Comportement proposé |
+| Situation | Comportement |
 | --- | --- |
 | Nouvelle installation | Sélectionner `$XDG_DATA_HOME/clisati/` ou `$HOME/.local/share/clisati/`. Créer lors de la première écriture explicite ou du premier résultat enregistré. |
 | Seul `cli-drill/` existe | Continuer à lire et écrire dans le répertoire historique, sur place. |
@@ -139,16 +145,19 @@ que l’absence d’un fichier, notamment après un reset, ne change pas de sour
 | Coexistence | Sélectionner `clisati/`, même s’il est vide. Afficher un avis EN/FR pour les commandes qui utilisent le stockage et expliquer dans la documentation où retrouver les données historiques. Les fichiers de `cli-drill/` restent intacts. |
 | Progression ou préférences partielles | Utiliser le fichier présent dans le répertoire choisi et le défaut en mémoire du fichier manquant. Écrire un fichier manquant dans le répertoire choisi lors de l’action correspondante. Un contenu illisible, étranger ou partiel suit les règles de lecture et de mutation JSON v1 existantes. |
 | Chemin explicite | Garder la priorité du chemin de progression fourni via `--progress`. Les préférences gardent le dossier sélectionné, ou leur chemin explicite fourni par l’appelant Go. Vérifier les collisions entre les destinations effectives. |
-| Base invalide ou accès incertain | Appliquer la politique XDG précédente. Pour les entrées de dossiers, distinguer absence effective et échec d’accès. En présence d’un objet incompatible, d’un lien cassé ou d’une erreur de vérification, signaler le chemin concerné et bloquer la résolution par défaut requise. Laisser le stockage valider les parents et fichiers réels selon S1/S2. |
+| Base invalide ou accès incertain | Appliquer la politique XDG précédente. Pour les entrées de dossiers, distinguer absence effective et échec d’accès. En présence d’un objet incompatible, d’un lien cassé ou d’une erreur de vérification, signaler le chemin concerné et bloquer la résolution par défaut requise. Deux entrées qui désignent le même répertoire physique bloquent également les chemins par défaut, car un reset toucherait la même progression par les deux chemins. Les parents et fichiers réels suivent les contrôles de stockage S1/S2. |
 
 La sélection regroupe la progression et les préférences et évite une
 fusion ou une copie automatique. Le reset agit sur la progression
 effectivement sélectionnée. L’ancien binaire continue de cibler son
-propre dossier. En cas de coexistence, le guide explique la reprise
-explicite de l’historique via `--progress`. Toute copie éventuelle
+propre dossier. En cas de coexistence, `clisati stats --progress /chemin/vers/cli-drill/progress.json`
+permet de consulter l’historique avec le chemin absolu correspondant.
+`--progress` ne sélectionne que la progression. Toute copie éventuelle
 reste une opération volontaire sous le contrôle de l’utilisateur.
 
-## Résultats de validation
+<a id="validation-p431"></a>
+
+## Résultats de validation de P4.3.1
 
 Exécution native sur macOS ARM64 avec Go 1.27.5. Le module déclare
 toujours Go 1.23.0. Tous les jeux de données étaient synthétiques.
@@ -160,15 +169,55 @@ toujours Go 1.23.0. Tous les jeux de données étaient synthétiques.
 | Binaire temporaire | Aide et complétion Fish EN/FR, repli XDG relatif vers un HOME synthétique, création du stockage aux modes attendus, refus sans base valide et enregistrement vers un chemin relatif explicite vérifiés. |
 | Documentation et dépôt | Liens locaux introduits ou modifiés, cohérence des statuts S1–S4, périmètre et `git diff --check HEAD` contrôlés. Les deux nouveaux fichiers font l’objet d’un contrôle équivalent hors index. |
 
+Le 10 décembre 2026, avant toute modification du code pour P4.3.2,
+`GOTOOLCHAIN=go1.23.0 go version` a confirmé `go1.23.0 darwin/arm64`
+sur la base publiée `d2e9ca7`. `GOTOOLCHAIN=go1.23.0 go test -count=1 ./...`
+et `GOTOOLCHAIN=go1.23.0 go build -mod=readonly ./...` ont réussi.
+
 La recette est automatisée. Linux et BSD n’ont pas été validés
 nativement dans ce lot. Les limites S1 à S4 et le contrôle différentiel
 final avant diffusion restent suivis dans le [bilan de l’audit](SECURITY_AUDIT.md).
 
-## Préparation de P4.3.2
+## Surfaces mises à jour en P4.3.2
 
-Après revue et intégration de P4.3.1, implémenter la sélection de dossier
-proposée et couvrir la matrice ci-dessus sur données synthétiques, y
-compris les deux répertoires présents avec des fichiers partiels,
-l’absence de base, les collisions et le reset. Ensuite, changer le
-module, l’entrée, le binaire et les références actives de la commande,
-puis vérifier les surfaces EN/FR en CLI et sous PTY.
+Le module, les imports et le point d’entrée utilisent `github.com/benabot/clisati`
+et `cmd/clisati/`. Le binaire et la racine Cobra s’appellent `clisati`.
+Les textes CLI et TUI EN/FR, les scripts PTY et trois exemples du corpus
+utilisent le nouveau nom. L’accueil TUI affiche le titre textuel Clisati
+dans la palette cyan, menthe et fuchsia. L’ancienne image du README est
+conservée dans `docs/assets/cli-drill-hero.webp`. Elle a été retirée de
+l’en-tête du README dans l’attente de l’identité visuelle P4.3.3.
+
+Le chemin XDG `cli-drill/`, le préfixe interne `.cli-drill-` des fichiers
+temporaires de stockage, les fixtures historiques, les décisions et rapports
+datés ainsi que les chemins locaux du dépôt et du worktree ShellReflex
+conservent leurs noms.
+
+<a id="validation-p432"></a>
+
+## Résultats de validation de P4.3.2
+
+Validation le 10 décembre 2026 sur macOS ARM64, avec données synthétiques
+et environnements HOME/XDG isolés pour le binaire.
+
+| Contrôle | Résultat |
+| --- | --- |
+| TDD et stockage historique | RED observé sur P4.3.1 puis GREEN. Installation neuve, dossiers seul ou coexistants, fichiers partiels, choix stable pour l’invocation, accès refusé, objet incompatible, lien cassé, alias du même dossier, chemin explicite, collision et reset. Les fixtures utilisent le schéma historique JSON v1. Le cas des deux alias a également été vérifié en RED avant sa correction. |
+| Go 1.27.5 | `go test -count=1 ./...`, `go test -race -count=1 ./...`, `go vet ./...`, `go build -mod=readonly ./...` et `go mod verify` réussis. |
+| Go 1.23.0 après renommage | `GOTOOLCHAIN=go1.23.0 go version` a confirmé `go1.23.0 darwin/arm64`. `GOTOOLCHAIN=go1.23.0 go test -count=1 ./...` et `GOTOOLCHAIN=go1.23.0 go build -mod=readonly ./...` ont réussi. La directive `go 1.23.0` est conservée. |
+| Binaire `clisati` | Douze aides par langue et les commandes publiques testées. Bash, Zsh, Fish et PowerShell générés dans les deux langues, avec vérification de leur enregistrement pour `clisati`. Syntaxe Bash et Zsh validée et requête Cobra `__complete` vérifiée. La consultation historique, le reset, `--progress` et la création `0700`/`0600` ont été contrôlés. |
+| TUI et S1 à S4 | `capture_pty.py` et `tui_render_pty.py` réussis. Titre Clisati affiché en EN/FR avec et sans couleurs. Redimensionnement, pagination, retour au shell, capture, collage et diagnostics vérifiés sous PTY. Deux essais TUI avec le chemin par défaut ont vérifié la langue et la sauvegarde, avec `cli-drill/` seul puis en coexistence avec `clisati/` vide. Les suites de stockage couvrent les refus S1/S2 et les suites CLI/TUI couvrent les protections S3/S4. |
+| Corpus | 13 chapitres, 446 exercices, 99 QCM et 18 captures. Les clés des chapitres et exercices sont identiques à `d2e9ca7`. Les seuls changements du corpus sont les trois usages du nom. |
+| Formatage et périmètre | `gofmt -l` sans résultat sur les fichiers Go du lot, `git diff --check HEAD` réussi et nouveau chemin de `main.go` contrôlé hors index. Liens locaux modifiés contrôlés, index vide et `go.sum` identique à la base. |
+
+Les scripts Fish et PowerShell ont été vérifiés à la génération. Leur
+exécution native et les essais physiques au clavier restent hors de cette
+validation automatisée. Linux et BSD n’ont pas été validés nativement.
+Les limites S1 à S4 restent documentées dans le [bilan de l’audit](SECURITY_AUDIT.md).
+Le mainteneur accepte ces validations et leurs limites. La disponibilité
+juridique de Clisati reste à vérifier avant le lancement public.
+
+À la clôture documentaire, le lot comprend 102 fichiers modifiés et le
+déplacement de `cmd/cli-drill/main.go` vers `cmd/clisati/main.go`.
+P4.3.3 sera consacrée à l’identité visuelle. Les propositions et leur
+validation conjointe précèdent toute intégration graphique définitive.

@@ -34,6 +34,9 @@ async function replay(file) {
       await write(terminal, Buffer.from(event.output, 'base64'));
       const screen = visible(terminal);
       fs.writeFileSync(`${file}.${event.label}.txt`, screen);
+      if (event.label === 'home') {
+        assert.match(screen, /^\s*Clisati\s*$/m, `${file}: Clisati home title missing`);
+      }
       if (event.label === 'detail' || event.label === 'detail-return') {
         assert.match(screen, /My session|Ma séance/, `${file}: chapter detail missing`);
       }

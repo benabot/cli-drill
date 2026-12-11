@@ -11,8 +11,8 @@ import (
 	"testing"
 	"testing/fstest"
 
-	"github.com/benabot/cli-drill/internal/chapter"
-	"github.com/benabot/cli-drill/internal/tui"
+	"github.com/benabot/clisati/internal/chapter"
+	"github.com/benabot/clisati/internal/tui"
 )
 
 type fdBuffer struct {

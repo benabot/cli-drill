@@ -5,9 +5,9 @@ import (
 	"io"
 	"time"
 
-	"github.com/benabot/cli-drill/internal/exercise"
-	"github.com/benabot/cli-drill/internal/i18n"
-	"github.com/benabot/cli-drill/internal/terminalinput"
+	"github.com/benabot/clisati/internal/exercise"
+	"github.com/benabot/clisati/internal/i18n"
+	"github.com/benabot/clisati/internal/terminalinput"
 )
 
 const captureSequenceBytes = 4096

@@ -35,7 +35,7 @@ func TestCLICatalogCompletenessAndParameters(t *testing.T) {
 		}{
 			{UnknownCommand, []string{"literal-%s-42", "chapter-7"}},
 			{InvalidFlagValue, []string{"literal-%s-42", "chapter-7"}},
-			{EmptySelection, []string{"literal-%s-42", "chapter-7", "--difficulty", "cli-drill prefs"}},
+			{EmptySelection, []string{"literal-%s-42", "chapter-7", "--difficulty", "clisati prefs"}},
 			{CaptureInterrupted, []string{"literal-%s-42"}},
 		} {
 			for _, fragment := range tc.want {
@@ -55,7 +55,7 @@ func TestCLICatalogCompletenessAndParameters(t *testing.T) {
 		if got := c.Statistics("advanced", 2, 8, 11, 3, 4); !strings.Contains(got, "2/8") || !strings.Contains(got, "11") || !strings.Contains(got, "advanced") {
 			t.Fatal(got)
 		}
-		if got := c.MissingModules([]string{"fd + fzf", "rg"}, "fd"); !strings.Contains(got, "fd + fzf") || !strings.Contains(got, "cli-drill prefs --enable fd") {
+		if got := c.MissingModules([]string{"fd + fzf", "rg"}, "fd"); !strings.Contains(got, "fd + fzf") || !strings.Contains(got, "clisati prefs --enable fd") {
 			t.Fatal(got)
 		}
 	}

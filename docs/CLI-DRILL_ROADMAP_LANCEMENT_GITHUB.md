@@ -22,17 +22,17 @@ aux registres restent à examiner avant diffusion.
 Le mainteneur a renommé le dépôt en
 [`benabot/clisati`](https://github.com/benabot/clisati), configuré le
 remote SSH `git@github.com:benabot/clisati.git` et confirmé le fetch.
-Le logiciel actuel s’appelle CLI-Drill. L’identité cible comprend le
-binaire `clisati`, le module `github.com/benabot/clisati`, l’entrée
-`cmd/clisati/`, une bannière ASCII CLISATI et une nouvelle bannière
-graphique du README. La palette cyan, menthe et fuchsia et les slogans
+P4.3.2 livre localement le binaire `clisati`, le module
+`github.com/benabot/clisati`, l’entrée `cmd/clisati/` et un titre textuel
+provisoire. Le logo ASCII et la bannière du README relèvent de P4.3.3.
+La palette cyan, menthe et fuchsia et les slogans
 **Make your terminal second nature.** et **Learn the terminal by doing.**
 sont conservés.
 
 P4.2 et les lots S1 à S4 sont intégrés et publiés. Le correctif XDG
-APP-06 est livré localement en P4.3.1. La [stratégie de compatibilité
-proposée](CLISATI_TRANSITION.md#compatibilite-p432) précède
-[le renommage technique, visuel et documentaire P4.3](../TODO.md#p43--renommage-et-identité-clisati).
+APP-06 est publié avec P4.3.1 à `d2e9ca7`. La [stratégie de compatibilité
+mise en œuvre](CLISATI_TRANSITION.md#compatibilite-p432) fait partie du
+[renommage P4.3](../TODO.md#p43--renommage-et-identité-clisati).
 
 P5 mettra en œuvre la licence et préparera les cibles, GoReleaser, GitHub Actions, les
 binaires, Homebrew et les paquets Debian sous l’identité Clisati.

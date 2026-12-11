@@ -4,8 +4,8 @@ import (
 	"errors"
 	"unicode/utf8"
 
-	"github.com/benabot/cli-drill/internal/i18n"
-	"github.com/benabot/cli-drill/internal/terminalinput"
+	"github.com/benabot/clisati/internal/i18n"
+	"github.com/benabot/clisati/internal/terminalinput"
 	"github.com/charmbracelet/bubbles/list"
 	tea "github.com/charmbracelet/bubbletea"
 )

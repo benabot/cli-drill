@@ -5,21 +5,20 @@ import (
 	"strings"
 	"testing"
 
-	"github.com/benabot/cli-drill/data"
-	"github.com/benabot/cli-drill/internal/chapter"
-	"github.com/benabot/cli-drill/internal/exercise"
-	"github.com/benabot/cli-drill/internal/i18n"
+	"github.com/benabot/clisati/data"
+	"github.com/benabot/clisati/internal/chapter"
+	"github.com/benabot/clisati/internal/exercise"
+	"github.com/benabot/clisati/internal/i18n"
 	tea "github.com/charmbracelet/bubbletea"
 	"github.com/charmbracelet/lipgloss"
 )
 
-func TestHomeBannerAndTrainingTagline(t *testing.T) {
+func TestHomeTitleAndTrainingTagline(t *testing.T) {
 	m := newTestModel(t, Options{})
 
 	view := m.View()
 
-	assertContains(t, view, "cli-drill")
-	assertContains(t, view, "____ _     ___")
+	assertContains(t, view, "Clisati")
 	assertContains(t, view, m.messages.UI().Tagline)
 	assertContains(t, view, "Start training")
 	assertContains(t, view, "Browse chapters")
@@ -42,12 +41,10 @@ func TestHomeUsesOnlyCentralizedFooter(t *testing.T) {
 	assertNotContains(t, view, "? more")
 }
 
-func TestHomeBannerFallsBackWhenTerminalIsNarrow(t *testing.T) {
-	styles := newTUIStyles()
-	banner := renderHomeBanner(20, styles)
-
-	assertContains(t, banner, "cli-drill")
-	assertNotContains(t, banner, "____ _     ___")
+func TestHomeKeepsTextTitleWhenTerminalIsNarrow(t *testing.T) {
+	m := newTestModel(t, Options{})
+	resized, _ := m.Update(tea.WindowSizeMsg{Width: 40, Height: 20})
+	assertContains(t, resized.View(), "Clisati")
 }
 
 func TestChaptersKeepDescriptionInDetailAndShowCompactMetadata(t *testing.T) {
@@ -159,7 +156,7 @@ func TestChapterDetailShowsCLIOnlyGuidanceForKeySequence(t *testing.T) {
 
 	assertScreen(t, m, screenChapterDetail)
 	assertContains(t, view, "Live shortcut capture in a dedicated mode.")
-	assertNotContains(t, strings.ToLower(view), "run cli-drill again")
+	assertNotContains(t, strings.ToLower(view), "run clisati again")
 }
 
 func TestChapterDetailKeySequenceFooterOffersRunInCLI(t *testing.T) {

@@ -9,9 +9,9 @@ import (
 	"testing"
 	"testing/fstest"
 
-	"github.com/benabot/cli-drill/internal/chapter"
-	"github.com/benabot/cli-drill/internal/i18n"
-	"github.com/benabot/cli-drill/internal/progress"
+	"github.com/benabot/clisati/internal/chapter"
+	"github.com/benabot/clisati/internal/i18n"
+	"github.com/benabot/clisati/internal/progress"
 )
 
 func TestBilingualCLIReviewVisit(t *testing.T) {

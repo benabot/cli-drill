@@ -7,9 +7,9 @@ import (
 	"io"
 	"strings"
 
-	"github.com/benabot/cli-drill/internal/chapter"
-	"github.com/benabot/cli-drill/internal/exercise"
-	"github.com/benabot/cli-drill/internal/progress"
+	"github.com/benabot/clisati/internal/chapter"
+	"github.com/benabot/clisati/internal/exercise"
+	"github.com/benabot/clisati/internal/progress"
 )
 
 type trainingPass struct {

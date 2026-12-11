@@ -8,9 +8,9 @@ import (
 	"slices"
 	"strings"
 
-	"github.com/benabot/cli-drill/internal/chapter"
-	"github.com/benabot/cli-drill/internal/storage"
-	"github.com/benabot/cli-drill/internal/xdg"
+	"github.com/benabot/clisati/internal/chapter"
+	"github.com/benabot/clisati/internal/storage"
+	"github.com/benabot/clisati/internal/xdg"
 )
 
 type preferences struct {

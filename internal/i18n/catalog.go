@@ -35,7 +35,7 @@ func (c Catalog) Home() HomeText {
 			Shortcuts:     ActionText{"Raccourcis clavier", "Pratiquer les raccourcis avec la capture réelle des touches."},
 			Progress:      ActionText{"Ma progression", "Consulter la progression enregistrée sur cet appareil."},
 			Preferences:   ActionText{"Préférences", "Choisir les modules CLI, la difficulté par défaut et la langue."},
-			Quit:          ActionText{"Quitter", "Fermer cli-drill."},
+			Quit:          ActionText{"Quitter", "Fermer Clisati."},
 		}
 	}
 	return HomeText{
@@ -44,7 +44,7 @@ func (c Catalog) Home() HomeText {
 		Shortcuts:     ActionText{"Keyboard shortcuts", "Practise keyboard shortcuts with real key capture."},
 		Progress:      ActionText{"My progress", "Review local training progress."},
 		Preferences:   ActionText{"Preferences", "Choose CLI modules, a default difficulty and a language."},
-		Quit:          ActionText{"Quit", "Close cli-drill."},
+		Quit:          ActionText{"Quit", "Close Clisati."},
 	}
 }
 

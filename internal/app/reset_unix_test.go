@@ -8,8 +8,6 @@ import (
 	"path/filepath"
 	"strings"
 	"testing"
-
-	"github.com/benabot/cli-drill/internal/xdg"
 )
 
 func TestResetCLIRefusesForeignDataInBothLanguages(t *testing.T) {
@@ -24,9 +22,9 @@ func TestResetCLIRefusesForeignDataInBothLanguages(t *testing.T) {
 			}
 			err := f.command("reset", "--yes", "--progress", foreign).Execute()
 			var status interface{ ExitCode() int }
-			want := "not recognized as CLI-Drill v1 progress"
+			want := "not recognized as JSON v1 progress"
 			if language == "fr" {
-				want = "n’est pas reconnu comme une progression CLI-Drill v1"
+				want = "n’est pas reconnu comme une progression JSON v1"
 			}
 			if !errors.As(err, &status) || status.ExitCode() != 1 || !strings.Contains(err.Error(), want) {
 				t.Errorf("expected localized refusal and code 1: %v", err)
@@ -46,7 +44,7 @@ func TestResetCLIDefaultAndExplicitProgress(t *testing.T) {
 	t.Setenv("XDG_DATA_HOME", t.TempDir())
 	prefs := `{"version":1,"language":"fr","enabled_tools":["git"],"default_difficulty":"advanced"}`
 	f := newCLIFixture(t, prefs)
-	defaultPath := xdg.ProgressFile()
+	defaultPath := testProgressFile()
 	if err := os.MkdirAll(filepath.Dir(defaultPath), 0o700); err != nil {
 		t.Fatal(err)
 	}

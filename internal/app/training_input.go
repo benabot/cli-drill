@@ -9,9 +9,9 @@ import (
 	"time"
 	"unicode/utf8"
 
-	"github.com/benabot/cli-drill/internal/exercise"
-	"github.com/benabot/cli-drill/internal/i18n"
-	"github.com/benabot/cli-drill/internal/terminalinput"
+	"github.com/benabot/clisati/internal/exercise"
+	"github.com/benabot/clisati/internal/i18n"
+	"github.com/benabot/clisati/internal/terminalinput"
 )
 
 var errTextPasteIncomplete = errors.New("incomplete bracketed paste in text input")

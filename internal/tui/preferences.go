@@ -5,9 +5,9 @@ import (
 	"slices"
 	"strings"
 
-	"github.com/benabot/cli-drill/internal/chapter"
-	"github.com/benabot/cli-drill/internal/i18n"
-	"github.com/benabot/cli-drill/internal/storage"
+	"github.com/benabot/clisati/internal/chapter"
+	"github.com/benabot/clisati/internal/i18n"
+	"github.com/benabot/clisati/internal/storage"
 	"github.com/charmbracelet/bubbles/list"
 	tea "github.com/charmbracelet/bubbletea"
 	"github.com/charmbracelet/lipgloss"

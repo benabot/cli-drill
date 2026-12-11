@@ -5,7 +5,7 @@ import (
 	"strings"
 	"unicode/utf8"
 
-	"github.com/benabot/cli-drill/internal/terminalinput"
+	"github.com/benabot/clisati/internal/terminalinput"
 )
 
 // TerminalValue escapes controls in dynamic diagnostics before styling. It

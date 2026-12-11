@@ -1,11 +1,13 @@
-# Backlog — CLI-Drill V2
+# Backlog — Clisati V2
 
-**Mis à jour le 10 décembre 2026.** P3 est clôturée à `93e5760`. P4.1 a été
+**Mis à jour le 11 décembre 2026.** P3 est clôturée à `93e5760`. P4.1 a été
 acceptée, intégrée et publiée sur `dev` à `d366138`. P4.2 a été
 acceptée, intégrée et publiée sur `dev` à `af762ba`. Le correctif de
 reset (S1) a été accepté, intégré et publié sur `dev` à `317d1db`.
 S2 est accepté, intégré et publié sur `dev` à `c4f0135`.
 S3 et S4 sont intégrés et publiés sur `dev` à `e03e9e2` et `dc8a9c7`.
+P4.3.1 est intégrée et publiée à `d2e9ca7`. P4.3.2 est acceptée pour
+intégration dans `dev`.
 [Validation bilingue](docs/P34_BILINGUAL_VALIDATION.md) ·
 [Rapport P4.1](docs/P41_LEGACY_REFERENCES.md) ·
 [Rapport P4.2](docs/P42_RELEASE_CONSISTENCY.md).
@@ -343,7 +345,7 @@ de préparation déjà réalisées.
 | Moment | Travaux et conditions |
 | --- | --- |
 | Préparation commune | Mettre en œuvre la licence MIT choisie et qualifier les cibles de distribution, auditer les références V1, inventorier les textes et concevoir la localisation. |
-| Ordre des prochains lots | Intégrer P4.3.1 après revue, puis appliquer le renommage technique P4.3.2. P4.3 prépare P5 et P6. |
+| Ordre des prochains lots | Intégrer le renommage technique P4.3.2 accepté, puis engager l’identité visuelle en P4.3.3. P4.3 prépare P5 et P6. |
 | Version candidate | P3.4 et P4.2 sont acceptées. Valider le renommage en P4.3, tester les artefacts P5 et vérifier P6 sur les parcours et la version distribués. |
 | Lancement | La release publique bilingue exige traductions et recettes validées, binaires et installateurs vérifiés, README fidèle, Pages et Wiki EN/FR, licence et contribution. Les annonces suivent un essai complet de découverte, d’installation et de première séance. Publication et communication sur autorisation explicite. P7 est optionnel après la première release. |
 
@@ -553,37 +555,41 @@ avant P5. Conserver les dossiers locaux et les worktrees, la configuration
 de développement, l’historique Git, les identifiants pédagogiques et les
 références historiques. Le chantier ShellReflex reste hors périmètre.
 
-- [x] **P4.3.1 — Cadrage et APP-06 livrés localement.** Recherche
+- [x] **P4.3.1 — Cadrage et correction d’APP-06.** Recherche
   préliminaire sur Clisati, inventaire, stratégie de transition et
   correctif XDG validé sur macOS ARM64.
   [Résultats et réserves](docs/CLISATI_TRANSITION.md).
-- [ ] **P4.3.1 — Revue et intégration par le mainteneur.** Arbitrer
-  la stratégie de coexistence proposée. Avant diffusion, approfondir
-  les antériorités dans les territoires et classes pertinents.
-- [ ] **P4.3.2 — Renommage technique.** Passer au module
-  `github.com/benabot/clisati`, au point d’entrée `cmd/clisati/` et à
-  l’exécutable `clisati`. Mettre à jour imports, commandes, aides Cobra,
-  complétion, ressources EN/FR, titres et messages TUI, tests, fixtures,
-  scripts PTY et références applicatives à GitHub. Implémenter et tester
-  la [sélection du répertoire compatible](docs/CLISATI_TRANSITION.md#compatibilite-p432).
-- [ ] **P4.3.3 — Identité visuelle.** Présenter plusieurs propositions de
-  logo ASCII CLISATI au mainteneur. Attendre son approbation explicite avant
-  d’intégrer un logo définitif. Préparer une nouvelle bannière graphique
-  pour le README, cohérente avec la bannière GitHub. Préserver la palette
+- [x] **P4.3.1 — Acceptation, intégration et publication.** Le mainteneur
+  a intégré et publié `dev` à `d2e9ca74d5bfe2f951a0038a77bd9e9140d48918`.
+  La régularisation documentaire est terminée et Go 1.23.0 a été vérifié sur cette base.
+- [ ] Avant diffusion, approfondir les antériorités du nom dans les territoires
+  et classes pertinents.
+- [x] **P4.3.2 — Renommage technique et validation locale.** Le module
+  `github.com/benabot/clisati`, le point d’entrée `cmd/clisati/`, la CLI/TUI
+  EN/FR, les complétions et les scripts PTY utilisent l’identité Clisati.
+  La [sélection du répertoire compatible](docs/CLISATI_TRANSITION.md#compatibilite-p432)
+  passe les tests sur JSON v1 historique. Go 1.23.0 vérifié avant et après.
+  [Validations P4.3.2 et limites](docs/CLISATI_TRANSITION.md#validation-p432).
+- [x] **P4.3.2 — Acceptation par le mainteneur le 11 décembre 2026.**
+  [Décision](docs/DECISIONS.md#acceptation-p432).
+- [ ] **P4.3.2 — Intégration dans `dev` par le mainteneur.**
+- [ ] **P4.3.3 — Identité visuelle.** Le mainteneur et ChatGPT conçoivent
+  et comparent ensemble plusieurs propositions de logo ASCII, de logo graphique
+  et de bannière. Toute intégration graphique définitive requiert leur validation
+  préalable. Préserver la palette
   cyan, menthe et fuchsia. Vérifier la lisibilité à différentes largeurs,
   sur thèmes clairs et sombres, avec et sans couleurs.
 - [ ] **P4.3.4 — Documentation.** Actualiser la documentation active, les
   exemples de commandes, `AGENTS.md` et les skills du projet. Conserver les
   décisions, rapports historiques et usages légitimes du nom CLI-Drill.
-- [ ] **P4.3.5 — Validation.** Exécuter les suites Go complètes, race, vet
+- [ ] **P4.3.5 — Validation de l’ensemble de la transition.** Exécuter les suites Go complètes, race, vet
   et build. Vérifier la CLI EN/FR, la TUI et les scénarios PTY, ainsi que
   la compatibilité des préférences et du JSON v1 de progression. Réserver
   une recette physique ciblée aux cas justifiés par `AGENTS.md`.
 - [x] **P4.3.6 — GitHub.** Le mainteneur a renommé le dépôt en
   [`benabot/clisati`](https://github.com/benabot/clisati), configuré le
   remote SSH `git@github.com:benabot/clisati.git` et vérifié le fetch.
-  Le renommage du module, du binaire, des références applicatives et des
-  bannières reste suivi dans les étapes ci-dessus.
+  La validation de l’identité visuelle définitive reste suivie en P4.3.3.
 
 ## P5 — Distribution multiplateforme
 

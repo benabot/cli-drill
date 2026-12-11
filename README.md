@@ -1,12 +1,6 @@
 <div align="center">
 
-# CLI-Drill
-
-<!-- Keep this anchor without href to prevent GitHub image auto-linking. -->
-<a name="cli-drill-hero">
-  <img src="docs/assets/cli-drill-hero.webp" width="820"
-    alt="Bannière CLI-Drill et menu Browse chapters dans le terminal.">
-</a>
+# Clisati
 
 **Learn the terminal by doing.**
 
@@ -16,27 +10,27 @@
 
 ## Français
 
-CLI-Drill est un entraînement local à la pratique du terminal. Le corpus
+Clisati est un entraînement local à la pratique du terminal. Le corpus
 embarqué propose **446 exercices bilingues dans 13 chapitres**, dont **99 QCM**
 et **18 captures de raccourcis**. Il couvre Unix, l’édition de ligne dans Bash
 et Zsh, Git et des outils CLI optionnels. Les commandes saisies comme réponses
 sont corrigées comme du texte. Le corpus et l’interface suivent la langue choisie.
 
 <a id="installer-cli-drill"></a>
+<a id="installer-clisati"></a>
 
 ### Installation locale
 
 Depuis la racine du dépôt :
 
 ```sh
-go run ./cmd/cli-drill
+go run ./cmd/clisati
 ```
 
-Le module déclare Go 1.23.0. La compilation de cette version candidate a été
-vérifiée avec Go 1.27.5. La première compilation peut nécessiter le téléchargement
+Le module déclare Go 1.23.0. La première compilation peut nécessiter le téléchargement
 des dépendances. Une fois compilé, le programme fonctionne hors ligne avec
 son corpus embarqué. La TUI exige un terminal en entrée et en sortie.
-Pour un entraînement textuel, utiliser `go run ./cmd/cli-drill train`.
+Pour un entraînement textuel, utiliser `go run ./cmd/clisati train`.
 
 <a id="demarrage-rapide"></a>
 
@@ -57,13 +51,13 @@ Entrée. Les collages signalés par le terminal sont ignorés pendant la
 capture de raccourcis. [Limites et comportement](docs/CLIPBOARD_SAFETY.md).
 
 ```sh
-go run ./cmd/cli-drill chapters
-go run ./cmd/cli-drill train
-go run ./cmd/cli-drill train 00-premiers-pas --mode review
-go run ./cmd/cli-drill train 14-recherche-texte-unix --difficulty intermediate --all
-go run ./cmd/cli-drill stats
-go run ./cmd/cli-drill prefs
-go run ./cmd/cli-drill help train
+go run ./cmd/clisati chapters
+go run ./cmd/clisati train
+go run ./cmd/clisati train 00-premiers-pas --mode review
+go run ./cmd/clisati train 14-recherche-texte-unix --difficulty intermediate --all
+go run ./cmd/clisati stats
+go run ./cmd/clisati prefs
+go run ./cmd/clisati help train
 ```
 
 Le format court propose jusqu’à six exercices par lot. Dans ce format,
@@ -91,9 +85,9 @@ Ouvrir **Preferences** (**Préférences**) avec `p` depuis l’accueil,
 modifier le réglage sélectionné avec Entrée et sauvegarder avec `s`.
 
 ```sh
-go run ./cmd/cli-drill prefs --enable fd
-go run ./cmd/cli-drill prefs --language fr
-go run ./cmd/cli-drill prefs --language en
+go run ./cmd/clisati prefs --enable fd
+go run ./cmd/clisati prefs --language fr
+go run ./cmd/clisati prefs --language en
 ```
 
 **My progress** (**Ma progression**) et `stats` montrent les acquis du
@@ -102,16 +96,21 @@ enregistrées dans un JSON v1 commun aux deux langues. Après interruption,
 Apprendre en format court recalcule la sélection depuis les acquis.
 Le curseur, l’ordre et les erreurs de la visite restent en mémoire.
 
-Les fichiers `progress.json` et `preferences.json` résident sous
-`$XDG_DATA_HOME/cli-drill/` si la variable est absolue, ou sous
-`$HOME/.local/share/cli-drill/` si `HOME` est absolu. Sans base valide,
-les opérations nécessitant un emplacement par défaut affichent un diagnostic.
-`--progress` permet toujours de choisir un fichier de progression explicite.
+Clisati conserve `progress.json` et `preferences.json` dans un même dossier.
+La base est `$XDG_DATA_HOME` si la variable contient un chemin absolu,
+ou `$HOME/.local/share` si `HOME` est absolu. Une nouvelle installation
+utilise `clisati/`. Si seul `cli-drill/` existe, Clisati continue de l’utiliser
+sur place. Si les deux dossiers existent, `clisati/` est prioritaire même vide
+et les commandes de stockage affichent un avis. Un emplacement par défaut
+indisponible est signalé. Pour consulter une ancienne progression conservée
+dans `cli-drill/`, lancer `clisati stats --progress /chemin/vers/cli-drill/progress.json`
+avec le chemin correspondant. [Règles de compatibilité](docs/CLISATI_TRANSITION.md#compatibilite-p432).
+
 Les répertoires manquants et les nouveaux fichiers sont créés avec les modes
 `0700` et `0600`. Utiliser un seul
 processus écrivain par fichier. L’entraînement et `reset --yes` ne
 modifient qu’un fichier ordinaire à lien unique reconnu comme progression
-CLI-Drill JSON v1. Une première sauvegarde crée un fichier privé si la
+JSON v1. Une première sauvegarde crée un fichier privé si la
 destination est toujours absente. Un fichier étranger, ambigu, trop
 volumineux ou modifié en cours d’enregistrement reste intact en cas de
 refus. Une cible absente est déjà réinitialisée. Les liens symboliques
@@ -121,7 +120,7 @@ FFS dont le système confirme que les ACL POSIX.1e et NFSv4 sont désactivées.
 
 ## English
 
-CLI-Drill is a local terminal trainer. The built-in corpus offers **446
+Clisati is a local terminal trainer. The built-in corpus offers **446
 bilingual exercises across 13 chapters**, including **99 multiple-choice
 questions** and **18 live shortcut exercises**. It covers Unix, Bash and Zsh
 line editing, Git and optional CLI tools. Submitted commands are checked as
@@ -132,13 +131,12 @@ text. The interface and lessons follow the selected language.
 From the repository root:
 
 ```sh
-go run ./cmd/cli-drill
+go run ./cmd/clisati
 ```
 
-The module declares Go 1.23.0. This release candidate was built with Go 1.27.5.
-The first build may need to download dependencies. Once built, the program
-runs offline with its built-in corpus. The TUI requires a terminal for both
-input and output. For text training, run `go run ./cmd/cli-drill train`.
+The module declares Go 1.23.0. The first build may need to download dependencies.
+Once built, the program runs offline with its built-in corpus. The TUI requires a terminal for both
+input and output. For text training, run `go run ./cmd/clisati train`.
 
 ### Quick start
 
@@ -156,13 +154,13 @@ terminal are ignored during shortcut capture.
 [Behaviour and limits](docs/CLIPBOARD_SAFETY.md).
 
 ```sh
-go run ./cmd/cli-drill chapters
-go run ./cmd/cli-drill train
-go run ./cmd/cli-drill train 00-premiers-pas --mode review
-go run ./cmd/cli-drill train 14-recherche-texte-unix --difficulty intermediate --all
-go run ./cmd/cli-drill stats
-go run ./cmd/cli-drill prefs
-go run ./cmd/cli-drill help train
+go run ./cmd/clisati chapters
+go run ./cmd/clisati train
+go run ./cmd/clisati train 00-premiers-pas --mode review
+go run ./cmd/clisati train 14-recherche-texte-unix --difficulty intermediate --all
+go run ./cmd/clisati stats
+go run ./cmd/clisati prefs
+go run ./cmd/clisati help train
 ```
 
 The short format contains up to six exercises per batch. In this format,
@@ -189,9 +187,9 @@ and can be enabled without installing the tools they teach. Open **Preferences**
 setting and save with `s`.
 
 ```sh
-go run ./cmd/cli-drill prefs --enable fd
-go run ./cmd/cli-drill prefs --language fr
-go run ./cmd/cli-drill prefs --language en
+go run ./cmd/clisati prefs --enable fd
+go run ./cmd/clisati prefs --language fr
+go run ./cmd/clisati prefs --language en
 ```
 
 **My progress** (**Ma progression**) and `stats` show progress for the active
@@ -200,14 +198,20 @@ by both languages. After you exit, the next short Learn visit uses your saved
 progress to select exercises afresh. The visit cursor, order and mistakes stay
 in memory.
 
-The `progress.json` and `preferences.json` files live in
-`$XDG_DATA_HOME/cli-drill/` when the variable is absolute, or in
-`$HOME/.local/share/cli-drill/` when `HOME` is absolute. Commands that need a
-default path report an error if neither base is valid. Use `--progress`
-to select an explicit progress file. Missing directories and new files are
-created with modes `0700` and `0600`. Use one writer per file.
+Clisati keeps `progress.json` and `preferences.json` in one directory.
+It uses `$XDG_DATA_HOME` as the base when it contains an absolute path,
+or `$HOME/.local/share` when `HOME` is absolute. New installations use `clisati/`.
+If only `cli-drill/` exists, Clisati continues to use it in place. If both
+directories exist, `clisati/` takes priority even when empty, and commands
+that use storage print a notice. An unavailable default location is reported.
+To view your old progress in `cli-drill/`, run
+`clisati stats --progress /path/to/cli-drill/progress.json` with the actual path.
+[Compatibility rules](docs/CLISATI_TRANSITION.md#compatibilite-p432).
+
+Missing directories and new files are created with modes `0700` and `0600`.
+Use one writer per file.
 Training and `reset --yes` only change a regular file with one link that is
-recognized as CLI-Drill JSON v1 progress. The first save creates a private
+recognized as JSON v1 progress. The first save creates a private
 file if the destination is still absent. A refused save leaves foreign,
 ambiguous, oversized or concurrently changed data intact. Missing progress
 is already reset. Reads refuse final symbolic links. Preferences use their
@@ -220,6 +224,7 @@ system confirms that both POSIX.1e and NFSv4 ACLs are disabled.
 ## Développement / Development
 
 ```sh
+go build -mod=readonly ./...
 go test -count=1 ./...
 go test -race -count=1 ./...
 go vet ./...

@@ -10,11 +10,11 @@ import (
 	"strings"
 	"testing"
 
-	"github.com/benabot/cli-drill/internal/chapter"
-	"github.com/benabot/cli-drill/internal/exercise"
-	"github.com/benabot/cli-drill/internal/i18n"
-	"github.com/benabot/cli-drill/internal/progress"
-	"github.com/benabot/cli-drill/internal/tui"
+	"github.com/benabot/clisati/internal/chapter"
+	"github.com/benabot/clisati/internal/exercise"
+	"github.com/benabot/clisati/internal/i18n"
+	"github.com/benabot/clisati/internal/progress"
+	"github.com/benabot/clisati/internal/tui"
 )
 
 func TestTUILanguageStoragePreservesPreferencesAndProgress(t *testing.T) {
@@ -28,7 +28,7 @@ func TestTUILanguageStoragePreservesPreferencesAndProgress(t *testing.T) {
 	if err := os.WriteFile(history, []byte(cliHistory), 0600); err != nil {
 		t.Fatal(err)
 	}
-	ui := tuiOptions(nil, history, path)
+	ui := tuiOptions(nil, Options{ProgressPath: history, PreferencesPath: path})
 	tools, level, language, err := ui.LoadPreferences()
 	if err != nil || language != "" {
 		t.Fatalf("old preference: %q %v", language, err)

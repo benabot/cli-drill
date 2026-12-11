@@ -27,9 +27,9 @@ from capture_pty import Capture
 
 @contextlib.contextmanager
 def session(binary, language, color):
-    with tempfile.TemporaryDirectory(prefix="cli-drill-render-data-") as temp:
+    with tempfile.TemporaryDirectory(prefix="clisati-render-data-") as temp:
         root = Path(temp)
-        preferences = root / "cli-drill" / "preferences.json"
+        preferences = root / "clisati" / "preferences.json"
         preferences.parent.mkdir()
         preferences.write_text(json.dumps({"version": 1, "language": language}))
         saved = preferences.read_bytes()
@@ -141,7 +141,7 @@ def main():
     parser.add_argument("--artifacts", type=Path)
     parser.add_argument("--language", action="append", choices=("en", "fr"))
     args = parser.parse_args()
-    artifacts = args.artifacts or Path(tempfile.mkdtemp(prefix="cli-drill-render-frames-"))
+    artifacts = args.artifacts or Path(tempfile.mkdtemp(prefix="clisati-render-frames-"))
     artifacts.mkdir(parents=True, exist_ok=True)
     records = []
     for language in args.language or ("en", "fr"):

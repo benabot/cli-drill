@@ -5,12 +5,12 @@ text:
   en:
     title: "Navigating with CLI tools"
     description: >-
-      These third-party tools are optional for training in CLI-Drill. Each scenario states what is
+      These third-party tools are optional for training in Clisati. Each scenario states what is
       already set up. You can assume only the aliases mentioned in the exercise.
   fr:
     title: "Navigation avec les outils CLI"
     description: >-
-      Outils tiers, non requis pour s’entraîner dans CLI-Drill. Chaque situation fournit ses
+      Outils tiers, non requis pour s’entraîner dans Clisati. Chaque situation fournit ses
       préconditions ; aucun alias personnel n’est supposé.
 items:
   - id: "zoxide-docs-command"

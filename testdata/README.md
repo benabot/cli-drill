@@ -15,8 +15,8 @@ Depuis la racine du dépôt, avec Go et Python 3 sur Unix :
 
 ```sh
 p26_dir="$(mktemp -d)"
-go build -o "$p26_dir/cli-drill" ./cmd/cli-drill
-python3 testdata/capture_pty.py "$p26_dir/cli-drill"
+go build -o "$p26_dir/clisati" ./cmd/clisati
+python3 testdata/capture_pty.py "$p26_dir/clisati"
 ```
 
 Le script crée une progression temporaire par essai. Il injecte des octets,

@@ -5,8 +5,8 @@ import (
 	"fmt"
 	"os"
 
-	"github.com/benabot/cli-drill/internal/storage"
-	"github.com/benabot/cli-drill/internal/xdg"
+	"github.com/benabot/clisati/internal/storage"
+	"github.com/benabot/clisati/internal/xdg"
 )
 
 // StorageCause translates stable refusal categories without rendering file
@@ -16,6 +16,13 @@ func (c Catalog) StorageCause(err error) string {
 		return c.StoragePath(path.Path, path.Err)
 	}
 	return c.storageCause(err, false)
+}
+
+func (c Catalog) DataDirectoriesCoexist(current, legacy string) string {
+	if c.french {
+		return fmt.Sprintf("Clisati utilise %q par défaut. Le dossier historique %q existe aussi. Pour consulter son historique, indique son fichier progress.json avec --progress.", current, legacy)
+	}
+	return fmt.Sprintf("Clisati uses %q by default. The historical directory %q also exists. To view its history, pass its progress.json file with --progress.", current, legacy)
 }
 
 func (c Catalog) storageCause(err error, filesystem bool) string {
@@ -62,6 +69,21 @@ func (c Catalog) storageCause(err error, filesystem bool) string {
 			return "définis XDG_DATA_HOME ou HOME sur un chemin absolu"
 		}
 		return "set XDG_DATA_HOME or HOME to an absolute path"
+	case errors.Is(err, xdg.ErrDataDirectory):
+		if c.french {
+			return "un répertoire de données est requis"
+		}
+		return "expected a data directory"
+	case errors.Is(err, xdg.ErrBrokenDataLink):
+		if c.french {
+			return "la cible du lien symbolique du répertoire de données est introuvable"
+		}
+		return "data directory symlink target does not exist"
+	case errors.Is(err, xdg.ErrSharedDataDirectory):
+		if c.french {
+			return "clisati et cli-drill désignent le même répertoire de données"
+		}
+		return "clisati and cli-drill refer to the same data directory"
 	case errors.Is(err, storage.ErrCounterLimit):
 		if c.french {
 			return "le compteur de tentatives du chapitre a atteint sa limite"

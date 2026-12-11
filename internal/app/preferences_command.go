@@ -4,9 +4,9 @@ import (
 	"fmt"
 	"slices"
 
-	"github.com/benabot/cli-drill/internal/chapter"
-	"github.com/benabot/cli-drill/internal/i18n"
-	"github.com/benabot/cli-drill/internal/storage"
+	"github.com/benabot/clisati/internal/chapter"
+	"github.com/benabot/clisati/internal/i18n"
+	"github.com/benabot/clisati/internal/storage"
 	"github.com/spf13/cobra"
 )
 

@@ -10,10 +10,9 @@ import (
 	"testing"
 	"testing/fstest"
 
-	"github.com/benabot/cli-drill/data"
-	"github.com/benabot/cli-drill/internal/progress"
-	"github.com/benabot/cli-drill/internal/tui"
-	"github.com/benabot/cli-drill/internal/xdg"
+	"github.com/benabot/clisati/data"
+	"github.com/benabot/clisati/internal/progress"
+	"github.com/benabot/clisati/internal/tui"
 	"github.com/charmbracelet/lipgloss"
 )
 
@@ -177,7 +176,7 @@ func TestEmbeddedChapterLoadingPreservesLegacyData(t *testing.T) {
 		filepath.Join(legacyConfigRoot(t), "chapters", "user.yaml"): strings.ReplaceAll(
 			embeddedTestChapter("User only", "echo user"), "id: embedded", "id: user-only"),
 		filepath.Join(legacyConfigRoot(t), "config.toml"): "# Existing config must not be rewritten\nshell = \"zsh\"\n",
-		xdg.ProgressFile(): `{"version":1,"completed_exercises":["embedded/pwd","user-only/old"],"chapter_scores":{"embedded":{"attempts":3,"correct":1},"user-only":{"attempts":4,"correct":2}},"last_session":"2026-06-06T12:00:00Z","streak":0}`,
+		testProgressFile(): `{"version":1,"completed_exercises":["embedded/pwd","user-only/old"],"chapter_scores":{"embedded":{"attempts":3,"correct":1},"user-only":{"attempts":4,"correct":2}},"last_session":"2026-06-06T12:00:00Z","streak":0}`,
 	}
 	for path, content := range files {
 		writeAppTestFile(t, filepath.Dir(path), filepath.Base(path), content)

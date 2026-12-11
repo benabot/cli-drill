@@ -3,7 +3,7 @@ package chapter
 import (
 	"testing"
 
-	"github.com/benabot/cli-drill/data"
+	"github.com/benabot/clisati/data"
 )
 
 // TestV2Corpus covers declared variants. These cases check the intended

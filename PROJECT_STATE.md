@@ -1,4 +1,4 @@
-# État du projet — CLI-Drill
+# État du projet — Clisati
 
 **État constaté le 10 décembre 2026. P3 est clôturée.** Le mainteneur a
 accepté le corpus bilingue P3.3, la validation automatisée P3.4 et leurs
@@ -153,23 +153,35 @@ confirmé par le mainteneur. Les chemins locaux
 `/Users/benoitabot/Sites/cli-drill-shellreflex-docs` sont conservés avec
 leurs worktrees, leurs configurations de développement et l’historique Git.
 
-Le logiciel s’appelle encore CLI-Drill. Le binaire `cli-drill`, le module
-`github.com/benabot/cli-drill`, le point d’entrée `cmd/cli-drill/`, les
-ressources EN/FR et les bannières sont ceux de la version revue.
-
-P4.3.1 est livrée localement sur `fix/p431-clisati-foundations`. APP-06
-est corrigé sur les chemins `cli-drill/`. Les emplacements par défaut
+Le mainteneur a accepté P4.3.1, l’a intégrée et publiée sur `dev` à
+`d2e9ca74d5bfe2f951a0038a77bd9e9140d48918`. APP-06 est corrigé sur les
+chemins historiques `cli-drill/`. Les emplacements par défaut
 exigent une base absolue, et les parents manquants et nouveaux fichiers
 ordinaires utilisent respectivement les modes `0700` et `0600`. La recette
 TDD et les contrôles Go ont réussi sur macOS ARM64. La recherche de nom
 reste préliminaire, avec une réserve sur DATA INPI et la recherche en
-similarité. La politique de coexistence proposée pour P4.3.2 préserve
-les deux fichiers JSON v1 et les identifiants pédagogiques.
+similarité avant diffusion publique.
 
-Après revue et intégration de P4.3.1, P4.3.2 appliquera le renommage
-technique et la sélection du dossier de données. P5 et P6 suivront
-sous l’identité Clisati.
-[Rapport P4.3.1](docs/CLISATI_TRANSITION.md) ·
+Compatibilité de la base `d2e9ca7` vérifiée avant le renommage, avec
+Go 1.23.0 sur macOS ARM64. Les tests sans cache et le build `-mod=readonly`
+ont réussi. [Validation P4.3.1](docs/CLISATI_TRANSITION.md#validation-p431).
+
+Le 11 décembre 2026, le mainteneur a accepté P4.3.2 pour intégration dans
+`dev`. Le lot est local sur `refactor/p432-clisati-rename`, à partir de
+`d2e9ca7`. La régularisation documentaire de P4.3.1 est terminée. Le module est
+`github.com/benabot/clisati`, le point d’entrée `cmd/clisati/` et la
+commande `clisati`. Les surfaces EN/FR et les quatre complétions utilisent
+le nouveau nom. La TUI affiche le titre provisoire Clisati dans la palette
+existante. Les deux fichiers JSON v1 partagent le dossier XDG sélectionné
+au démarrage. `clisati/` est prioritaire. `cli-drill/` reste utilisé sur
+place s’il est seul. Les identifiants pédagogiques sont conservés.
+
+Le mainteneur a accepté les validations automatisées et leurs limites.
+Go 1.23.0 a été vérifié avant et après le renommage, avec une validation
+native limitée à macOS ARM64. Les complétions Fish et PowerShell ont été
+vérifiées à la génération. La prochaine mission est P4.3.3, consacrée à
+l’identité visuelle, après l’intégration de P4.3.2 dans `dev`.
+[Acceptation P4.3.2](docs/DECISIONS.md#acceptation-p432) ·
 [Étapes P4.3](TODO.md#p43--renommage-et-identité-clisati).
 
 ## Historique des jalons P0 à P2
@@ -200,9 +212,9 @@ sur `feat/cli-preferences`. Après six tests manuels validés le 9 novembre
 
 ## Implémentation actuelle
 
-L'interface présente CLI-Drill comme un outil d'entraînement local au terminal.
+L’interface présente Clisati comme un outil d’entraînement local au terminal.
 
-- Module Go à la racine ; point d'entrée `cmd/cli-drill/`.
+- Module `github.com/benabot/clisati` à la racine et point d’entrée `cmd/clisati/`.
 - Le corpus publié depuis `ef5d6ba` compte
   446 exercices dans 13 chapitres, avec 149 Beginner, 169 Intermediate et
   128 Advanced. [Rapports par jalon](docs/CURRICULUM.md#enrichissement-par-lots)

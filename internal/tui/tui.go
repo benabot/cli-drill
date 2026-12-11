@@ -6,12 +6,12 @@ import (
 	"os"
 	"strings"
 
-	"github.com/benabot/cli-drill/internal/chapter"
-	"github.com/benabot/cli-drill/internal/exercise"
-	"github.com/benabot/cli-drill/internal/i18n"
-	"github.com/benabot/cli-drill/internal/progress"
-	"github.com/benabot/cli-drill/internal/storage"
-	"github.com/benabot/cli-drill/internal/terminalinput"
+	"github.com/benabot/clisati/internal/chapter"
+	"github.com/benabot/clisati/internal/exercise"
+	"github.com/benabot/clisati/internal/i18n"
+	"github.com/benabot/clisati/internal/progress"
+	"github.com/benabot/clisati/internal/storage"
+	"github.com/benabot/clisati/internal/terminalinput"
 	"github.com/charmbracelet/bubbles/list"
 	"github.com/charmbracelet/bubbles/textinput"
 	tea "github.com/charmbracelet/bubbletea"
@@ -49,14 +49,6 @@ const (
 	answerCorrect
 	answerIncorrect
 )
-
-var homeASCIIBanner = []string{
-	"   ____ _     ___               _      _ _ _",
-	"  / ___| |   |_ _|           __| |_ __(_) | |",
-	" | |   | |    | |   _____   / _` | '__| | | |",
-	" | |___| |___ | |  |_____| | (_| | |  | | | |",
-	"  \\____|_____|___|          \\__,_|_|  |_|_|_|",
-}
 
 type footerContext int
 
@@ -670,30 +662,11 @@ func (m model) homeView() string {
 
 func (m model) homeHeader() string {
 	styles := newTUIStyles()
-	bannerWidth := m.contentWidth()
-	if m.height > 0 && m.height < 22 {
-		bannerWidth = 1
-	}
-	lines := []string{renderHomeBanner(bannerWidth, styles), styles.Subtitle.Render(m.messages.UI().Tagline)}
+	lines := []string{styles.AppTitle.Render("Clisati"), styles.Subtitle.Render(m.messages.UI().Tagline)}
 	if m.height == 0 || m.height >= 20 {
 		lines = append(lines, m.separator())
 	}
 	return strings.Join(lines, "\n")
-}
-
-func renderHomeBanner(width int, styles tuiStyleSet) string {
-	if width > 0 && width < homeBannerWidth() {
-		return styles.AppTitle.Render("cli-drill")
-	}
-	return styles.AppTitle.Render(strings.Join(homeASCIIBanner, "\n"))
-}
-
-func homeBannerWidth() int {
-	width := 0
-	for _, line := range homeASCIIBanner {
-		width = max(width, lipgloss.Width(line))
-	}
-	return width
 }
 
 func (m model) chaptersView() string {

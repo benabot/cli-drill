@@ -1,4 +1,4 @@
-# CLI-Drill — Référentiel pédagogique P2.5
+# Clisati — Référentiel pédagogique P2.5
 
 Le cadrage du 11 novembre 2026 retient **30 exercices comme minimum indicatif**
 pour un chapitre général. Un chapitre peut dépasser ce repère si chaque ajout
@@ -195,7 +195,7 @@ trouver et lire le bon passage sans modifier le fichier.
 **Progression guidée.** Apprendre d'abord les gestes de Nano. Le module
 Micro reprend ces gestes dans un second contexte et aborde des fonctions
 d'édition supplémentaires. Le socle Nano suppose un exécutable disponible
-sur la machine pour une pratique hors de CLI-Drill. Les raccourcis dans
+sur la machine pour une pratique hors de Clisati. Les raccourcis dans
 ce chapitre sont des réponses textuelles.
 
 | Niveau | Compétences à ajouter | Références |
@@ -388,7 +388,7 @@ des mots simples et des pipes simples. Les guillemets, échappements,
 expansions et autres opérateurs demandent des variantes explicites. Pour les
 diagnostics, employer une réponse courte ou un QCM à partir d'un état fourni.
 Chaque exercice doit rester autonome, même au sein d'un lot. Les situations
-qui modifient des fichiers ou des processus restent fictives dans CLI-Drill.
+qui modifient des fichiers ou des processus restent fictives dans Clisati.
 [Correcteur](../internal/exercise/exercise.go) · [Formats et sélection de la correction](../internal/chapter/chapter.go)
 
 #### Audit du chapitre 00

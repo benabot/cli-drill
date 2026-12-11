@@ -8,10 +8,10 @@ import (
 	"strings"
 	"unicode/utf8"
 
-	"github.com/benabot/cli-drill/internal/i18n"
-	"github.com/benabot/cli-drill/internal/progress"
-	"github.com/benabot/cli-drill/internal/storage"
-	"github.com/benabot/cli-drill/internal/terminalinput"
+	"github.com/benabot/clisati/internal/i18n"
+	"github.com/benabot/clisati/internal/progress"
+	"github.com/benabot/clisati/internal/storage"
+	"github.com/benabot/clisati/internal/terminalinput"
 	"github.com/spf13/cobra"
 )
 
@@ -50,17 +50,14 @@ func (opts Options) diagnostic(kind i18n.Diagnostic, value, context string, caus
 // NewRootCommandWithPreferences reads the explicit or default preferences.
 // Use this entry point before Cobra parses arguments or renders help.
 func NewRootCommandWithPreferences(defaults Options) *cobra.Command {
-	defaults.PreferencesPath = preferencePath(defaults)
-	state, err := loadPreferences(defaults.PreferencesPath)
-	defaults.initialPreferences, defaults.preferencesError = &state, err
-	defaults.Messages = i18n.New(state.effectiveLanguage())
+	defaults.loadInitialPreferences()
 	return newRootCommand(defaults)
 }
 
 func configureCLI(root *cobra.Command, opts *Options) {
 	text := opts.Messages.CLI()
 	specs := map[string]i18n.CommandText{
-		"cli-drill": text.Root, "chapters": text.Chapters, "train": text.Train,
+		root.Name(): text.Root, "chapters": text.Chapters, "train": text.Train,
 		"stats": text.Stats, "reset": text.Reset, "prefs": text.Prefs,
 	}
 	root.SetErrPrefix(opts.Messages.ErrorPrefix())

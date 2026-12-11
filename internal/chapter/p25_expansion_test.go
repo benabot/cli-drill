@@ -4,7 +4,7 @@ import (
 	"slices"
 	"testing"
 
-	"github.com/benabot/cli-drill/data"
+	"github.com/benabot/clisati/data"
 )
 
 type expansionCase struct {
@@ -62,7 +62,7 @@ func TestP25Milestone1Exercises(t *testing.T) {
 		{"11-flux-shell/printf-diagnostic-stderr", "intermediate", []string{}, "printf '%s\\n' 'Source absente' >&2", "printf '%s\\n' 'Source absente'"},
 		{"11-flux-shell/tail-follow-rotated-log", "intermediate", []string{}, "tail -F service.log", "tail -f service.log"},
 		{"11-flux-shell/pipefail-head-sigpipe", "advanced", []string{}, "Le producteur a tenté d’écrire dans un tube sans lecteur.", "head a échoué malgré son statut zéro."},
-		{"12-fichiers-permissions/mktemp-work-directory", "intermediate", []string{}, "mktemp -d /tmp/cli-drill.XXXXXX", "mktemp /tmp/cli-drill.XXXXXX"},
+		{"12-fichiers-permissions/mktemp-work-directory", "intermediate", []string{}, "mktemp -d /tmp/clisati.XXXXXX", "mktemp /tmp/clisati.XXXXXX"},
 		{"12-fichiers-permissions/ls-compare-file-inodes", "intermediate", []string{}, "ls -i brouillon.txt note.txt", "ls -l brouillon.txt note.txt"},
 		{"12-fichiers-permissions/rename-destination-write", "advanced", []string{}, "L’écriture dans le dossier de destination.", "L’écriture dans le contenu du fichier."},
 		{"12-fichiers-permissions/mv-macos-no-clobber", "intermediate", []string{}, "mv -n brouillon.txt rapport.txt", "mv -i brouillon.txt rapport.txt"},

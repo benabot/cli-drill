@@ -9,14 +9,13 @@ import (
 	"strings"
 	"testing"
 
-	"github.com/benabot/cli-drill/data"
-	"github.com/benabot/cli-drill/internal/chapter"
-	"github.com/benabot/cli-drill/internal/storage"
-	"github.com/benabot/cli-drill/internal/xdg"
+	"github.com/benabot/clisati/data"
+	"github.com/benabot/clisati/internal/chapter"
+	"github.com/benabot/clisati/internal/storage"
 )
 
 func TestPreferencesLoadAndExplicitSave(t *testing.T) {
-	path := filepath.Join(t.TempDir(), "cli-drill", "preferences.json")
+	path := filepath.Join(t.TempDir(), "clisati", "preferences.json")
 	initial, err := loadPreferences(path)
 	if err != nil || initial.Version != 1 || !slices.Equal(initial.EnabledTools, []string{"git"}) ||
 		initial.DefaultDifficulty != chapter.DifficultyBeginner || initial.Language != "" || initial.effectiveLanguage() != "en" {
@@ -86,7 +85,7 @@ func TestPreferencesOptionalFieldsAndInvalidFiles(t *testing.T) {
 
 func TestPreferencesCLIAndProgressIsolation(t *testing.T) {
 	isolateChapterHome(t)
-	path := xdg.PreferencesFile()
+	path := testPreferencesFile()
 	override := filepath.Join(t.TempDir(), "override.json")
 	run := func(args ...string) (string, error) {
 		return runPreferencesCLI(t, append([]string{"--progress", override}, args...)...)
@@ -99,14 +98,14 @@ func TestPreferencesCLIAndProgressIsolation(t *testing.T) {
 	if out, err := run("prefs", "--disable", "fd"); err != nil || !strings.Contains(out, "Preferences unchanged.") {
 		t.Fatalf("no-op mutation: %q (%v)", out, err)
 	}
-	for _, filename := range []string{path, override, xdg.ProgressFile()} {
+	for _, filename := range []string{path, override, testProgressFile()} {
 		if _, err := os.Stat(filename); !errors.Is(err, os.ErrNotExist) {
 			t.Fatalf("consultation created %s (%v)", filename, err)
 		}
 	}
 
 	history := []byte(`{"version":1,"completed_exercises":["old/item"],"chapter_scores":{"old":{"attempts":2,"correct":1}},"last_session":null,"streak":0}`)
-	for _, filename := range []string{override, xdg.ProgressFile()} {
+	for _, filename := range []string{override, testProgressFile()} {
 		writeAppTestFile(t, filepath.Dir(filename), filepath.Base(filename), string(history))
 	}
 	writeAppTestFile(t, filepath.Dir(path), filepath.Base(path), `{"version":1,"enabled_tools":["retired-cli"]}`)
@@ -156,14 +155,14 @@ func TestPreferencesCLIAndProgressIsolation(t *testing.T) {
 		t.Fatalf("historical progress unreadable: %q (%v)", out, err)
 	}
 	assertPreferencesBytes(t, override, history)
-	assertPreferencesBytes(t, xdg.ProgressFile(), history)
+	assertPreferencesBytes(t, testProgressFile(), history)
 	if out, err := run("reset", "--yes"); err != nil {
 		t.Fatalf("reset: %q (%v)", out, err)
 	}
 	if _, err := os.Stat(override); !errors.Is(err, os.ErrNotExist) {
 		t.Fatalf("reset did not remove override: %v", err)
 	}
-	assertPreferencesBytes(t, xdg.ProgressFile(), history)
+	assertPreferencesBytes(t, testProgressFile(), history)
 	assertPreferencesBytes(t, path, saved)
 	for filename, original := range legacy {
 		assertPreferencesBytes(t, filename, []byte(original))
@@ -175,7 +174,7 @@ func TestPreferencesLanguageCLI(t *testing.T) {
 	t.Setenv("LANG", "fr_FR.UTF-8")
 	t.Setenv("LC_ALL", "fr_FR.UTF-8")
 	t.Setenv("LC_MESSAGES", "fr_FR.UTF-8")
-	path, progress := xdg.PreferencesFile(), xdg.ProgressFile()
+	path, progress := testPreferencesFile(), testProgressFile()
 
 	if out, err := runPreferencesCLI(t, "prefs", "--language", "fr", "--help"); err != nil || !strings.Contains(out, "--language") {
 		t.Fatalf("help: %q (%v)", out, err)
@@ -268,7 +267,7 @@ func TestPreferencesLanguageCLI(t *testing.T) {
 
 func TestPreferencesLanguageCLIRejectsInvalidChanges(t *testing.T) {
 	isolateChapterHome(t)
-	path := xdg.PreferencesFile()
+	path := testPreferencesFile()
 	original := []byte(`{"version":1,"language":"fr"}`)
 	writeAppTestFile(t, filepath.Dir(path), filepath.Base(path), string(original))
 	for _, tc := range []struct {
@@ -328,7 +327,7 @@ func TestPreferencesLanguageCLIPermissions(t *testing.T) {
 	} {
 		t.Run(tc.name, func(t *testing.T) {
 			isolateChapterHome(t)
-			path := xdg.PreferencesFile()
+			path := testPreferencesFile()
 			original := []byte(`{"version":1,"language":"en"}`)
 			writeAppTestFile(t, filepath.Dir(path), filepath.Base(path), string(original))
 			if err := os.Chmod(path, tc.mode); err != nil {
@@ -361,7 +360,7 @@ func TestPreferencesLanguageCLIPermissions(t *testing.T) {
 
 func TestProgressOverrideRejectsPreferencesAndAliases(t *testing.T) {
 	isolateChapterHome(t)
-	path := xdg.PreferencesFile()
+	path := testPreferencesFile()
 	parent := filepath.Dir(path)
 	if err := os.MkdirAll(parent, 0o700); err != nil {
 		t.Fatal(err)
@@ -398,7 +397,7 @@ func TestProgressOverrideRejectsPreferencesAndAliases(t *testing.T) {
 
 func TestPreferencesCLIReportsUnusableStorage(t *testing.T) {
 	isolateChapterHome(t)
-	path := xdg.PreferencesFile()
+	path := testPreferencesFile()
 	contents := `{"version":2}`
 	writeAppTestFile(t, filepath.Dir(path), filepath.Base(path), contents)
 	out, err := runPreferencesCLI(t, "prefs")
@@ -418,7 +417,7 @@ func TestPreferencesCLIReportsUnusableStorage(t *testing.T) {
 	}
 	t.Setenv("XDG_DATA_HOME", filepath.Dir(blocked))
 	out, err = runPreferencesCLI(t, "prefs", "--enable", "fd")
-	if err == nil || !strings.Contains(err.Error(), "expected a regular file") || strings.Contains(out, "Preferences saved.") {
+	if err == nil || !strings.Contains(err.Error(), "data directory symlink target does not exist") || strings.Contains(out, "Preferences saved.") {
 		t.Fatalf("failed write: %q (%v)", out, err)
 	}
 	if _, err := os.Stat(blocked); !errors.Is(err, os.ErrNotExist) {
@@ -429,7 +428,7 @@ func TestPreferencesCLIReportsUnusableStorage(t *testing.T) {
 func runPreferencesCLI(t *testing.T, args ...string) (string, error) {
 	t.Helper()
 	var out bytes.Buffer
-	cmd := NewRootCommandWithPreferences(Options{DefaultFS: data.Chapters(), PreferencesPath: xdg.PreferencesFile()})
+	cmd := NewRootCommandWithPreferences(Options{DefaultFS: data.Chapters()})
 	cmd.SetIn(strings.NewReader(""))
 	cmd.SetOut(&out)
 	cmd.SetErr(&out)

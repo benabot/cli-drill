@@ -128,17 +128,17 @@ items:
     tools: ["rg", "fzf"]
     answer:
       scope: "shared"
-      primary: "rg cli-drill docs | fzf"
-      accepted: ["rg \"cli-drill\" docs | fzf"]
+      primary: "rg clisati docs | fzf"
+      accepted: ["rg \"clisati\" docs | fzf"]
     text:
       en:
-        prompt: "Find cli-drill in the text files under docs and select one line interactively in the same pipeline."
+        prompt: "Find clisati in the text files under docs and select one line interactively in the same pipeline."
         explanation: >-
           Passing docs limits the rg search to that directory. fzf prints the selected line with the path
           provided by the search.
       fr:
         prompt: |-
-          Cherche cli-drill dans les fichiers texte de docs et sélectionne
+          Cherche clisati dans les fichiers texte de docs et sélectionne
           une ligne interactivement dans le même pipeline.
         explanation: |-
           docs borne la recherche de rg à ce dossier. fzf affiche la

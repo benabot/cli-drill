@@ -10,10 +10,9 @@ import (
 	"strings"
 	"testing"
 
-	"github.com/benabot/cli-drill/data"
-	"github.com/benabot/cli-drill/internal/chapter"
-	"github.com/benabot/cli-drill/internal/progress"
-	"github.com/benabot/cli-drill/internal/xdg"
+	"github.com/benabot/clisati/data"
+	"github.com/benabot/clisati/internal/chapter"
+	"github.com/benabot/clisati/internal/progress"
 )
 
 func TestDefaultTrainingUsesUnixFoundationsWithoutExecutingAnswers(t *testing.T) {
@@ -85,7 +84,7 @@ func TestUnixStreamsRecordWithoutRunningRedirections(t *testing.T) {
 	dir := useTemporaryTrainingDirectory(t)
 	path := filepath.Join(dir, "progress.json")
 	writeAppTestFileContent(t, path, recordingHistory)
-	prefs := writeAppTestFileContent(t, xdg.PreferencesFile(), `{"version":1,"enabled_tools":[],"default_difficulty":"beginner"}`)
+	prefs := writeAppTestFileContent(t, testPreferencesFile(), `{"version":1,"enabled_tools":[],"default_difficulty":"beginner"}`)
 	inventory := writeAppTestFileContent(t, "inventaire.txt", "inventaire précédent\n")
 	journal := writeAppTestFileContent(t, "journal.txt", "entrée précédente\n")
 	writeAppTestFileContent(t, "note.txt", "nouvelle entrée\n")
@@ -99,7 +98,7 @@ func TestUnixStreamsRecordWithoutRunningRedirections(t *testing.T) {
 	if state.Version != 1 {
 		t.Fatalf("unexpected progress version: %d", state.Version)
 	}
-	assertPreferencesBytes(t, xdg.PreferencesFile(), prefs)
+	assertPreferencesBytes(t, testPreferencesFile(), prefs)
 	assertPreferencesBytes(t, "inventaire.txt", inventory)
 	assertPreferencesBytes(t, "journal.txt", journal)
 }
@@ -170,7 +169,7 @@ func checkCurrentTextCorpusProgress(t *testing.T, language string) {
 	if err != nil {
 		t.Fatal(err)
 	}
-	writeAppTestFileContent(t, xdg.PreferencesFile(), string(dataJSON))
+	writeAppTestFileContent(t, testPreferencesFile(), string(dataJSON))
 	for _, ch := range chapters {
 		if ch.HasKeyExercises() {
 			continue

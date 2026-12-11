@@ -6,7 +6,7 @@ import (
 	"strings"
 	"testing"
 
-	"github.com/benabot/cli-drill/internal/exercise"
+	"github.com/benabot/clisati/internal/exercise"
 )
 
 func TestLoadHistoricalCorpus(t *testing.T) {

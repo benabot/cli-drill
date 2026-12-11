@@ -9,10 +9,9 @@ import (
 	"strings"
 	"testing"
 
-	"github.com/benabot/cli-drill/data"
-	"github.com/benabot/cli-drill/internal/chapter"
-	"github.com/benabot/cli-drill/internal/progress"
-	"github.com/benabot/cli-drill/internal/xdg"
+	"github.com/benabot/clisati/data"
+	"github.com/benabot/clisati/internal/chapter"
+	"github.com/benabot/clisati/internal/progress"
 )
 
 func TestTextTrainingSeparatesQuestionsInShortSessionAndRetry(t *testing.T) {
@@ -91,7 +90,7 @@ func TestShortTrainingContinuesAndReviewsOnlyErrors(t *testing.T) {
 
 func TestGitDefaultRespectsExistingPreferences(t *testing.T) {
 	isolateChapterHome(t)
-	path := xdg.PreferencesFile()
+	path := testPreferencesFile()
 	out, err := runPreferencesCLI(t, "prefs")
 	if err != nil || !strings.Contains(out, "git: enabled") {
 		t.Fatalf("fresh defaults: %v\n%s", err, out)

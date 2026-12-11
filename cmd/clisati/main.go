@@ -5,8 +5,8 @@ import (
 	"fmt"
 	"os"
 
-	"github.com/benabot/cli-drill/data"
-	"github.com/benabot/cli-drill/internal/app"
+	"github.com/benabot/clisati/data"
+	"github.com/benabot/clisati/internal/app"
 )
 
 func main() {

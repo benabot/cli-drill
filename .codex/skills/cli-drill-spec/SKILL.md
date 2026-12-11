@@ -1,12 +1,12 @@
 ---
 name: cli-drill-spec
-description: Apply CLI-Drill product constraints and distinguish the current implementation from its V2 terminal-training target when working in this repository.
+description: Apply Clisati product constraints and distinguish the current implementation from its V2 terminal-training target when working in this repository.
 ---
-# CLI-Drill — Gardien du périmètre
+# Clisati — Gardien du périmètre
 
 ## Sources à lire
 
-Utiliser cette skill pour le projet CLI-Drill. Depuis la racine du dépôt,
+Utiliser cette skill pour le projet Clisati. Depuis la racine du dépôt,
 lire les [consignes](../../../AGENTS.md), le [README](../../../README.md),
 l'[état du projet](../../../PROJECT_STATE.md), le [backlog](../../../TODO.md),
 la [spécification](../../../docs/SPEC.md), l'[architecture](../../../docs/ARCHITECTURE.md)

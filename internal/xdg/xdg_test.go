@@ -1,20 +1,21 @@
 package xdg
 
 import (
+	"errors"
 	"path/filepath"
 	"testing"
 )
 
-func TestDataFilesUseSeparateLocations(t *testing.T) {
+func TestDataDirectoryUsesAbsoluteBase(t *testing.T) {
 	home := t.TempDir()
 	data := t.TempDir()
 	for _, tc := range []struct {
 		name, home, data, wantDir string
 	}{
-		{"default", home, "", filepath.Join(home, ".local", "share", "cli-drill")},
-		{"absolute XDG overrides HOME", home, data, filepath.Join(data, "cli-drill")},
-		{"absolute XDG without HOME", "", data, filepath.Join(data, "cli-drill")},
-		{"relative XDG is ignored", home, "relative/data", filepath.Join(home, ".local", "share", "cli-drill")},
+		{"default", home, "", filepath.Join(home, ".local", "share", "clisati")},
+		{"absolute XDG overrides HOME", home, data, filepath.Join(data, "clisati")},
+		{"absolute XDG without HOME", "", data, filepath.Join(data, "clisati")},
+		{"relative XDG is ignored", home, "relative/data", filepath.Join(home, ".local", "share", "clisati")},
 		{"unavailable home", "", "", ""},
 		{"relative HOME", "relative/home", "", ""},
 		{"relative XDG without HOME", "", "relative/data", ""},
@@ -23,16 +24,13 @@ func TestDataFilesUseSeparateLocations(t *testing.T) {
 			t.Setenv("HOME", tc.home)
 			t.Setenv("USERPROFILE", tc.home)
 			t.Setenv("XDG_DATA_HOME", tc.data)
-			var wantProgress, wantPreferences string
-			if tc.wantDir != "" {
-				wantProgress = filepath.Join(tc.wantDir, "progress.json")
-				wantPreferences = filepath.Join(tc.wantDir, "preferences.json")
-			}
-			if got := ProgressFile(); got != wantProgress {
-				t.Errorf("ProgressFile() = %q, want %q", got, wantProgress)
-			}
-			if got := PreferencesFile(); got != wantPreferences {
-				t.Errorf("PreferencesFile() = %q, want %q", got, wantPreferences)
+			got, err := ResolveDataDirectory()
+			if tc.wantDir == "" {
+				if !errors.Is(err, ErrDataHome) || got != (DataDirectory{}) {
+					t.Errorf("ResolveDataDirectory() = %+v (%v), want an invalid base error", got, err)
+				}
+			} else if err != nil || got != (DataDirectory{Path: tc.wantDir}) {
+				t.Errorf("ResolveDataDirectory() = %+v (%v), want %q", got, err, tc.wantDir)
 			}
 		})
 	}

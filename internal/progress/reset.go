@@ -4,7 +4,7 @@ import (
 	"os"
 	"strings"
 
-	"github.com/benabot/cli-drill/internal/storage"
+	"github.com/benabot/clisati/internal/storage"
 )
 
 var (

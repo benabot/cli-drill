@@ -1,4 +1,4 @@
-"""Unix PTY regression checks. Pass the path to a built cli-drill binary."""
+"""Unix PTY regression checks. Pass the path to a built clisati binary."""
 
 import contextlib
 import fcntl
@@ -76,7 +76,7 @@ class Capture:
 
 @contextlib.contextmanager
 def session(binary, difficulty="beginner", all_exercises=False, chapter_id="01-raccourcis-terminal", language=None, preferences_may_change=False):
-    with tempfile.TemporaryDirectory(prefix="cli-drill-capture-") as temp:
+    with tempfile.TemporaryDirectory(prefix="clisati-capture-") as temp:
         progress = Path(temp) / "progress.json"
         marker = Path(temp) / "clipboard-called"
         for name in ("pbpaste", "pbcopy", "xclip", "xsel", "wl-paste", "wl-copy",
@@ -84,7 +84,7 @@ def session(binary, difficulty="beginner", all_exercises=False, chapter_id="01-r
             sentinel = Path(temp) / name
             sentinel.write_text('#!/bin/sh\nprintf "%s\\n" "${0##*/}" >> "$CLIPBOARD_SENTINEL"\nprintf synthetic-clipboard\n')
             sentinel.chmod(0o700)
-        preferences = Path(temp) / "cli-drill" / "preferences.json"
+        preferences = Path(temp) / "clisati" / "preferences.json"
         if language is not None:
             preferences.parent.mkdir()
             preferences.write_text(json.dumps({"version": 1, "language": language}))
@@ -514,8 +514,8 @@ def check_text_escape(binary):
 
 def check_cli_localization(binary):
     for language in ("en", "fr"):
-        with tempfile.TemporaryDirectory(prefix="cli-drill-cli-") as temp:
-            preferences = Path(temp) / "cli-drill" / "preferences.json"
+        with tempfile.TemporaryDirectory(prefix="clisati-cli-") as temp:
+            preferences = Path(temp) / "clisati" / "preferences.json"
             preferences.parent.mkdir()
             preferences.write_text(json.dumps({"version": 1, "language": language}))
             original = preferences.read_bytes()

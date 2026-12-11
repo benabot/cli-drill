@@ -661,6 +661,9 @@ Message de commit retenu
 
 ## 2026-12-10 — P4.3.1, stockage XDG et compatibilité Clisati
 
+Le mainteneur a accepté P4.3.1 et a intégré et publié la correction
+d’APP-06 sur `dev` à `d2e9ca74d5bfe2f951a0038a77bd9e9140d48918`.
+
 Progression et préférences restent sous la même base de données. CLI-Drill
 utilise un `XDG_DATA_HOME` absolu ou `$HOME/.local/share` si `HOME`
 est absolu. Sans base valide, les opérations nécessitant un chemin par
@@ -676,7 +679,7 @@ Les deux formats restent en JSON v1 et le choix explicite de la
 progression garde la priorité. La recherche du nom à cette date
 laisse ouvertes la vérification juridique et la recherche de similarités
 avant diffusion.
-[Contrat actuel et proposition P4.3.2](CLISATI_TRANSITION.md).
+[Contrat P4.3.1 et matrice P4.3.2](CLISATI_TRANSITION.md).
 
 <a id="presence-publique-clisati"></a>
 
@@ -713,3 +716,43 @@ Si P7 est réalisé, GitHub Pages conserve son rôle de site officiel principal
 et son périmètre complet. La première release publique relève de P6.
 L’absence d’achat de nom de domaine s’applique aux deux phases.
 [Feuille de route](CLI-DRILL_ROADMAP_LANCEMENT_GITHUB.md#presence-publique-p6-p7).
+
+## 2026-12-10 — P4.3.2, renommage technique en Clisati
+
+Le nom public est Clisati, avec la commande `clisati`, le point d’entrée
+`cmd/clisati/` et le module `github.com/benabot/clisati`. La TUI utilise
+un titre textuel provisoire et conserve sa palette. L’identité visuelle
+définitive relève de P4.3.3.
+
+La matrice issue de P4.3.1 est appliquée. Le choix du répertoire de données
+précède le chargement de la langue et reste fixe pour l’invocation. Clisati
+utilise `cli-drill/` sur place s’il est seul. En coexistence de deux dossiers
+distincts, `clisati/` est prioritaire même vide. Lorsque les deux chemins
+désignent le même dossier physique, la résolution par défaut est refusée
+pour éviter qu’un reset modifie aussi les données vues sous le chemin historique.
+Les formats JSON v1, les clés pédagogiques et les chemins explicites sont conservés.
+[Matrice et validation](CLISATI_TRANSITION.md#compatibilite-p432).
+
+<a id="acceptation-p432"></a>
+
+## 2026-12-11 — Acceptation de P4.3.2
+
+Le mainteneur accepte le renommage technique de CLI-Drill vers Clisati
+pour intégration dans `dev`. La régularisation de P4.3.1 est terminée.
+Il accepte la compatibilité XDG, dont le refus par défaut des chemins qui
+désignent le même dossier physique, la conservation des identifiants,
+du corpus et des formats JSON v1, les références historiques résiduelles
+et l’identité visuelle provisoire.
+
+Les validations automatisées sont acceptées. Go 1.23.0 a été vérifié
+avant et après le renommage. La validation native est limitée à macOS ARM64.
+Les complétions Fish et PowerShell ont été vérifiées par génération des scripts.
+La disponibilité juridique de Clisati reste à confirmer avant le lancement public.
+[Résultats et limites](CLISATI_TRANSITION.md#validation-p432).
+
+La prochaine mission est P4.3.3. Le mainteneur et ChatGPT concevront et
+compareront ensemble plusieurs propositions de logo ASCII, de logo graphique
+et de bannière. Toute intégration graphique définitive requiert leur validation
+préalable.
+
+Le message de commit retenu est `refactor: rename CLI-Drill to Clisati`.

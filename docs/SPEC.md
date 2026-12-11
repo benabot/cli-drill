@@ -1,4 +1,4 @@
-# CLI-Drill V2 — Spécification fonctionnelle
+# Clisati V2 — Spécification fonctionnelle
 
 **Vision du 7 novembre 2026, complétée par P2.0 le 8 novembre et P3.0
 les 12 et 13 novembre 2026.**
@@ -19,9 +19,9 @@ Le [rapport P3.4](P34_BILINGUAL_VALIDATION.md) consigne les preuves et limites.
 
 ## 1. Vision et public
 
-**CLI-Drill — Learn the terminal by doing.**
+**Clisati — Learn the terminal by doing.**
 
-CLI-Drill est une application Go CLI/TUI locale qui enseigne la pratique du
+Clisati est une application Go CLI/TUI locale qui enseigne la pratique du
 terminal, des commandes indispensables jusqu'à leur composition et au
 diagnostic de situations concrètes. Elle s'adresse aux débutants, aux
 développeurs, aux administrateurs et aux utilisateurs avancés. Les systèmes
@@ -96,7 +96,7 @@ Les processus, jobs et signaux relèvent des fondamentaux Unix.
 
 Chaque exercice précise le shell, le mode d'édition et les réglages qui
 déterminent sa réponse. Les essais distinguent le comportement de l'éditeur,
-les octets transmis par le terminal et ceux que CLI-Drill reconnaît. Les
+les octets transmis par le terminal et ceux que Clisati reconnaît. Les
 séquences compatibles sont évaluées par capture réelle. Les séquences
 interceptées, indisponibles ou réservées à la sortie peuvent faire l'objet
 d'un diagnostic textuel, évalué comme tel. La validation choisit des
@@ -182,7 +182,7 @@ séance fictive, sauvegarde de progression ou activation d'un outil implicite.
 
 ### Premier lancement et premier entraînement
 
-Après installation, `cli-drill` donne immédiatement accès à l'entraînement,
+Après installation, `clisati` donne immédiatement accès à l'entraînement,
 sans fichier de configuration, scan ni installation d'outils pédagogiques.
 `Start training` et `train` sans identifiant choisissent le premier chapitre
 textuel ayant des exercices éligibles, dans l'ordre pédagogique du corpus.
@@ -335,11 +335,16 @@ doivent être reconnus et les choix cohérents avec la réponse attendue.
 
 ## 7. Progression et données héritées
 
-La progression reste en JSON version 1. Elle réside dans
-`$XDG_DATA_HOME/cli-drill/progress.json` si la variable est absolue.
-Sinon, la base est `$HOME/.local/share` si `HOME` est absolu. Sans base
-valide, un diagnostic signale l’indisponibilité du chemin par défaut.
-`--progress` permet de choisir un chemin explicite, absolu ou relatif.
+La progression reste en JSON version 1. `progress.json` et `preferences.json`
+partagent un répertoire sélectionné à chaque lancement, avant le chargement de
+la langue. La base est `XDG_DATA_HOME` s’il est absolu, ou `$HOME/.local/share`
+si `HOME` est absolu. Utiliser `clisati/` pour une installation neuve ou si
+ce dossier existe. Si seul `cli-drill/` existe, continuer à l’utiliser sur place.
+En cas de coexistence, avertir et sélectionner `clisati/`, même vide. Un fichier
+manquant prend ses valeurs initiales dans le dossier sélectionné. Une base ou
+un dossier impossible à vérifier bloque le chemin par défaut et déclenche un
+diagnostic. `--progress` permet de choisir un chemin explicite, absolu ou relatif.
+[Matrice de compatibilité](CLISATI_TRANSITION.md#compatibilite-p432).
 
 Conserver les champs existants : `version`, `completed_exercises`,
 `chapter_scores`, `last_session` et `streak`. Les clés d'acquisition restent

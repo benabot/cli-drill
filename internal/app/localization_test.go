@@ -9,8 +9,7 @@ import (
 	"testing"
 	"testing/fstest"
 
-	"github.com/benabot/cli-drill/internal/tui"
-	"github.com/benabot/cli-drill/internal/xdg"
+	"github.com/benabot/clisati/internal/tui"
 )
 
 func TestEffectiveLanguageReachesCLIAndTUI(t *testing.T) {
@@ -26,7 +25,7 @@ func TestEffectiveLanguageReachesCLIAndTUI(t *testing.T) {
 		t.Run(tc.name, func(t *testing.T) {
 			isolateChapterHome(t)
 			t.Setenv("LANG", "fr_FR.UTF-8")
-			path := xdg.PreferencesFile()
+			path := testPreferencesFile()
 			if tc.preferences != "" {
 				writeAppTestFile(t, filepath.Dir(path), filepath.Base(path), tc.preferences)
 			}
@@ -61,7 +60,7 @@ func TestEffectiveLanguageReachesCLIAndTUI(t *testing.T) {
 			if calls != 1 {
 				t.Fatalf("TUI runner called %d times", calls)
 			}
-			if _, err := os.Stat(xdg.ProgressFile()); !os.IsNotExist(err) {
+			if _, err := os.Stat(testProgressFile()); !os.IsNotExist(err) {
 				t.Fatalf("opening the TUI wrote progress: %v", err)
 			}
 			marker := filepath.Join(t.TempDir(), "command-must-not-run")

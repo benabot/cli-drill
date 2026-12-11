@@ -8,7 +8,7 @@ import (
 	"os"
 	"time"
 
-	"github.com/benabot/cli-drill/internal/storage"
+	"github.com/benabot/clisati/internal/storage"
 )
 
 type Progress struct {

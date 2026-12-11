@@ -1031,19 +1031,19 @@ items:
     tools: []
     answer:
       scope: "shared"
-      primary: "mktemp -d /tmp/cli-drill.XXXXXX"
+      primary: "mktemp -d /tmp/clisati.XXXXXX"
     text:
       en:
         prompt: >-
           The directory /tmp exists and you can create entries in it. With GNU or BSD/macOS mktemp, create
-          a working directory with the prefix cli-drill. and an unpredictable name, then display its path.
+          a working directory with the prefix clisati. and an unpredictable name, then display its path.
         explanation: >-
           mktemp replaces the X characters, creates the directory with -d, then prints its path. Creating
           the directory reserves its name.
       fr:
         prompt: |-
           Le dossier /tmp existe et tu peux y créer des entrées. Avec mktemp
-          GNU ou BSD/macOS, crée un dossier de travail de préfixe cli-drill.,
+          GNU ou BSD/macOS, crée un dossier de travail de préfixe clisati.,
           au nom imprévisible, et affiche son chemin.
         explanation: |-
           mktemp remplace les X, crée le dossier avec -d puis écrit

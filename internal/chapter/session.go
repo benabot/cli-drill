@@ -6,7 +6,7 @@ import (
 	"slices"
 	"strings"
 
-	"github.com/benabot/cli-drill/internal/exercise"
+	"github.com/benabot/clisati/internal/exercise"
 )
 
 type SessionMode string

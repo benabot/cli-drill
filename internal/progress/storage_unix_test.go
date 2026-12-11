@@ -13,7 +13,7 @@ import (
 	"strings"
 	"testing"
 
-	"github.com/benabot/cli-drill/internal/storage"
+	"github.com/benabot/clisati/internal/storage"
 )
 
 func TestSaveReplacesFileWithoutTruncatingPreviousInode(t *testing.T) {
