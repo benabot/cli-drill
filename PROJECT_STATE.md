@@ -317,7 +317,7 @@ mutualisées en P5.2/P5.3. Le mainteneur a intégré et publié P5.1 sur
 (provenance graphique). P5.1 est clôturée.
 [Acceptation](docs/DECISIONS.md#acceptation-p51).
 
-## P5.1.1 — Acceptée localement, intégration et publication en attente
+## P5.1.1 — Acceptée, intégrée et publiée
 
 Sur `audit/shell-compatibility` à partir de `13a1019`, le binaire macOS
 ARM64 construit avec Go 1.27.5 et CGO désactivé a réussi le parcours
@@ -332,9 +332,8 @@ hors ligne, d’indépendance du shell, de non-exécution des outils enseignés
 et de compatibilité terminal. Aucun écart bloquant sur le binaire local.
 [Matrice, inventaire et limites](docs/COMPATIBILITY.md#p511-execution).
 
-L’intégration et la publication dans `dev` clôtureront le lot local.
-P5.2, consacrée à GoReleaser, GitHub Actions et à la chaîne de
-distribution, est la prochaine mission. P5.2 et P5.3 mutualiseront
+Le mainteneur a intégré et publié P5.1.1 sur `dev` à `cae098d` le
+11 décembre 2026. P5.2 et P5.3 mutualiseront
 l’exécution native des quatre artefacts candidats, dont macOS AMD64 et
 Linux ARM64/AMD64, la recherche éventuelle d’utilitaires à l’initialisation
 sous Linux, les essais Fish, SSH et des terminaux disponibles, le
@@ -342,6 +341,31 @@ fonctionnement hors ligne et les parcours d’installation. S2-PORT-01
 reste ouverte. La qualification définitive de l’autonomie des artefacts
 est obligatoire avant la diffusion de `v1.0.0-rc.1`.
 [Cycle de la première release](docs/DECISIONS.md#cycle-v1).
+
+## P5.2.1 — Acceptée localement, intégration et publication en attente
+
+Sur `build/p521-goreleaser` à partir de `cae098d`, GoReleaser OSS 2.20.6
+et Go 1.27.5 ont produit sans tag les quatre archives macOS et Linux
+ARM64/AMD64. Les checksums SHA-256, l’inventaire des archives, les
+architectures, les options CPU, la liaison et les 23 modules des notices
+ont été vérifiés. Le binaire macOS ARM64 extrait a réussi l’aide, le
+listage des chapitres, un premier exercice avec sauvegarde JSON et une
+capture sous PTY avec restauration du terminal. Ces essais se sont
+déroulés sous confinement macOS avec témoins de refus. Le snapshot
+porte le SHA de base et le suffixe `-dirty`.
+
+L’ancienne bannière WebP est exclue des archives binaires et des exports
+Git utilisant la nouvelle règle `export-ignore`. Les archives de
+sources GitHub, les qualifications natives restantes et la CI relèvent
+de P5.2.2. La signature, la notarisation et le PKG macOS relèvent de
+P5.2.3. Le mainteneur accepte P5.2.1 localement, sans réserve bloquante.
+Le recours au proxy Go pour compléter le cache de compilation est
+accepté. L’autonomie à l’exécution a été vérifiée séparément sous
+confinement. L’intégration et la publication sur `dev` clôtureront le lot.
+P5.2.2 débutera par le correctif minimal pour `clisati --version` et le
+SHA de compilation. [Acceptation](docs/DECISIONS.md#acceptation-p521).
+[Procédure et preuves](docs/RELEASE.md) ·
+[Qualifications restantes](docs/COMPATIBILITY.md#snapshot-p521).
 
 ## Historique des jalons P0 à P2
 
@@ -1199,9 +1223,9 @@ et le schéma JSON v1 de progression.
 
 La [licence MIT](LICENSE) et les [notices tierces](THIRD_PARTY_NOTICES.md)
 sont intégrées depuis P5.1, avec un minimum déclaré Go 1.26.0.
-P5.2 épinglera la version de production et intégrera les notices aux
-artefacts. P6.1 reprendra le badge et la section licence dans les README
-EN/FR. La [matrice de compatibilité](docs/COMPATIBILITY.md) consigne
+P5.2.1 retient Go 1.27.5 pour la production et inclut les notices dans
+les quatre archives snapshot. P6.1 reprendra le badge et la section
+licence dans les README EN/FR. La [matrice de compatibilité](docs/COMPATIBILITY.md) consigne
 les preuves locales et l’évaluation d’`os.Root`.
 
 La première diffusion vise macOS et Linux ARM64/AMD64. Les BSD restent
@@ -1216,8 +1240,8 @@ restent à instruire.
 [Décision de distribution](docs/DECISIONS.md#2026-12-10--clisati-licence-mit-et-chaîne-de-distribution).
 
 **P5.1.1 — Shell Independence & Runtime Dependencies Audit.** Le lot local
-est accepté sur macOS ARM64. Sa clôture suivra l’intégration et la
-publication dans `dev`. La qualification définitive des artefacts
+est accepté sur macOS ARM64, intégré et publié sur `dev` à `cae098d`.
+La qualification définitive des artefacts
 reste obligatoire avant la diffusion de `v1.0.0-rc.1`.
 [Périmètre et critères d’acceptation](TODO.md#p511-shell-independence).
 

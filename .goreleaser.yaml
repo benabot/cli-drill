@@ -1,0 +1,55 @@
+# yaml-language-server: $schema=https://raw.githubusercontent.com/goreleaser/goreleaser/v2.20.6/www/static/schema.json
+version: 2
+project_name: clisati
+
+builds:
+  - id: clisati
+    main: ./cmd/clisati
+    binary: clisati
+    env:
+      - CGO_ENABLED=0
+      - GOTOOLCHAIN=local
+      - GOWORK=off
+    goos: [darwin, linux]
+    goarch: [arm64, amd64]
+    goamd64: [v1]
+    goarm64: [v8.0]
+    flags:
+      - -mod=readonly
+      - -trimpath
+      - -buildvcs=true
+    ldflags:
+      - -s -w
+
+archives:
+  - ids: [clisati]
+    formats: [tar.gz]
+    name_template: '{{ .ProjectName }}_{{ .Version }}_{{ .Os }}_{{ .Arch }}'
+    builds_info:
+      owner: root
+      group: root
+      mtime: '{{ .CommitDate }}'
+    files:
+      - src: LICENSE
+        info: &document_info
+          owner: root
+          group: root
+          mode: 0644
+          mtime: '{{ .CommitDate }}'
+      - src: THIRD_PARTY_NOTICES.md
+        info: *document_info
+      - src: README.md
+        info: *document_info
+
+checksum:
+  name_template: checksums.txt
+  algorithm: sha256
+
+snapshot:
+  version_template: '0.0.0-snapshot.{{ .FullCommit }}{{ if .IsGitDirty }}-dirty{{ end }}'
+
+source:
+  enabled: false
+
+release:
+  disable: true

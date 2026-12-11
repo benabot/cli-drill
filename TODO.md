@@ -13,8 +13,10 @@ publiés sur `dev` à `d32f68b`. Le mainteneur a accepté P4.3.5, l’a intégr�
 et publiée sur `dev` à `7a95d2a`, puis a supprimé la branche de travail.
 P4 et la transition Clisati sont clôturées. P5.0 est intégrée et publiée
 sur `dev` à `4ba82ab`. P5.1 est acceptée, intégrée et publiée sur `dev`
-à `e6334c4` et `13a1019`. P5.1.1 est acceptée localement et sera clôturée
-après intégration et publication dans `dev`. P5.2 est la prochaine mission.
+à `e6334c4` et `13a1019`. P5.1.1 est acceptée localement, intégrée et
+publiée sur `dev` à `cae098d`. P5.2.1 est acceptée localement et sera
+clôturée après intégration et publication sur `dev`. P5.2.2 est la
+prochaine mission.
 [Validation bilingue](docs/P34_BILINGUAL_VALIDATION.md) ·
 [Rapport P4.1](docs/P41_LEGACY_REFERENCES.md) ·
 [Rapport P4.2](docs/P42_RELEASE_CONSISTENCY.md).
@@ -352,7 +354,7 @@ de préparation déjà réalisées.
 | Moment | Travaux et conditions |
 | --- | --- |
 | Préparation commune | Mettre en œuvre la licence MIT choisie et qualifier les cibles de distribution, auditer les références V1, inventorier les textes et concevoir la localisation. |
-| Ordre des prochains lots | Intégrer et publier le lot local [P5.1.1](#p511-shell-independence) sur `dev`, puis ouvrir P5.2. |
+| Ordre des prochains lots | Intégrer et publier le lot accepté [P5.2.1](#p521-snapshots) sur `dev`, puis ouvrir P5.2.2. |
 | Version candidate | Publier la prérelease obligatoire `v1.0.0-rc.1` à la convergence de P5.2 et P5.3. Qualifier les artefacts et canaux réels avant la stable. |
 | Lancement | La release publique bilingue exige traductions et recettes validées, binaires et installateurs vérifiés, validation de [P5.1.1](#p511-shell-independence), README fidèle, Pages et Wiki EN/FR, licence et contribution. Les annonces suivent un essai complet de découverte, d’installation et de première séance. La [publication officielle P6.6](#p66-publication-officielle) et la communication requièrent une autorisation explicite. P7 est optionnel après la première release. |
 
@@ -641,47 +643,47 @@ P5 prépare la distribution de Clisati après la clôture de P4.
   avant leur annonce comme cibles officiellement prises en charge.
   [Matrice et réserves](docs/COMPATIBILITY.md) ·
   [Notices tierces](THIRD_PARTY_NOTICES.md).
-- [ ] **[P5.1.1 — Shell Independence & Runtime Dependencies Audit](#p511-shell-independence).**
-  Inventaire et qualification locale macOS ARM64 acceptés. Clôture locale
-  après intégration et publication dans `dev`. La qualification définitive
+- [x] **[P5.1.1 — Shell Independence & Runtime Dependencies Audit](#p511-shell-independence).**
+  Inventaire et qualification locale macOS ARM64 acceptés, intégrés et
+  publiés sur `dev` à `cae098d`. La qualification définitive
   de l’autonomie des artefacts est obligatoire avant `v1.0.0-rc.1`.
-- [ ] **P5.2 — Chaîne de release.** Préparer GoReleaser et GitHub Actions
-  puis éprouver la chaîne en mode snapshot. La convergence de P5.2 et
-  P5.3 donne lieu à la [prérelease obligatoire](#p51-premiere-candidate).
-  La publication stable suit le déroulement de P6.6. Avant toute publication,
-  vérifier le SemVer complet, la catégorie de tag, le SHA résolu du tag
-  et l’autorisation explicite portant sur ce tag et ce SHA exacts.
-  Pour une stable, vérifier aussi que ce SHA correspond au commit
-  autorisé sur `main`. Éprouver le refus d’un tag invalide, d’un commit
-  différent, d’une autorisation absente et d’un push de branche.
-  Étudier les checks CI obligatoires une fois les workflows disponibles
-  et vérifier leur compatibilité avec les pushes fast-forward directs.
-  Documenter les tests Go, les contrôles statiques, les permissions
-  minimales des workflows et les accès au tap,
-  artefacts, checksums SHA-256, notes de version et critères bloquants.
-  Épingler la version corrective stable et maintenue de Go utilisée pour
-  produire les artefacts. Tester la branche minimale Go et la version stable
-  retenue. Exécuter nativement les cibles officielles envisagées sur des
-  runners ou environnements appropriés, puis valider les planchers annoncés.
-  Reprendre la [recette d’autonomie sur les artefacts](docs/COMPATIBILITY.md#p511-execution),
-  dont le fonctionnement hors ligne, Fish, les autres environnements
-  pertinents et les prérequis TTY et de stockage.
-  Réconcilier les notices avec les binaires réels et inclure `LICENSE` et
-  `THIRD_PARTY_NOTICES.md` dans les archives et installateurs. Lever
-  toute réserve de droits sur les ressources livrées avant publication.
-  Épingler les scanners et les actions GitHub, ces dernières à des
-  SHA complets. Analyser les dépendances en CI,
-  limiter les permissions et isoler les secrets de publication. Vérifier
-  la provenance des artefacts et produire des attestations lorsque
-  pertinentes. Définir la politique de signalement dans `SECURITY.md`.
-  **Distribution native macOS.** Vérifier les identités Developer
-  ID Application et Developer ID Installer fournies par le mainteneur.
-  Signer les binaires ARM64/AMD64 avec Hardened Runtime lorsque applicable.
-  Produire et signer un `.pkg` universel, notariser avec `notarytool`,
-  joindre le ticket avec `stapler` et vérifier signatures et Gatekeeper.
-  Intégrer le processus à GitHub Actions et GoReleaser. Protéger les
-  certificats privés, clés privées et identifiants de notarisation. Ces
-  éléments restent hors de Git.
+- [ ] **P5.2 — Chaîne de release.** La convergence de P5.2 et P5.3
+  donne lieu à la [prérelease obligatoire](#p51-premiere-candidate).
+  La publication stable suit le déroulement de P6.6.
+  - [ ] <a id="p521-snapshots"></a> **P5.2.1 — GoReleaser et snapshots.**
+    Configuration OSS 2.20.6 et Go 1.27.5 éprouvées localement depuis
+    `cae098d`. Quatre archives et checksums vérifiés. Parcours du binaire
+    macOS ARM64 extrait réussi sous confinement. Acceptée localement sans
+    réserve bloquante. Intégration et publication sur `dev` en attente. [Procédure et preuves](docs/RELEASE.md).
+  - [ ] **P5.2.2 — GitHub Actions, CI multiplateforme et contrôles de publication.**
+    Commencer par le correctif minimal `clisati --version` et l’accès au
+    SHA de compilation, avec des valeurs explicites pour les builds
+    locaux, snapshots, préreleases et stables.
+    [Comportement prévu](docs/DECISIONS.md#acceptation-p521).
+    Tester les branches Go 1.26 et 1.27 avec leurs correctifs maintenus.
+    Épingler les actions à leurs SHA complets, épingler les scanners,
+    analyser les dépendances, limiter les permissions et isoler les
+    accès de publication. Préparer `SECURITY.md` et les attestations
+    de provenance lorsque pertinentes. Vérifier les checks CI requis
+    et leur compatibilité avec les pushes fast-forward directs.
+    Exécuter nativement les quatre cibles, valider leurs planchers,
+    la [recette d’autonomie](docs/COMPATIBILITY.md#p511-execution),
+    les prérequis TTY et stockage, Fish, SSH et le hors-ligne. Vérifier
+    les licences et notices des artefacts réels et les archives de
+    sources GitHub. Contrôler le SemVer, la catégorie de tag, son SHA
+    résolu et l’autorisation exacte portant sur le tag et le SHA.
+    Pour une stable, vérifier le commit autorisé sur `main`. Éprouver
+    le refus des tags invalides, SHA divergents, autorisations absentes
+    et pushes de branche. Documenter contrôles statiques, permissions
+    et accès au tap, artefacts, checksums, notes et critères bloquants.
+  - [ ] **P5.2.3 — Signature Apple, notarisation et PKG universel.**
+    Vérifier les identités Developer ID Application et Developer ID
+    Installer. Signer les binaires ARM64/AMD64 avec Hardened Runtime
+    lorsque applicable. Produire et signer le `.pkg` universel avec
+    `LICENSE` et `THIRD_PARTY_NOTICES.md`, notariser avec `notarytool`,
+    joindre le ticket avec `stapler` et vérifier signatures et Gatekeeper.
+    Intégrer le processus à GitHub Actions et GoReleaser. Conserver les
+    certificats privés, clés et identifiants de notarisation hors de Git.
 - [ ] **P5.3 — Installation.** Préparer le tap Homebrew et choisir formule
   ou Cask en vérifiant l'outillage retenu. Vérifier le chemin du module,
   le versionnement et l'installation distante avec `go install` avant
@@ -706,8 +708,10 @@ La release publique bilingue dépend de P3.4 et de la convergence P4 à P6.
 ### Ancienne bannière WebP
 
 Vérifier la provenance et les droits de `docs/assets/cli-drill-hero.webp`.
-Exclure ce fichier des futurs artefacts de distribution, dont les archives
-de sources. Si les droits ne peuvent pas être établis, traiter sa
+P5.2.1 l’exclut des archives binaires et des exports Git via `export-ignore`.
+En P5.2.2 ou lors de la candidate, contrôler les deux archives de sources
+effectivement fournies par GitHub avant diffusion. Si les droits ne
+peuvent pas être établis, traiter sa
 présence dans le dépôt public avant diffusion, sans réécriture de
 l’historique. Prévoir un retrait de l’arbre courant par commit ordinaire
 et évaluer séparément l’accès aux révisions antérieures qui le contiennent.
@@ -762,11 +766,11 @@ SemVer et l’autorisation de publication indépendamment du motif `v*`.
 
 Qualification locale acceptée le 11 décembre 2026 sur
 `audit/shell-compatibility` depuis `13a1019`. Aucun écart bloquant sur le
-binaire macOS ARM64. La clôture locale suit l’intégration et la
-publication dans `dev`.
+binaire macOS ARM64. Le mainteneur a intégré et publié le lot sur `dev`
+à `cae098d`.
 Le binaire macOS ARM64 a réussi avec des environnements vierges et le
-réseau effectivement bloqué. Les cases ouvertes portent sur les
-conditions de clôture et les contrôles d’artefacts à faire en P5.2/P5.3.
+réseau effectivement bloqué. Les contrôles restants portent sur les
+artefacts destinés à la distribution en P5.2/P5.3.
 [Résultats et suites](docs/COMPATIBILITY.md#p511-execution) ·
 [Décision](docs/DECISIONS.md#decision-p511-shell-independence).
 
@@ -1028,7 +1032,7 @@ Les lignes P0/P1 ci-dessous sont historiques, sans travail à recommencer.
 | P2.5, finalisation — `content/p25-unix-git-modern-expansion` (publiée sur `dev`) | 184 ajouts, dont 14 utiles Unix. | Publiée à `ef5d6ba`. [Contrôles par jalon](docs/CURRICULUM.md#enrichissement-par-lots). |
 | P2.6 — `fix/p26-physical-acceptance` (publiée sur `dev`) | Recette validée sur macOS avec Ghostty. | Clôture à `91efab0`. [Rapport](docs/P26_FINAL_ACCEPTANCE.md) |
 | P3.0 — `docs/launch-roadmap-p3-p6` | Politique linguistique et cadrage du lancement. | Base `91efab0`. [Dépendances et lots](#lancement-public-p3-p6). |
-| P5.1.1 — `audit/shell-compatibility` (acceptée localement) | Autonomie du binaire macOS ARM64, hors ligne et dans les environnements de lancement vérifiés. | Intégration et publication sur `dev` en attente. Qualification des artefacts en P5.2/P5.3 avant la diffusion de la candidate. [Critères](#p511-shell-independence). |
+| P5.1.1 — `audit/shell-compatibility` (intégrée et publiée) | Autonomie du binaire macOS ARM64, hors ligne et dans les environnements de lancement vérifiés. | Publiée sur `dev` à `cae098d`. Qualification des artefacts en P5.2/P5.3 avant la diffusion de la candidate. [Critères](#p511-shell-independence). |
 
 Les futurs changements de code seront vérifiés avec les tests pertinents, `go test ./...`,
 `go vet ./...`, le contrôle de formatage et l'aide CLI concernée. Les tests

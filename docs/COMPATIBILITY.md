@@ -4,7 +4,8 @@ Clisati est en développement prérelease. Résultats P5.1 du 11 décembre 2026,
 sur `feat/p51-license-platforms`, base `4ba82ab`. Les preuves ci-dessous
 portent sur des binaires locaux et ont été acceptées dans ce périmètre.
 P5.1 est intégrée et publiée sur `dev` à `e6334c4` et `13a1019`.
-Le mainteneur a accepté la qualification locale P5.1.1 le 11 décembre 2026.
+Le mainteneur a accepté la qualification locale P5.1.1 le 11 décembre 2026
+et a intégré et publié le lot sur `dev` à `cae098d`.
 Le support officiel dépend de la qualification des artefacts candidats
 et de leurs canaux de distribution.
 
@@ -17,8 +18,8 @@ disponibles le 8 décembre 2026, sont les correctifs testés. La directive
 branche minimale, et le maximum déclaré par les dépendances est 1.23.0.
 Le correctif initial exact 1.26.0 n’a pas été exécuté.
 Les preuves avec Go 1.23.0 dans la transition Clisati sont historiques.
-P5.2 épinglera la version corrective exacte utilisée pour produire les
-artefacts et reverra les planchers système avec cette version.
+P5.2.1 retient Go 1.27.5 pour produire les snapshots. P5.2.2 doit
+qualifier les planchers système des artefacts avec la version de production.
 [Politique et historique Go](https://go.dev/doc/devel/release) ·
 [Versions téléchargeables](https://go.dev/dl/) ·
 [Directive go](https://go.dev/ref/mod#go-mod-file-go).
@@ -234,8 +235,8 @@ sont exprimées dans les consignes et les explications.
 Le mainteneur a accepté les preuves locales d’autonomie, de fonctionnement
 hors ligne sous confinement macOS, d’indépendance du shell, de
 non-exécution des outils enseignés et de compatibilité terminal.
-Aucun écart bloquant sur le binaire local macOS ARM64. Le lot local
-sera clôturé après intégration et publication dans `dev`. Les
+Aucun écart bloquant sur le binaire local macOS ARM64. Le lot local a
+été intégré et publié sur `dev` à `cae098d`. Les
 limitations acceptables couvrent l’adaptation des couleurs, les touches
 modifiées et les sondes facultatives des dépendances. Les qualifications
 de plateforme restent ouvertes. S2-PORT-01 et les autres réserves de
@@ -343,8 +344,8 @@ modèle local à un écrivain justifie de conserver l’architecture actuelle.
   [Rendu PTY](../testdata/tui_render_pty.py).
 - **P5.1.1.** Build local ciblé, tests Go de corpus et de terminal,
   matrice CLI, PTY et tmux et blocage réseau vérifié. Qualification
-  locale acceptée par le mainteneur, en attente d’intégration et de
-  publication dans `dev`.
+  locale acceptée par le mainteneur, intégrée et publiée sur `dev`
+  à `cae098d`.
   [Autonomie et tests restant sur la candidate](#p511-execution).
 - **P5.2 et P5.3.** Qualifier nativement les cibles destinées au support,
   définir les planchers annoncés, intégrer les notices et éprouver les
@@ -352,3 +353,39 @@ modèle local à un écrivain justifie de conserver l’architecture actuelle.
   `v1.0.0-rc.1`. Une exécution Rosetta, si utilisée plus tard, est une
   validation sous émulation distincte d’une exécution native Intel.
   [Suivi de la candidate](../TODO.md#p51-premiere-candidate).
+
+<a id="snapshot-p521"></a>
+
+## P5.2.1 — Compatibilité des snapshots
+
+Campagne du 11 décembre 2026, sur `build/p521-goreleaser` à partir de
+`cae098d`. Les quatre binaires du snapshot `-dirty` ont été inspectés
+avec `file` et `go version -m`. Les réglages Go 1.27.5, CGO désactivé,
+`GOAMD64=v1` et `GOARM64=v8.0` concordent avec la configuration. Les
+23 modules et versions présents dans chacun concordent avec les
+[notices tierces](../THIRD_PARTY_NOTICES.md#composants-go-des-binaires-inspectés).
+
+| Cible | Inspection et exécution P5.2.1 | Qualification restante |
+| --- | --- | --- |
+| macOS ARM64 | Mach-O ARM64, `minos 13.0`, `libSystem.B.dylib` et `libresolv.9.dylib`. Exécution native depuis l’archive, sur macOS 27.2.1 (26B131), sous confinement. | Tester le plancher macOS et qualifier le binaire et l’installateur signés. |
+| macOS AMD64 | Mach-O x86-64, `minos 13.0` et les mêmes bibliothèques macOS. Compilation croisée. | Exécution native sur Intel et qualification du plancher. |
+| Linux ARM64 | ELF AArch64 statique, sans `PT_INTERP` ni `DT_NEEDED`. Compilation croisée. | Exécution native, plancher, autonomie et stockage sur les volumes retenus. |
+| Linux AMD64 | ELF x86-64 statique, sans `PT_INTERP` ni `DT_NEEDED`. Compilation croisée. | Exécution native, plancher, autonomie et stockage sur les volumes retenus. |
+
+Le binaire ARM64 extrait a réussi l’aide, `chapters` (13 chapitres,
+446 exercices), l’exercice `pwd`, les statistiques et la sauvegarde
+JSON v1. Sous PTY, la capture `Ctrl+B` puis `SIGTERM` a conservé la
+réponse enregistrée et restauré les paramètres du terminal. Le test
+a réutilisé le confinement par processus de P5.1.1 et des témoins de
+refus TCP IPv4/IPv6, d’exécution externe et de lecture sous Homebrew.
+Il a utilisé un `HOME` et des répertoires XDG de recette.
+
+Le mainteneur a accepté ces résultats sur le snapshot local `-dirty`.
+Le proxy Go a servi à la compilation. L’exécution depuis l’archive a
+été vérifiée séparément avec le réseau bloqué.
+
+P5.2.2 doit qualifier les quatre cibles avec les artefacts candidats et
+compléter les scénarios d’autonomie de P5.1.1, dont Fish, SSH, les
+terminaux et les accès au stockage. S2-PORT-01 reste ouverte. P5.2.3 doit
+qualifier la distribution Apple signée et notarisée.
+[Détails de production et de contrôle](RELEASE.md).

@@ -790,8 +790,8 @@ transitive du presse-papiers Linux peut chercher des utilitaires sans
 les lancer, et les chemins applicatifs retirés en S3 restent désactivés.
 Le mainteneur accepte ces preuves, dont la non-exécution des outils
 enseignés, et confirme l’absence d’écart bloquant sur le binaire local.
-La clôture locale suit l’intégration et la publication dans `dev`.
-P5.2 est la prochaine mission. Les contrôles natifs des quatre artefacts,
+Le mainteneur a intégré et publié le lot sur `dev` à `cae098d` le
+11 décembre 2026. Les contrôles natifs des quatre artefacts,
 la recherche d’utilitaires à l’initialisation sous Linux, Fish, SSH,
 les terminaux supplémentaires disponibles, le hors-ligne et les
 parcours d’installation sont mutualisés en P5.2/P5.3. S2-PORT-01 reste
@@ -1087,3 +1087,60 @@ de la candidate et autorisation explicite, le mainteneur intégrera
 `dev` dans `main`, puis publiera `v1.0.0` sur le commit autorisé.
 [Candidate](../TODO.md#p51-premiere-candidate) ·
 [Publication stable](../TODO.md#p66-publication-officielle).
+
+<a id="decision-p521-snapshots"></a>
+
+## 2026-12-11 — P5.2.1, chaîne locale de snapshots
+
+P5.2 est découpée en trois lots. P5.2.1 produit les snapshots avec
+GoReleaser OSS 2.20.6 et Go 1.27.5. P5.2.2 traite les GitHub Actions,
+les contrôles de publication et les qualifications natives. P5.2.3
+traite la signature Apple, la notarisation et le PKG universel.
+
+La configuration P5.2.1 cible Darwin et Linux ARM64/AMD64, avec les
+niveaux CPU `v8.0` et `v1`, CGO désactivé et les modules en lecture
+seule. Les snapshots sont nommés `0.0.0-snapshot.<SHA complet>` avec
+`-dirty` si l’arbre de travail contient des changements. Les métadonnées
+Go enregistrent le SHA, l’état de l’arbre et la version de Go. La
+production locale est possible sans tag et la publication est désactivée
+dans la configuration livrée. La candidate et la stable suivent le
+[cycle de release](#cycle-v1).
+
+Les archives binaires contiennent `clisati`, `LICENSE`,
+`THIRD_PARTY_NOTICES.md` et `README.md`. La règle `export-ignore` vise
+l’ancienne bannière WebP pour les archives de sources Git. L’exclusion
+reste à confirmer dans les deux formats servis par GitHub et la
+provenance graphique reste à établir avant diffusion.
+[Procédure et validations](RELEASE.md) ·
+[Suivi des droits graphiques](../TODO.md#p51-banniere-webp).
+
+<a id="acceptation-p521"></a>
+
+### 2026-12-11 — Acceptation locale de P5.2.1
+
+Le mainteneur accepte sans réserve bloquante la configuration GoReleaser
+OSS 2.20.6, les quatre archives snapshot, leurs sommes SHA-256, les
+notices tierces et la validation du binaire macOS ARM64 extrait. Il
+accepte l’usage du proxy Go pour compléter le cache de compilation.
+L’autonomie à l’exécution repose sur l’essai séparé sous confinement.
+L’intégration et la publication sur `dev` clôtureront P5.2.1.
+
+Le snapshot provient d’un arbre modifié et porte le suffixe `-dirty`.
+Restent ouvertes les exécutions natives macOS AMD64 et Linux ARM64/AMD64,
+les qualifications des planchers système et de l’autonomie des artefacts
+candidats, la vérification des archives de sources servies par GitHub,
+la provenance de l’ancienne bannière WebP et la réserve S2-PORT-01.
+
+P5.2.2 commencera par le correctif minimal `clisati --version`, qui
+affichera la version et le SHA de compilation quand il est disponible.
+Les valeurs prévues sont les suivantes.
+
+| Build | Version affichée | SHA de compilation |
+| --- | --- | --- |
+| Local | `dev` | SHA issu des métadonnées Go ou `unknown` si absent |
+| Snapshot | `0.0.0-snapshot.<SHA complet>` avec `-dirty` pour un arbre modifié | SHA complet de base |
+| Prérelease | Tag SemVer, par exemple `v1.0.0-rc.1` | SHA complet du commit autorisé |
+| Stable | Tag SemVer, par exemple `v1.0.0` | SHA complet du commit de `main` autorisé |
+
+Le correctif fait partie de P5.2.2, avec GitHub Actions, la CI multiplateforme
+et les contrôles de publication. [Backlog P5.2](../TODO.md#p521-snapshots).
