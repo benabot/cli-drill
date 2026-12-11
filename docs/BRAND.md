@@ -102,6 +102,15 @@ deux colonnes de marge de chaque côté à partir de 12 colonnes terminal.
   source du mainteneur. L’ancienne bannière WebP demeure dans les
   [ressources historiques](assets/cli-drill-hero.webp).
 
+## Bannières du README sur GitHub
+
+Le README de P4.3.3, publié sur `dev` à `2cfec30`, fournit les deux
+sources SVG au moyen de `<picture>`. Chaque source a sa condition de thème,
+et l’image de repli claire porte l’alternative textuelle avec le nom et le
+slogan. P4.3.4 a vérifié ce balisage et les deux fichiers. Le mainteneur a
+validé le rendu clair sur GitHub. La confirmation visuelle humaine du rendu
+sombre reste ouverte. [Suivi de la publication](DECISIONS.md#publication-p433).
+
 ## Recette physique
 
 Le mainteneur a accepté le rendu de P4.3.3 après la recette physique du

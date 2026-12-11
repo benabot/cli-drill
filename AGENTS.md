@@ -17,15 +17,15 @@ Examiner le code courant avant de décrire un comportement implémenté.
 
 ## Direction produit et transition V2
 
-**Clisati — Learn the terminal by doing.** La V2 vise l'entraînement par
+**Clisati — Make your terminal second nature.** La V2 vise l'entraînement par
 corpus intégré vérifié, saisie de commandes simulées et capture réelle des
 raccourcis compatibles. La [spécification](docs/SPEC.md) définit le périmètre.
 
 La migration V2 est partiellement réalisée. Consulter [PROJECT_STATE.md](PROJECT_STATE.md)
-pour les travaux intégrés et ceux qui attendent une validation humaine ; la
-présente clarification documentaire ne change aucun de ces statuts. Distinguer
-code existant, choix futurs et preuves réellement obtenues. Le README présente
-l’entraînement du checkout courant. Sa refonte avant lancement relève de P6.
+pour les travaux intégrés et ceux qui attendent une validation humaine.
+Distinguer code existant, choix futurs et preuves réellement obtenues.
+Le README présente l’entraînement disponible depuis les sources. Sa refonte
+publique relève de P6.1. La [charte](docs/BRAND.md) décrit l’identité intégrée.
 
 Ne pas ajouter ni réintroduire scan des dotfiles, détection des outils installés,
 parsing utilisateur, génération ou catalogue. Ne pas recréer de configuration
@@ -41,10 +41,11 @@ Conserver l'identité graphique et réutiliser les composants existants.
 P2 est cadrée par la [décision du 8 novembre 2026](docs/DECISIONS.md#2026-11-08--p20--evolution-pedagogique)
 et la spécification : commandes Unix, shells, raccourcis du terminal et outils CLI,
 sans leçons sur des logiciels graphiques pour leur seule présence sur macOS.
-La sélection manuelle des modules tiers, les niveaux par exercice et le mélange
-des séances sont désormais prévus, avec apprentissage guidé si nécessaire.
-Leurs préférences minimales restent distinctes de la progression JSON v1 ;
-elles n'autorisent ni réintroduction du scanner/catalogue, ni import automatique,
+La sélection manuelle des modules tiers et les niveaux par exercice sont
+disponibles. L’ordre de séance dépend du mode et de l’ordre pédagogique du
+chapitre.
+Les préférences pédagogiques restent distinctes de la progression JSON v1.
+Elles n’autorisent ni réintroduction du scanner/catalogue, ni import automatique,
 ni implémentation hors d'une tâche explicitement consacrée à la sous-phase.
 
 <a id="regles-de-securite"></a>
@@ -73,11 +74,13 @@ ni implémentation hors d'une tâche explicitement consacrée à la sous-phase.
 ## Structure du projet
 
 Le module Go `github.com/benabot/clisati` est à la racine. Le point d’entrée
-est `cmd/clisati/` et la commande publique est `clisati`.
+est `cmd/clisati/` et la commande publique est `clisati`. Le dépôt est
+[benabot/clisati](https://github.com/benabot/clisati), avec le remote SSH
+`git@github.com:benabot/clisati.git`.
 Le code interne vit dans `internal/`, les chapitres intégrés et l'embarquement
 dans `data/`, les fixtures dans `testdata/` et la documentation dans `docs/`.
 Le périmètre courant comprend `app`, `chapter`, `exercise`, `i18n`,
-`progress`, `tui` et `xdg`.
+`progress`, `storage`, `terminalinput`, `tui` et `xdg`.
 L'état des retraits et du stockage est décrit dans `PROJECT_STATE.md` ; ne pas
 planifier à nouveau un retrait déjà réalisé ni déclarer toute la V2 terminée.
 Ne pas créer de répertoires réservés à des intégrations futures.
@@ -106,6 +109,13 @@ depuis `dev` propre et à jour. Une branche porte un objectif cohérent
 (`refactor/<scope>`, `fix/<scope>`, `content/<scope>`, `test/<scope>` ou
 `docs/<scope>`). Le mainteneur privilégie l’intégration par fast-forward
 dans `dev`. Le projet fonctionne sans PR.
+
+Le mainteneur réserve `main` aux versions stables destinées à la distribution.
+La protection de la branche et les contrôles de publication seront mis en
+place en [P5.0](TODO.md#p50-politique-git-versionnement). Une publication
+officielle requiert son autorisation explicite et un tag de release SemVer
+validé sur un commit de `main`. Les pushs de branche servent au développement
+et à l’intégration. [Déroulement de la publication](TODO.md#p66-publication-officielle).
 
 Laisser les modifications locales non indexées et non commitées.
 L’indexation, les commits, les merges et les pushs relèvent du mainteneur.

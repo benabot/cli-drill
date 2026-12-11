@@ -31,8 +31,11 @@ initialement ; seules les sections marquées comme implémentées ont été réa
 
 ## Bilan par chapitre
 
-B = Beginner, I = Intermediate, A = Advanced. Le relevé inclut les exercices
-implémentés sur `content/p25-unix-git-modern-expansion`.
+B = Beginner, I = Intermediate, A = Advanced. Le corpus intégré courant
+compte 446 exercices bilingues, dont 99 QCM, 18 captures et trois réponses
+naturelles localisées. Le tableau reprend le relevé de fin de P2.5. Les
+versions EN/FR d’un exercice partagent la même clé de progression.
+[Contrat bilingue](ARCHITECTURE.md#corpus-bilingue-p33).
 
 | Chapitre | B | I | A | Total | Couverture et recette |
 | --- | ---: | ---: | ---: | ---: | --- |

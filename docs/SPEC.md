@@ -19,7 +19,10 @@ Le [rapport P3.4](P34_BILINGUAL_VALIDATION.md) consigne les preuves et limites.
 
 ## 1. Vision et public
 
-**Clisati — Learn the terminal by doing.**
+**Clisati — Make your terminal second nature.**
+
+La [charte](BRAND.md) définit l’identité intégrée en P4.3.3 et le slogan
+secondaire **Learn the terminal by doing.**
 
 Clisati est une application Go CLI/TUI locale qui enseigne la pratique du
 terminal, des commandes indispensables jusqu'à leur composition et au
@@ -42,7 +45,7 @@ Le parcours intégral est disponible sur demande.
 
 ### Conserver
 
-- Go, Cobra, Bubble Tea, Bubbles, Lip Gloss et l'identité graphique actuelle.
+- Go, Cobra, Bubble Tea, Bubbles, Lip Gloss et l’identité Clisati.
 - Corpus YAML intégré au binaire, lisible et éditable dans les sources du projet.
 - Moteur de correction et simulateur de commandes qui compare du texte.
 - Capture réelle des raccourcis compatibles avec le terminal utilisé.
@@ -213,7 +216,9 @@ telle entrée, signaler la limite sans créer de tentative fictive.
 
 Conserver la fiche chapitre et le passage au mode clavier dédié, puis le retour
 automatique à l'accueil TUI. Ne pas ajouter de cible de retour configurable.
-Conserver la palette, la bannière et le style existants.
+L’accueil affiche la bannière Slant Spectrum, sa signature compacte ou le
+menu selon l’espace disponible. Le slogan reste en anglais dans les deux
+interfaces. [Charte et variantes](BRAND.md#bannière-terminal).
 La sélection des modules et du niveau par défaut utilise les composants existants,
 sans refonte de l'accueil ni nouveau parcours de configuration obligatoire.
 Une sélection de niveau depuis une fiche vaut pour le lancement concerné ;
@@ -344,10 +349,11 @@ partagent un répertoire sélectionné à chaque lancement, avant le chargement 
 la langue. La base est `XDG_DATA_HOME` s’il est absolu, ou `$HOME/.local/share`
 si `HOME` est absolu. Utiliser `clisati/` pour une installation neuve ou si
 ce dossier existe. Si seul `cli-drill/` existe, continuer à l’utiliser sur place.
-En cas de coexistence, avertir et sélectionner `clisati/`, même vide. Un fichier
-manquant prend ses valeurs initiales dans le dossier sélectionné. Une base ou
-un dossier impossible à vérifier bloque le chemin par défaut et déclenche un
-diagnostic. `--progress` permet de choisir un chemin explicite, absolu ou relatif.
+Si deux dossiers distincts coexistent, avertir et sélectionner `clisati/`,
+même vide. Si les deux chemins mènent au même dossier physique, refuser la
+résolution par défaut. Un fichier manquant prend ses valeurs initiales dans
+le dossier sélectionné. Une base ou un dossier impossible à vérifier bloque
+le chemin par défaut et déclenche un diagnostic. `--progress` permet de choisir un chemin explicite, absolu ou relatif.
 [Matrice de compatibilité](CLISATI_TRANSITION.md#compatibilite-p432).
 
 Conserver les champs existants : `version`, `completed_exercises`,

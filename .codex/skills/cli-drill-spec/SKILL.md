@@ -14,7 +14,10 @@ et les [décisions](../../../docs/DECISIONS.md).
 Le code courant établit le comportement implémenté. La migration V2 est partielle :
 l'état du projet distingue les travaux intégrés et ceux en attente de validation,
 tandis que spécification et architecture décrivent la cible complète. Le README
-présente l’entraînement actuellement disponible depuis les sources.
+présente l’entraînement actuellement disponible depuis les sources. Le
+logiciel est Clisati, avec la commande `clisati`, l’entrée `cmd/clisati/`
+et le module `github.com/benabot/clisati`. Le nom de cette skill et son
+chemin historique sont conservés.
 
 ## Contraintes qui orientent le travail
 
@@ -34,13 +37,15 @@ présente l’entraînement actuellement disponible depuis les sources.
 - Assurer un premier entraînement textuel sans configuration, sans présumer
   la disponibilité d'ANSI ou de la capture brute. Expliquer les capacités
   indisponibles et préserver l'accès CLI textuel.
-- Conserver Go, Cobra, Bubble Tea et l'identité graphique. Garder les moteurs
-  textuel et de capture dédié ; ne pas créer de framework, moteur universel,
-  abstraction multi-shell ou nouvelle dépendance sans besoin démontré.
+- Conserver Go, Cobra, Bubble Tea et l’[identité graphique intégrée](../../../docs/BRAND.md).
+  Garder les moteurs textuel et de capture dédié. Éviter les frameworks, moteurs
+  universels, abstractions multi-shell et nouvelles dépendances sans besoin démontré.
 - Distinguer explicitement portable, BSD/macOS, GNU/Linux, outil tiers,
   shell/mode d'édition et émulateur de terminal dans les contenus concernés.
 - Conserver le fonctionnement local et hors ligne, sans télémétrie, IA, MCP,
-  comptes ou synchronisation. Ne pas exécuter les commandes d'exercice.
+  comptes ou synchronisation. Ne pas exécuter les commandes d’exercice.
+  La qualification du binaire distribué vis-à-vis du shell et des dépendances
+  d’exécution relève de [P5.1.1](../../../TODO.md#p511-shell-independence).
 
 ## Sécurité et validation
 

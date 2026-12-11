@@ -220,4 +220,14 @@ juridique de Clisati reste à vérifier avant le lancement public.
 
 À la clôture documentaire, le lot comprend 102 fichiers modifiés et le
 déplacement de `cmd/cli-drill/main.go` vers `cmd/clisati/main.go`.
-La [charte P4.3.3](BRAND.md) décrit l’intégration de l’identité validée.
+
+## Suite de la transition après P4.3.2
+
+L’identité provisoire de P4.3.2 a été remplacée par Slant Spectrum, son
+accueil adaptatif et les bannières du README. Le mainteneur a accepté
+P4.3.3 puis l’a publiée sur `dev` à `2cfec30`.
+[Charte](BRAND.md) · [Acceptation et publication](DECISIONS.md#publication-p433).
+
+P4.3.4 harmonise localement les références actives. L’acceptation et
+l’intégration de ce lot précèdent P4.3.5, qui validera l’ensemble de la
+transition. [Suivi P4.3](../TODO.md#p43--renommage-et-identité-clisati).

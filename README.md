@@ -35,8 +35,9 @@ go run ./cmd/clisati
 
 Le module déclare Go 1.23.0. La première compilation peut nécessiter le téléchargement
 des dépendances. Une fois compilé, le programme fonctionne hors ligne avec
-son corpus embarqué. La TUI exige un terminal en entrée et en sortie.
-Pour un entraînement textuel, utiliser `go run ./cmd/clisati train`.
+son corpus embarqué. La TUI exige un terminal compatible en entrée et en
+sortie. Pour un entraînement textuel, utiliser `go run ./cmd/clisati train`.
+Les exercices se déroulent sans installer les outils enseignés.
 
 <a id="demarrage-rapide"></a>
 
@@ -79,8 +80,9 @@ dédiée. Elle exige un terminal compatible et dépend des octets transmis
 par le clavier et l’émulateur. Pour désactiver les couleurs, lancer avec
 `NO_COLOR=1`. La première diffusion vise macOS et Linux sur ARM64 et
 AMD64. Les BSD restent expérimentaux et Windows est hors du périmètre
-initial. Les validations natives de S2 concernent macOS ARM64.
-[Plateformes et limites vérifiées](docs/STORAGE_WRITE_SAFETY.md).
+initial. La qualification des binaires distribués, dont leur indépendance
+vis-à-vis du shell, est planifiée en P5.
+[Critères de qualification](TODO.md#p511-shell-independence).
 
 ### Préférences et progression
 
@@ -106,16 +108,18 @@ Clisati conserve `progress.json` et `preferences.json` dans un même dossier.
 La base est `$XDG_DATA_HOME` si la variable contient un chemin absolu,
 ou `$HOME/.local/share` si `HOME` est absolu. Une nouvelle installation
 utilise `clisati/`. Si seul `cli-drill/` existe, Clisati continue de l’utiliser
-sur place. Si les deux dossiers existent, `clisati/` est prioritaire même vide
-et les commandes de stockage affichent un avis. Un emplacement par défaut
-indisponible est signalé. Pour consulter une ancienne progression conservée
-dans `cli-drill/`, lancer `clisati stats --progress /chemin/vers/cli-drill/progress.json`
+sur place. Si les deux dossiers sont distincts, `clisati/` est prioritaire
+même vide et les commandes de stockage affichent un avis. Si les deux chemins
+désignent le même dossier ou que l’emplacement par défaut est indisponible,
+Clisati le signale et refuse d’utiliser ce chemin par défaut. Pour consulter
+une ancienne progression conservée dans `cli-drill/`, lancer `clisati stats --progress /chemin/vers/cli-drill/progress.json`
 avec le chemin correspondant. [Règles de compatibilité](docs/CLISATI_TRANSITION.md#compatibilite-p432).
 
-Les répertoires manquants et les nouveaux fichiers sont créés avec les modes
-`0700` et `0600`. Utiliser un seul
-processus écrivain par fichier. L’entraînement et `reset --yes` ne
-modifient qu’un fichier ordinaire à lien unique reconnu comme progression
+À la création, Clisati demande les modes `0700` pour les répertoires
+manquants et `0600` pour les nouveaux fichiers. Utiliser un répertoire
+local de confiance et un seul processus écrivain par fichier.
+L’entraînement et `reset --yes` ne modifient qu’un fichier ordinaire à lien
+unique reconnu comme progression
 JSON v1. Une première sauvegarde crée un fichier privé si la
 destination est toujours absente. Un fichier étranger, ambigu, trop
 volumineux ou modifié en cours d’enregistrement reste intact en cas de
@@ -141,8 +145,10 @@ go run ./cmd/clisati
 ```
 
 The module declares Go 1.23.0. The first build may need to download dependencies.
-Once built, the program runs offline with its built-in corpus. The TUI requires a terminal for both
-input and output. For text training, run `go run ./cmd/clisati train`.
+Once built, the program runs offline with its built-in corpus. The TUI
+requires a compatible terminal for both input and output. For text training,
+run `go run ./cmd/clisati train`. You can complete exercises without installing
+the tools they teach.
 
 ### Quick start
 
@@ -181,8 +187,9 @@ summary. When it offers an action, use `c` to continue if exercises remain,
 path. It requires a compatible terminal and depends on the bytes sent by the
 keyboard and terminal emulator. Set `NO_COLOR=1` to disable colours. The
 first release targets macOS and Linux on ARM64 and AMD64. BSD is experimental
-and Windows is outside the initial release scope. Native S2 validation ran
-on macOS ARM64. [Platform checks and limits](docs/STORAGE_WRITE_SAFETY.md).
+and Windows is outside the initial release scope. P5 will qualify the
+release binaries, including shell independence.
+[Qualification criteria](TODO.md#p511-shell-independence).
 
 ### Preferences and progress
 
@@ -208,14 +215,16 @@ Clisati keeps `progress.json` and `preferences.json` in one directory.
 It uses `$XDG_DATA_HOME` as the base when it contains an absolute path,
 or `$HOME/.local/share` when `HOME` is absolute. New installations use `clisati/`.
 If only `cli-drill/` exists, Clisati continues to use it in place. If both
-directories exist, `clisati/` takes priority even when empty, and commands
-that use storage print a notice. An unavailable default location is reported.
+directories exist and are distinct, `clisati/` takes priority even when empty,
+and commands that use storage print a notice. If both paths resolve to the
+same directory or the default location is unavailable, Clisati reports the
+problem and refuses to use the default path.
 To view your old progress in `cli-drill/`, run
 `clisati stats --progress /path/to/cli-drill/progress.json` with the actual path.
 [Compatibility rules](docs/CLISATI_TRANSITION.md#compatibilite-p432).
 
-Missing directories and new files are created with modes `0700` and `0600`.
-Use one writer per file.
+Clisati requests mode `0700` for missing directories and `0600` for new
+files. Use a trusted local directory and one writer per file.
 Training and `reset --yes` only change a regular file with one link that is
 recognized as JSON v1 progress. The first save creates a private
 file if the destination is still absent. A refused save leaves foreign,

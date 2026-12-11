@@ -24,11 +24,13 @@ Le mainteneur a renommé le dépôt en
 remote SSH `git@github.com:benabot/clisati.git` et confirmé le fetch.
 P4.3.2 est intégrée dans `dev` à `a445967` et livre le binaire `clisati`,
 le module `github.com/benabot/clisati` et l’entrée `cmd/clisati/`.
-Le mainteneur a accepté P4.3.3 localement après la recette dans Terminal macOS,
-Ghostty et iTerm.
-P4.3.4 suit son intégration dans `dev`. Le rendu clair et sombre des bannières
-du README sur GitHub reste à vérifier après publication de `dev`.
-[Décision d’acceptation](DECISIONS.md#acceptation-p433) · [Charte](BRAND.md).
+Le 11 décembre, le mainteneur a accepté P4.3.3 après la recette dans
+Terminal macOS, Ghostty et iTerm et a publié `dev` à `2cfec30`. Il a
+validé le rendu clair du README sur GitHub. Le balisage et les SVG ont
+été contrôlés en P4.3.4. Le rendu sombre attend sa confirmation visuelle
+humaine. P4.3.5 validera l’ensemble de la transition après acceptation
+et intégration du lot documentaire.
+[Publication](DECISIONS.md#publication-p433) · [Charte](BRAND.md).
 La palette cyan, menthe et fuchsia et les slogans
 **Make your terminal second nature.** et **Learn the terminal by doing.**
 sont conservés.
@@ -41,8 +43,14 @@ mise en œuvre](CLISATI_TRANSITION.md#compatibilite-p432) fait partie du
 P5 mettra en œuvre la licence et préparera les cibles, GoReleaser, GitHub Actions, les
 binaires, Homebrew et les paquets Debian sous l’identité Clisati.
 P6 appliquera cette identité aux canaux publics GitHub et aux
-démonstrations CleanShot X. Les sections numérotées
-ci-dessous conservent le cadrage de novembre et ses exemples historiques.
+démonstrations CleanShot X. La [refonte P6.1](../TODO.md#p6--readme-wiki-et-lancement-github)
+prévoit deux README reliés en tête (`README.md` en anglais,
+`README.fr.md` en français), un en-tête compact et un titre principal
+accessible sans doublon visuel avec la bannière. Les liens de recette
+interne quitteront la présentation principale. Les badges, les démonstrations
+réelles et les instructions d’installation seront vérifiés sur la version
+distribuée. Les sections numérotées ci-dessous conservent le cadrage de
+novembre et ses exemples historiques, dont les anciennes adresses et commandes.
 Le [backlog](../TODO.md#lancement-public-p3-p6) porte l’ordre actuel.
 
 <a id="presence-publique-p6-p7"></a>
@@ -78,6 +86,28 @@ Le Wiki conserve son rôle documentaire. L’absence d’achat de nom de
 domaine vaut aussi pour P7.
 [Décision de présence publique](DECISIONS.md#presence-publique-clisati).
 
+### Politique Git et publication officielle
+
+- **P5.0 — Politique Git et versionnement des releases.** `main` accueillera
+  les versions stables destinées à la distribution. `dev` reste la branche de
+  développement et reçoit les branches temporaires par fast-forward.
+  Préparer la protection de `main`, le versionnement par tags SemVer,
+  les candidats et préreleases et les contrôles du déclenchement.
+  Éprouver la chaîne en mode snapshot ou prérelease en P5.2 avant
+  toute publication définitive.
+- **P6.6 — Publication officielle.** Après la validation finale et avec son
+  autorisation explicite, le mainteneur fusionne `dev` vers `main` et
+  publie le tag SemVer validé sur le commit de release. Ce tag déclenche
+  GitHub Actions et GoReleaser, la publication des artefacts sur GitHub
+  Releases et la mise à jour du tap Homebrew. Un push de branche ne
+  déclenche aucune release publique. Le numéro de la première release
+  reste à déterminer.
+
+La mise en œuvre reste planifiée.
+[Décision](DECISIONS.md#decision-politique-git-releases) ·
+[P5.0](../TODO.md#p50-politique-git-versionnement) ·
+[P6.6](../TODO.md#p66-publication-officielle).
+
 ### Distribution retenue pour Clisati
 
 - **Licence MIT (`SPDX: MIT`).** Ajouter `LICENSE` à la racine et un badge
@@ -87,8 +117,9 @@ domaine vaut aussi pour P7.
 - **Cibles initiales.** Valider nativement macOS et Linux sur ARM64 et
   AMD64. Garder les BSD expérimentaux jusqu’à qualification native et
   placer Windows hors du périmètre initial.
-- **Chaîne Go.** Garder Go 1.23.0 jusqu’à la clôture de S2. Retenir Go 1.26
-  comme minimum si la branche est encore maintenue lors de la diffusion.
+- **Chaîne Go.** Le module déclare Go 1.23.0. P5 réévaluera ce minimum.
+  Go 1.26 reste la cible si cette branche est encore maintenue lors de la
+  diffusion.
   Épingler en CI/CD une version corrective stable et maintenue pour les
   artefacts, tester le minimum et la version stable retenue et réévaluer
   `os.Root` pendant la modernisation.

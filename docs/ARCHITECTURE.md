@@ -33,6 +33,7 @@ aucun dossier utilisateur ne remplace automatiquement le corpus intégré.
 | `internal/progress` | Compteurs, décodage compatible et reconnaissance JSON v1 avant mutation. |
 | `internal/storage` | Lectures bornées, observation des fichiers, contrôle des collisions et mutations relatives au parent ouvert. |
 | `internal/i18n` | Catalogue de messages EN/FR pour la CLI, la TUI et la capture dédiée. |
+| `internal/terminalinput` | Limites communes de saisie et de réception du collage. |
 | `internal/tui` | Navigation, choix de séance, saisie, feedback et rendu Bubble Tea. |
 | `internal/xdg` | Sélection d’un dossier de données sous une base absolue, avec compatibilité du chemin `cli-drill/`. |
 
@@ -115,10 +116,10 @@ avec `tea.WithAltScreen()`.
 
 L’accueil rend la bannière Slant Spectrum en Go avec Lip Gloss. Le profil de
 couleur est détecté sur la sortie TUI. L’encodage des canaux True Color utilise
-les entiers de `x/ansi` pour conserver les valeurs RGB exactes. Le modèle garde
-les deux rendus de marque et recalcule la place disponible pour l’en-tête et le
-menu lors d’un redimensionnement. Les ressources graphiques documentaires
-restent hors du binaire. [Charte et comportements adaptatifs](BRAND.md).
+les entiers de `x/ansi` pour conserver les valeurs RGB exactes. Le modèle conserve
+les rendus complet et compact et choisit entre eux et le menu seul selon
+l’espace disponible, recalculé au redimensionnement. Les ressources graphiques
+documentaires restent hors du binaire. [Charte et comportements adaptatifs](BRAND.md).
 
 Sur Unix, un lecteur garde la trame de collage à taille bornée avant
 de la remettre à Bubble Tea sous forme de `KeyMsg.Paste`. Il arrête la
@@ -245,9 +246,11 @@ Les chemins d’accès applicatifs ont été supprimés dans S3.
 
 ### Autonomie du binaire distribué
 
-La cible de distribution est un binaire utilisable hors ligne, avec son
-corpus embarqué et sans outil tiers obligatoire à l’exécution. Le lancement
-direct et les lancements depuis un shell doivent suivre les mêmes parcours
+Le binaire courant charge le corpus embarqué et corrige les réponses
+sans lancer le shell ni les outils enseignés. La qualification hors ligne,
+sans dépendance tierce obligatoire à l’exécution, reste à effectuer sur
+les artefacts distribués. Le lancement direct et les lancements depuis un
+shell doivent suivre les mêmes parcours
 applicatifs à capacités terminal équivalentes. Les propriétés du terminal
 guident la TUI et la capture. L’accès au mode textuel doit rester possible
 lorsque ces capacités sont insuffisantes.

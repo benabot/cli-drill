@@ -834,6 +834,65 @@ réserve non bloquante. Les limites de détection du fond au lancement,
 notamment sur un terminal transparent ou qui signale mal son fond, restent
 documentées dans la [charte](BRAND.md).
 
-L’intégration dans `dev` reste à effectuer par le mainteneur. P4.3.4 est la
-prochaine mission après cette intégration. Le rendu des deux bannières du
-README doit encore être vérifié sur GitHub après publication de `dev`.
+Lors de cette acceptation, l’intégration et la vérification des deux
+bannières sur GitHub étaient encore à faire.
+
+<a id="publication-p433"></a>
+
+### 2026-12-11 — Publication de P4.3.3 et suivi des bannières
+
+Le mainteneur a intégré et publié P4.3.3 sur `dev` à `2cfec30`, puis
+supprimé `feat/p433-clisati-branding`. Il a validé le rendu de la
+bannière claire du README sur GitHub. P4.3.4 a vérifié le balisage
+et la présence des deux SVG. La validation visuelle humaine de la
+bannière sombre reste ouverte.
+[Charte](BRAND.md#bannières-du-readme-sur-github) · [Suivi](../TODO.md#p43--renommage-et-identité-clisati).
+
+<a id="decision-politique-git-releases"></a>
+
+## 2026-12-11 — Politique Git et publication des versions stables de Clisati
+
+Le mainteneur désigne `main` comme branche officielle des versions
+stables destinées à la distribution. `dev` reste la branche de
+développement. Le travail continue sur des branches temporaires
+intégrées par fast-forward dans `dev`.
+
+P5.0 définira la protection de `main`, les tags SemVer, la préparation des
+candidats et préreleases et le déclenchement contrôlé de la chaîne de
+distribution. Les essais de distribution en mode snapshot ou prérelease
+précéderont la publication définitive. Le numéro de la première release
+reste à déterminer.
+
+En P6.6, après validation finale et autorisation explicite, le mainteneur
+fusionnera `dev` vers `main` puis créera le tag SemVer validé sur le commit
+destiné à être distribué. La publication de ce tag déclenchera GitHub
+Actions et GoReleaser pour publier les artefacts et mettre à jour le tap
+Homebrew. Un push de branche ne déclenche aucune release publique. Toute
+publication officielle reste soumise à l’autorisation explicite du mainteneur.
+
+La décision est documentaire à ce stade. Sa mise en œuvre relève de
+[P5.0](../TODO.md#p50-politique-git-versionnement) et de
+[P6.6](../TODO.md#p66-publication-officielle).
+
+<a id="acceptation-p434"></a>
+
+## 2026-12-11 — Acceptation locale de P4.3.4
+
+Le mainteneur accepte l’harmonisation documentaire de Clisati et le
+complément sur la [politique de release](#decision-politique-git-releases).
+[P5.0](../TODO.md#p50-politique-git-versionnement) et
+[P6.6](../TODO.md#p66-publication-officielle) sont inscrites dans la feuille
+de route. Leur mise en œuvre reste planifiée.
+
+Le mainteneur accepte trois réserves non bloquantes :
+
+- Le lien historique cassé vers l’ancien point d’entrée dans le
+  [rapport P3.1](P31_I18N_ARCHITECTURE_AUDIT.md).
+- L’absence de sélection par famille dans la TUI. Le navigateur propose
+  une recherche par chapitre. [Revue P4.2](P42_RELEASE_CONSISTENCY.md#écart-fonctionnel).
+- La validation visuelle humaine de la bannière sombre sur GitHub reste
+  ouverte après le contrôle du balisage et du SVG.
+  [Charte](BRAND.md#bannières-du-readme-sur-github).
+
+Le lot est accepté localement. Son intégration dans `dev` relève du
+mainteneur. P4.3.5 est la prochaine mission après cette intégration.

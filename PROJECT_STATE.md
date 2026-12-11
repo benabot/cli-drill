@@ -182,9 +182,11 @@ vérifiées à la génération.
 [Acceptation P4.3.2](docs/DECISIONS.md#acceptation-p432) ·
 [Étapes P4.3](TODO.md#p43--renommage-et-identité-clisati).
 
-### P4.3.3 — Identité visuelle acceptée, intégration Git en attente
+<a id="p433--identité-visuelle-acceptée-intégration-git-en-attente"></a>
 
-La branche `feat/p433-clisati-branding` intègre le dessin Slant Spectrum
+### P4.3.3 — Identité visuelle acceptée, intégrée et publiée
+
+P4.3.3 intègre le dessin Slant Spectrum
 validé par le mainteneur dans Ghostty, sa signature anglaise commune aux deux
 langues, un format compact et un accueil sans logo lorsque la place manque.
 Le README sélectionne les bannières SVG claire et sombre. La [charte graphique](docs/BRAND.md)
@@ -193,7 +195,7 @@ référence les fichiers de marque et la recette physique de l’intégration.
 Le 11 décembre 2026, le mainteneur a confirmé lors de la recette la fidélité du
 dessin et de la signature, le respect du fond et `NO_COLOR` sur thèmes clair
 et sombre. À la suite du contraste insuffisant observé sur blanc, le correctif
-local ajoute une variante True Color claire et assombrit les titres,
+ajoute une variante True Color claire et assombrit les titres,
 descriptions et marqueurs du menu d’accueil sur fond clair.
 
 Après correction, sur macOS ARM64, les suites Go, `vet` et les builds
@@ -214,10 +216,57 @@ pâle sur blanc est accepté comme réserve non bloquante. Les limites de la
 détection du fond au lancement restent décrites dans la charte.
 [Décision d’acceptation](docs/DECISIONS.md#acceptation-p433).
 
-Le mainteneur doit encore intégrer P4.3.3 dans `dev`. P4.3.4 est la prochaine
-mission après cette intégration. Le rendu des bannières du README sur GitHub
-reste à vérifier après publication de `dev`.
+Le mainteneur a intégré et publié P4.3.3 sur `dev` à `2cfec30`, puis
+supprimé sa branche de travail `feat/p433-clisati-branding`. Le mainteneur
+a confirmé le rendu de la bannière claire du README sur GitHub. Le
+balisage et la ressource sombre ont été contrôlés en P4.3.4. Sa validation
+visuelle humaine reste ouverte. [Charte](docs/BRAND.md#bannières-du-readme-sur-github).
+
+### P4.3.4 — Harmonisation documentaire réalisée localement
+
+Le README courant, l’état, le backlog et les références actives ont été
+confrontés aux commandes, au corpus, à l’identité visuelle et au stockage
+XDG de la base `2cfec30`. Les documents datés et les exemples historiques
+gardent leur contexte. Les notes de refonte du README public sont suivies
+en P6.1.
+
+Le 11 décembre 2026, le build ciblé de `./cmd/clisati` avec
+`-mod=readonly` et le cache Go local a permis de vérifier en EN/FR les
+aides, les chapitres, les préférences, les statistiques et les exemples
+de `train` jusqu’à l’EOF sur données isolées. Le relevé du corpus,
+le contrôle du balisage et des SVG du README, ainsi que le contrôle des
+liens, des ancres et du diff documentaire ont réussi. Un lien historique
+du [rapport P3.1](docs/P31_I18N_ARCHITECTURE_AUDIT.md) pointe encore vers
+l’ancien point d’entrée. Les suites complètes et la recette physique
+relèvent des validations ultérieures.
+
+Le 11 décembre 2026, le mainteneur a accepté localement P4.3.4 et son
+complément sur la politique de release. Trois réserves restent non
+bloquantes : le lien historique cassé dans le rapport P3.1, l’absence
+de sélection par famille dans le navigateur TUI et la validation
+visuelle humaine de la bannière sombre sur GitHub.
+[Décision d’acceptation](docs/DECISIONS.md#acceptation-p434).
+
+L’intégration dans `dev` reste à effectuer par le mainteneur.
+P4.3.5 est la prochaine mission pour valider l’ensemble de la transition.
 La qualification [P5.1.1](TODO.md#p511-shell-independence) reste planifiée.
+
+#### Politique Git de distribution décidée
+
+Le mainteneur a désigné `main` comme future branche officielle des versions
+stables. Le développement se poursuit sur `dev` avec des branches
+temporaires intégrées par fast-forward. [P5.0](TODO.md#p50-politique-git-versionnement)
+prévoit la protection de `main`, la préparation des candidats et préreleases
+et les contrôles des tags SemVer. Les essais de distribution en mode snapshot
+ou prérelease précéderont la [publication officielle P6.6](TODO.md#p66-publication-officielle).
+Seul un tag de release validé sur un commit de `main` déclenchera une release
+stable, après autorisation explicite du mainteneur. Le numéro de la
+première release reste à déterminer.
+
+P5.0 et P6.6 sont inscrites dans la feuille de route. Le complément accepté
+consigne la décision. La configuration et la qualification de la chaîne
+ainsi que la première publication restent à réaliser.
+[Décision](docs/DECISIONS.md#decision-politique-git-releases).
 
 ## Historique des jalons P0 à P2
 
@@ -285,11 +334,14 @@ L’interface présente Clisati comme un outil d’entraînement local au termin
   et option `--config` retirées ; elles produisent désormais une erreur.
 - Accueil TUI : Start training, Browse chapters, Keyboard shortcuts, My progress,
   Preferences et Quit.
-- Bannière ASCII, palette, composants de liste et de saisie et pieds de page conservés.
+- Accueil adaptatif Slant Spectrum avec palettes claire et sombre, version
+  compacte et menu seul selon l’espace disponible. [Charte](docs/BRAND.md).
 - Deux moteurs d'entraînement conservés : texte dans la CLI/TUI et capture réelle
   dédiée. La TUI revient automatiquement à l'accueil après le mode de capture.
-- Progression JSON version 1 et chemin inchangés ; stockage atomique P1.1
-  réutilisé par P1.2 pour sauvegarder chaque réponse soumise.
+- Chaque réponse soumise est enregistrée en JSON v1. Le stockage renforcé
+  en S1 et S2 distingue lecture compatible et autorisation de mutation.
+  Le dossier XDG sélectionné contient par défaut la progression et les
+  préférences. `cli-drill/` reste utilisé sur place s’il est seul. [Compatibilité](docs/CLISATI_TRANSITION.md#compatibilite-p432).
 
 ### P0.1 — Corpus intégré exclusif, intégrée dans `dev`
 
@@ -335,8 +387,9 @@ Aucun schéma, clé, compteur ou mécanisme de sauvegarde de progression n'est m
 
 ### P0.3 — Internes hérités retirés, intégrée dans `dev`
 
-L'architecture conserve six packages internes : `app`, `chapter`, `exercise`,
-`progress`, `tui` et `xdg`, conformément à l'[architecture cible](docs/ARCHITECTURE.md).
+À l’issue de P0.3, l’architecture conservait six packages internes
+(`app`, `chapter`, `exercise`, `progress`, `tui` et `xdg`).
+Voir l’[architecture](docs/ARCHITECTURE.md) pour les packages actuels.
 Les cinq packages `detect`, `catalog`, `config`, `markdown` et `shell/zsh`,
 leurs tests et leurs fixtures exclusivement internes ont été supprimés.
 Aucun composant actif ne dépend plus du scanner, du parseur utilisateur ou du catalogue.
