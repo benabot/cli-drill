@@ -2,8 +2,11 @@
 
 Le symbole terminal repose sur trois couches cyan, menthe et fuchsia qui
 évoquent les trois niveaux d’apprentissage. Le mot-symbole **CLISATI** est
-angulaire et incliné. Les exports reprennent les contours vectorisés du
-lettrage approuvé. Le slogan des compositions graphiques est converti en tracés.
+angulaire et incliné. D’après le `BRAND.md` du kit original du 11 décembre
+2026, le symbole a été reconstruit à partir du visuel approuvé. Le lettrage
+a été vectorisé depuis le raster validé, sans substitution par une police.
+Le slogan a été composé en DejaVu Sans Mono puis converti en tracés.
+[Notices tierces](../THIRD_PARTY_NOTICES.md#dejavu-sans-mono--slogan-vectorisé).
 
 - Slogan principal **Make your terminal second nature.**
 - Slogan secondaire **Learn the terminal by doing.**
@@ -99,8 +102,9 @@ deux colonnes de marge de chaque côté à partir de 12 colonnes terminal.
   [Documentation GitHub](https://docs.github.com/en/get-started/writing-on-github/getting-started-with-writing-and-formatting-on-github/basic-writing-and-formatting-syntax#the-picture-element)
 - Employer les SVG de bannière à la place des deux exports PNG équivalents.
   La planche comparative et le raster de conception restent dans le dossier
-  source du mainteneur. L’ancienne bannière WebP demeure dans les
-  [ressources historiques](assets/cli-drill-hero.webp).
+  source du mainteneur. L’ancienne bannière WebP reste une ressource
+  historique dont la provenance doit être vérifiée. Elle est exclue des
+  futurs artefacts. [Suivi](../TODO.md#p51-banniere-webp).
 
 ## Bannières du README sur GitHub
 
