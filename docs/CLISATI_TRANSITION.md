@@ -1,4 +1,4 @@
-# Transition vers Clisati — P4.3.1 et P4.3.2
+# Transition vers Clisati — P4.3
 
 **10 décembre 2026.** P4.3.1 a été réalisée sur `fix/p431-clisati-foundations`,
 depuis `dc8a9c79ad7a55c6364948f52983840a899ec30f`. Le mainteneur a accepté
@@ -228,6 +228,59 @@ accueil adaptatif et les bannières du README. Le mainteneur a accepté
 P4.3.3 puis l’a publiée sur `dev` à `2cfec30`.
 [Charte](BRAND.md) · [Acceptation et publication](DECISIONS.md#publication-p433).
 
-P4.3.4 harmonise localement les références actives. L’acceptation et
-l’intégration de ce lot précèdent P4.3.5, qui validera l’ensemble de la
-transition. [Suivi P4.3](../TODO.md#p43--renommage-et-identité-clisati).
+Le mainteneur a accepté P4.3.4, qui harmonise les références actives, et
+l’a intégrée et publiée sur `dev` à `d32f68b`.
+[Acceptation P4.3.4](DECISIONS.md#acceptation-p434).
+
+<a id="validation-p435"></a>
+
+## Validation finale P4.3.5
+
+Le 11 décembre 2026, la branche `test/p435-clisati-final-validation` a été
+validée à partir de `d32f68b36252955dfb271be1c46f8fedfe27ec24`. `HEAD`,
+`dev` et la référence locale `origin/dev` pointaient vers ce commit.
+`git ls-remote --exit-code origin refs/heads/dev` a confirmé sa publication.
+
+La campagne s’est déroulée nativement sur macOS 27.2.1 (26B131), ARM64,
+avec un utilisateur non privilégié. Les essais du binaire ont utilisé des
+données synthétiques, des répertoires XDG isolés et un binaire conservé
+hors de ces répertoires. Le rejeu a utilisé Python 3.15.3, Node 26.15.0
+et `@xterm/headless` 6.0.0, déjà disponibles.
+
+| Contrôle | Résultat local |
+| --- | --- |
+| Go 1.27.5 | `go test -count=1 ./...`, `go test -race -count=1 ./...`, `go vet ./...`, `go build -mod=readonly ./...` et `go mod verify` réussis. |
+| Go 1.23.0 | Version `darwin/arm64` confirmée. `go test -count=1 ./...` et `go build -mod=readonly ./...` ont réussi avec `GOTOOLCHAIN=go1.23.0`. |
+| Renommage | Module `github.com/benabot/clisati`, entrée `cmd/clisati/` et binaire Mach-O ARM64 `clisati` vérifiés. Démarrage en anglais, sélection et persistance du français, aides et diagnostics EN/FR confirmés avec le binaire. Les surfaces actives examinées emploient Clisati. Les mentions de `cli-drill` liées à la compatibilité XDG, aux documents et ressources historiques, aux ancres et aux fixtures restent valides. Le préfixe temporaire interne `.cli-drill-` subsiste dans le stockage. |
+| Complétions | Bash, Zsh, Fish et PowerShell générées dans les deux langues. Noms techniques vérifiés avec `__complete`. Syntaxe vérifiée avec Bash 5.3.20 et Zsh 5.9. Fish et PowerShell étaient absents. Aucune complétion interactive dans un shell. |
+| Parcours et corpus | Les suites Go existantes couvrent CLI et TUI, Apprendre et Réviser, réponses textuelles et QCM, préférences, modules, statistiques et progression. Elles confirment 13 chapitres, 446 exercices, 99 QCM, 18 captures et 3 réponses naturelles localisées. Les identifiants de chapitres et d’exercices et leur ordre dans les fichiers sont identiques à la base pré-renommage `d2e9ca7`. |
+| Capture sous PTY | [Suite existante](../testdata/capture_pty.py) réussie. Elle exerce le mode brut avec injection de touches, les parcours texte et mixtes, le passage FR → EN → FR, les diagnostics localisés, la sauvegarde et la restauration du terminal après sortie et signaux. |
+| Rendu sous PTY | [Suite existante](../testdata/tui_render_pty.py) réussie dans ses huit variantes. EN sur fond sombre simulé et FR sur fond clair simulé, chacun en True Color, 256 couleurs, 16 couleurs et `NO_COLOR`. Slant Spectrum, menu, redimensionnement, pagination et retour au shell vérifiés. |
+| Données | Les suites Go existantes valident la lecture historique des préférences et de la progression JSON v1, la conservation des acquis entre langues, la sélection XDG de `clisati/` et l’usage de `cli-drill/` seul, ainsi que la priorité de `clisati/` en coexistence. Elles vérifient la conservation des données sur place, les consultations sans écriture, `--progress`, la sauvegarde et les refus de reset. |
+| Identité et documentation | Cohérence du nom, des slogans, du corpus et des commandes dans le logiciel, le README et les références actives. Variante claire de repli, alternative textuelle et deux SVG du README vérifiés localement. Liens et ancres modifiés contrôlés et `git diff --check HEAD` réussi. |
+
+La recette physique P4.3.3 reste la preuve pour Terminal macOS sur fond
+blanc, Ghostty sur fonds colorés et iTerm sur fond noir, avec
+redimensionnement dynamique et `NO_COLOR` sur fonds clair et sombre.
+Le pied de page légèrement pâle sur blanc reste la réserve visuelle
+acceptée en P4.3.3. La détection du fond s’effectue au lancement, avec
+repli sombre en l’absence de fond clair détecté. Le contraste dépend du
+fond réel et de sa transparence, ainsi que des palettes indexées.
+[Recette physique](DECISIONS.md#acceptation-p433) · [Charte](BRAND.md#bannière-terminal).
+
+Les trois réserves P4.3.4 restent non bloquantes. Le lien du rapport
+historique P3.1 vers l’ancien point d’entrée est cassé. Le navigateur TUI
+permet la recherche par chapitre et ne propose pas de navigation par
+famille. La bannière sombre du README attend sa validation visuelle
+humaine sur GitHub. [Réserves acceptées](DECISIONS.md#acceptation-p434).
+
+La qualification native macOS AMD64, Linux ARM64/AMD64 et BSD ainsi que
+l’autonomie complète des binaires distribués relèvent de P5.
+Le 11 décembre 2026, le mainteneur a accepté localement P4.3.5 et l’ensemble
+des résultats de validation de la transition Clisati, avec les réserves
+et limites ci-dessus. P4.3 sera définitivement clôturée après intégration
+et publication de P4.3.5 sur `dev`.
+[Décision d’acceptation](DECISIONS.md#acceptation-p435).
+
+La prochaine mission est
+[P5.0 — Politique Git et versionnement des releases](../TODO.md#p50-politique-git-versionnement).

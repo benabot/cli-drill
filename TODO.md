@@ -8,8 +8,9 @@ S2 est accepté, intégré et publié sur `dev` à `c4f0135`.
 S3 et S4 sont intégrés et publiés sur `dev` à `e03e9e2` et `dc8a9c7`.
 P4.3.1 est intégrée et publiée à `d2e9ca7`. P4.3.2 est intégrée dans `dev`
 à `a445967`. P4.3.3 est acceptée, intégrée et publiée sur `dev` à `2cfec30`.
-P4.3.4 et son complément sur la politique de release sont acceptés
-localement. Leur intégration dans `dev` reste à effectuer.
+P4.3.4 et son complément sur la politique de release sont intégrés et
+publiés sur `dev` à `d32f68b`. Le mainteneur a accepté P4.3.5 localement.
+Son intégration et sa publication sur `dev` clôtureront P4.3.
 [Validation bilingue](docs/P34_BILINGUAL_VALIDATION.md) ·
 [Rapport P4.1](docs/P41_LEGACY_REFERENCES.md) ·
 [Rapport P4.2](docs/P42_RELEASE_CONSISTENCY.md).
@@ -347,7 +348,7 @@ de préparation déjà réalisées.
 | Moment | Travaux et conditions |
 | --- | --- |
 | Préparation commune | Mettre en œuvre la licence MIT choisie et qualifier les cibles de distribution, auditer les références V1, inventorier les textes et concevoir la localisation. |
-| Ordre des prochains lots | Intégrer P4.3.4, acceptée localement, puis valider la transition en P4.3.5 avant P5 et P6. |
+| Ordre des prochains lots | Intégrer et publier P4.3.5 sur `dev` pour clôturer P4.3, puis ouvrir P5.0. |
 | Version candidate | P3.4 et P4.2 sont acceptées. Valider le renommage en P4.3, tester les artefacts P5 et vérifier P6 sur les parcours et la version distribués. |
 | Lancement | La release publique bilingue exige traductions et recettes validées, binaires et installateurs vérifiés, validation de [P5.1.1](#p511-shell-independence), README fidèle, Pages et Wiki EN/FR, licence et contribution. Les annonces suivent un essai complet de découverte, d’installation et de première séance. La [publication officielle P6.6](#p66-publication-officielle) et la communication requièrent une autorisation explicite. P7 est optionnel après la première release. |
 
@@ -595,18 +596,24 @@ références historiques. Le chantier ShellReflex reste hors périmètre.
 - [x] **P4.3.4 — Harmonisation documentaire réalisée localement.** Les
   références actives reflètent Clisati. Les décisions, rapports et usages
   historiques de CLI-Drill sont préservés.
-  [État et contrôles](PROJECT_STATE.md#p434--harmonisation-documentaire-réalisée-localement).
+  [État et contrôles](PROJECT_STATE.md#p434--harmonisation-documentaire-intégrée-et-publiée).
 - [x] **P4.3.4 — Acceptation locale par le mainteneur le 11 décembre 2026.**
   Le complément sur la politique de release est accepté. P5.0 et P6.6
   sont inscrites dans la feuille de route. Le lien historique cassé
   dans le rapport P3.1, l’absence de sélection par famille dans la TUI
   et la validation visuelle de la bannière sombre sur GitHub restent
   non bloquants. [Décision](docs/DECISIONS.md#acceptation-p434).
-- [ ] **P4.3.4 — Intégration dans `dev` par le mainteneur.**
-- [ ] **P4.3.5 — Validation de l’ensemble de la transition.** Exécuter les suites Go complètes, race, vet
-  et build. Vérifier la CLI EN/FR, la TUI et les scénarios PTY, ainsi que
-  la compatibilité des préférences et du JSON v1 de progression. Réserver
-  une recette physique ciblée aux cas justifiés par `AGENTS.md`.
+- [x] **P4.3.4 — Intégration et publication dans `dev` à `d32f68b`.**
+- [x] **P4.3.5 — Validation locale de l’ensemble de la transition.** Suites Go
+  aux deux versions, CLI et TUI EN/FR, capture et rendu PTY, invariants
+  du corpus et compatibilité des données JSON v1 vérifiés sur macOS ARM64.
+  [Validations et limites](docs/CLISATI_TRANSITION.md#validation-p435).
+- [x] **P4.3.5 — Acceptation locale par le mainteneur le 11 décembre 2026.**
+  L’ensemble des résultats, réserves et limites de validation est accepté.
+  [Décision](docs/DECISIONS.md#acceptation-p435).
+- [ ] **P4.3.5 — Intégration et publication sur `dev` par le mainteneur.**
+  Clôturer P4.3 après publication. La prochaine mission est
+  [P5.0 — Politique Git et versionnement des releases](#p50-politique-git-versionnement).
 - [x] **P4.3.6 — GitHub.** Le mainteneur a renommé le dépôt en
   [`benabot/clisati`](https://github.com/benabot/clisati), configuré le
   remote SSH `git@github.com:benabot/clisati.git` et vérifié le fetch.

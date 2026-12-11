@@ -222,7 +222,7 @@ a confirmé le rendu de la bannière claire du README sur GitHub. Le
 balisage et la ressource sombre ont été contrôlés en P4.3.4. Sa validation
 visuelle humaine reste ouverte. [Charte](docs/BRAND.md#bannières-du-readme-sur-github).
 
-### P4.3.4 — Harmonisation documentaire réalisée localement
+### P4.3.4 — Harmonisation documentaire intégrée et publiée
 
 Le README courant, l’état, le backlog et les références actives ont été
 confrontés aux commandes, au corpus, à l’identité visuelle et au stockage
@@ -237,8 +237,8 @@ de `train` jusqu’à l’EOF sur données isolées. Le relevé du corpus,
 le contrôle du balisage et des SVG du README, ainsi que le contrôle des
 liens, des ancres et du diff documentaire ont réussi. Un lien historique
 du [rapport P3.1](docs/P31_I18N_ARCHITECTURE_AUDIT.md) pointe encore vers
-l’ancien point d’entrée. Les suites complètes et la recette physique
-relèvent des validations ultérieures.
+l’ancien point d’entrée. P4.3.5 a repris les suites complètes et les preuves
+physiques déjà acceptées en P4.3.3.
 
 Le 11 décembre 2026, le mainteneur a accepté localement P4.3.4 et son
 complément sur la politique de release. Trois réserves restent non
@@ -247,9 +247,9 @@ de sélection par famille dans le navigateur TUI et la validation
 visuelle humaine de la bannière sombre sur GitHub.
 [Décision d’acceptation](docs/DECISIONS.md#acceptation-p434).
 
-L’intégration dans `dev` reste à effectuer par le mainteneur.
-P4.3.5 est la prochaine mission pour valider l’ensemble de la transition.
-La qualification [P5.1.1](TODO.md#p511-shell-independence) reste planifiée.
+Le mainteneur a intégré et publié le lot sur `dev` à `d32f68b`. La
+référence locale `origin/dev` et la branche distante `dev` concordaient
+avec ce commit au début de la validation P4.3.5.
 
 #### Politique Git de distribution décidée
 
@@ -267,6 +267,23 @@ P5.0 et P6.6 sont inscrites dans la feuille de route. Le complément accepté
 consigne la décision. La configuration et la qualification de la chaîne
 ainsi que la première publication restent à réaliser.
 [Décision](docs/DECISIONS.md#decision-politique-git-releases).
+
+### P4.3.5 — Validation acceptée localement
+
+Le 11 décembre 2026, tous les contrôles bloquants ont réussi sur macOS
+ARM64 à partir de `d32f68b`. La campagne couvre les suites Go 1.27.5 et le
+minimum Go 1.23.0, les interfaces EN/FR, huit rejeux de rendu et la capture
+sous PTY, les invariants du corpus et la compatibilité des données JSON v1
+sur fixtures isolées. Les preuves physiques P4.3.3 et les trois réserves
+P4.3.4 restent applicables.
+[Résultats et limites](docs/CLISATI_TRANSITION.md#validation-p435).
+
+Le 11 décembre 2026, le mainteneur a accepté P4.3.5 et l’ensemble des
+résultats de validation de la transition Clisati, avec leurs limites.
+P4.3 sera définitivement clôturée après intégration et publication de
+P4.3.5 sur `dev`. [Décision d’acceptation](docs/DECISIONS.md#acceptation-p435).
+
+La prochaine mission est [P5.0 — Politique Git et versionnement des releases](TODO.md#p50-politique-git-versionnement).
 
 ## Historique des jalons P0 à P2
 
@@ -651,7 +668,7 @@ Défauts connus encore au backlog :
 
 ## Vision décidée et travaux suivants
 
-**CLI-Drill — Learn the terminal by doing.** La [spécification](docs/SPEC.md)
+**Clisati — Make your terminal second nature.** La [spécification](docs/SPEC.md)
 organise un corpus vérifié en Unix & Shell Fundamentals, Keyboard Shortcuts,
 Modern CLI & macOS, avec contexte portable/BSD/macOS/GNU/Linux/tiers explicite.
 Les sessions visent cinq à dix minutes, sans détection d'outils installés.
@@ -1112,15 +1129,15 @@ périmètre des preuves physiques de la campagne arrêtée par le mainteneur.
 [Compte rendu du rendu Ghostty](docs/P3_LOT4_RENDERING_FIX.md).
 
 Le retrait fonctionnel du scan et de la génération appartient aux travaux
-P0 intégrés. Voir la [revue de cohérence](docs/P42_RELEASE_CONSISTENCY.md)
-pour l’état du candidat avant distribution et le
-[backlog de lancement](TODO.md#lancement-public-p3-p6) pour le correctif
-prioritaire, P4.3 et les travaux P5 et P6 sous l’identité Clisati.
+P0 intégrés. La revue P4.2 décrit l’état du candidat avant distribution.
+Le backlog de lancement suit P4.3 et les travaux P5 et P6 sous l’identité
+Clisati. [Revue P4.2](docs/P42_RELEASE_CONSISTENCY.md) ·
+[Backlog de lancement](TODO.md#lancement-public-p3-p6).
 
-CLI-Drill est en pré-release, sans utilisateurs externes. La
-[décision du 13 novembre](docs/DECISIONS.md#p30-compatibilite-des-preferences-en-pre-release)
-exclut la garantie de rétrogradation. La mise à niveau doit préserver les
-préférences valides et le schéma JSON v1 de progression.
+La décision de prérelease du 13 novembre exclut la garantie de
+rétrogradation. La mise à niveau doit préserver les préférences valides
+et le schéma JSON v1 de progression.
+[Décision de compatibilité](docs/DECISIONS.md#p30-compatibilite-des-preferences-en-pre-release).
 
 La licence MIT de Clisati est décidée. La mise en œuvre reste en P5 et P6,
 dont `LICENSE`, les badges EN/FR et les obligations tierces dans les

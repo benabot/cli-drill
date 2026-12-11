@@ -894,5 +894,22 @@ Le mainteneur accepte trois réserves non bloquantes :
   ouverte après le contrôle du balisage et du SVG.
   [Charte](BRAND.md#bannières-du-readme-sur-github).
 
-Le lot est accepté localement. Son intégration dans `dev` relève du
-mainteneur. P4.3.5 est la prochaine mission après cette intégration.
+Après cette acceptation, le mainteneur a intégré et publié le lot sur
+`dev` à `d32f68b`. La campagne locale P4.3.5 a vérifié la concordance
+de ce commit avec la branche distante.
+[Validation de la transition](CLISATI_TRANSITION.md#validation-p435).
+
+<a id="acceptation-p435"></a>
+
+## 2026-12-11 — Acceptation locale de P4.3.5
+
+Le mainteneur accepte P4.3.5 et l’ensemble des résultats de validation de
+la transition Clisati. L’acceptation conserve les limites documentées,
+dont l’absence d’essai interactif des complétions, la qualification native
+limitée à macOS ARM64 et les trois réserves non bloquantes héritées de
+P4.3.4. [Résultats et limites](CLISATI_TRANSITION.md#validation-p435) ·
+[Réserves P4.3.4](#acceptation-p434).
+
+P4.3 sera définitivement clôturée après intégration et publication de
+P4.3.5 sur `dev`. La prochaine mission est
+[P5.0 — Politique Git et versionnement des releases](../TODO.md#p50-politique-git-versionnement).
