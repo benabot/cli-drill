@@ -42,7 +42,9 @@ dépendances. Le binaire local qualifié sur macOS ARM64 fonctionne hors
 ligne, avec son corpus embarqué et sans shell ni outil tiers requis.
 La TUI et la capture exigent un terminal compatible en entrée et en
 sortie. Pour un entraînement textuel, utiliser `go run ./cmd/clisati train`
-depuis les sources, ou `clisati train` avec le binaire.
+depuis les sources, ou `clisati train` avec le binaire. Pour identifier un
+build, utiliser `go run ./cmd/clisati --version` ou `clisati --version`.
+Un build local affiche `dev` et le SHA Git disponible, ou `unknown`.
 
 <a id="demarrage-rapide"></a>
 
@@ -156,6 +158,9 @@ macOS ARM64 runs offline with its built-in corpus and requires no shell
 or third-party tools. The TUI and live capture require a compatible
 terminal for both input and output. For text training, run
 `go run ./cmd/clisati train` from source or `clisati train` with the binary.
+Use `go run ./cmd/clisati --version` or `clisati --version` to identify a
+build. A local build reports `dev` and its Git SHA when available, or
+`unknown`.
 
 ### Quick start
 
@@ -254,7 +259,7 @@ go vet ./...
 
 Pour proposer une correction, décrire le problème et les validations effectuées.
 To propose a fix, describe the issue and include your verification results.
-[Issues](https://github.com/benabot/clisati/issues)
+[Issues](https://github.com/benabot/clisati/issues) · [Sécurité / Security](SECURITY.md) · [CI et distribution](docs/RELEASE.md#p522-ci).
 
 [Spécification](docs/SPEC.md) · [Architecture](docs/ARCHITECTURE.md) · [Décisions](docs/DECISIONS.md) · [Backlog](TODO.md) · [Consignes](AGENTS.md)
 

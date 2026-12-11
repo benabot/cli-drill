@@ -1,0 +1,95 @@
+name: CI
+
+on:
+  push:
+    branches: ['**']
+  pull_request:
+
+permissions:
+  contents: read
+
+defaults:
+  run:
+    shell: bash
+
+concurrency:
+  group: ci-${{ github.repository }}-${{ github.ref }}
+  cancel-in-progress: true
+
+env:
+  GOTOOLCHAIN: local
+  GOWORK: 'off'
+  GOFLAGS: -mod=readonly
+
+jobs:
+  go-tests:
+    name: Go tests (${{ matrix.label }})
+    runs-on: ${{ matrix.runner }}
+    timeout-minutes: 20
+    strategy:
+      fail-fast: false
+      matrix:
+        include:
+          - label: Linux AMD64, Go 1.26
+            runner: ubuntu-24.04
+            go: '1.26.12'
+            full: false
+          - label: Linux AMD64, Go 1.27
+            runner: ubuntu-24.04
+            go: '1.27.5'
+            full: true
+          - label: macOS ARM64, Go 1.27
+            runner: macos-15
+            go: '1.27.5'
+            full: false
+    steps:
+      - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
+        with:
+          persist-credentials: false
+      - uses: actions/setup-go@d8cbb8045d7f43706b9177cceb36c1f91a6644d5 # v7.1.0
+        with:
+          go-version: ${{ matrix.go }}
+          cache: false
+      - name: Test
+        run: |
+          go version
+          go test -count=1 ./...
+      - name: Race, vet, readonly build and module integrity
+        if: matrix.full
+        run: |
+          go test -race -count=1 ./...
+          go vet ./...
+          go build -mod=readonly ./...
+          go mod verify
+
+  quality:
+    name: Source and workflow quality
+    runs-on: ubuntu-24.04
+    timeout-minutes: 25
+    steps:
+      - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
+        with:
+          persist-credentials: false
+      - uses: actions/setup-go@d8cbb8045d7f43706b9177cceb36c1f91a6644d5 # v7.1.0
+        with:
+          go-version: '1.27.5'
+          cache: false
+      - name: Install pinned tools
+        env:
+          GOBIN: ${{ runner.temp }}/clisati-tools
+        run: |
+          go install golang.org/x/vuln/cmd/govulncheck@v1.10.0
+          go install github.com/securego/gosec/v2/cmd/gosec@v2.30.0
+          go install honnef.co/go/tools/cmd/staticcheck@v0.8.2
+          go install github.com/rhysd/actionlint/cmd/actionlint@v1.7.12
+      - name: Workflow syntax, Go formatting and release guard
+        run: |
+          "$RUNNER_TEMP/clisati-tools/actionlint" -shellcheck= -pyflakes=
+          git ls-files -z '*.go' | xargs -0 gofmt -l > "$RUNNER_TEMP/unformatted"
+          cat "$RUNNER_TEMP/unformatted"
+          test ! -s "$RUNNER_TEMP/unformatted"
+          python3 -B .github/scripts/test_release_guard.py
+      - name: Source scanners
+        run: |
+          export PATH="$RUNNER_TEMP/clisati-tools:$PATH"
+          python3 -B .github/scripts/quality.py

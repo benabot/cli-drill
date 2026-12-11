@@ -18,8 +18,9 @@ disponibles le 8 décembre 2026, sont les correctifs testés. La directive
 branche minimale, et le maximum déclaré par les dépendances est 1.23.0.
 Le correctif initial exact 1.26.0 n’a pas été exécuté.
 Les preuves avec Go 1.23.0 dans la transition Clisati sont historiques.
-P5.2.1 retient Go 1.27.5 pour produire les snapshots. P5.2.2 doit
-qualifier les planchers système des artefacts avec la version de production.
+P5.2.1 retient Go 1.27.5 pour produire les snapshots. P5.2.2 utilise
+1.26.12 et 1.27.5 en CI. Les planchers système restent à qualifier
+sur des environnements correspondant à ces versions minimales.
 [Politique et historique Go](https://go.dev/doc/devel/release) ·
 [Versions téléchargeables](https://go.dev/dl/) ·
 [Directive go](https://go.dev/ref/mod#go-mod-file-go).
@@ -384,8 +385,48 @@ Le mainteneur a accepté ces résultats sur le snapshot local `-dirty`.
 Le proxy Go a servi à la compilation. L’exécution depuis l’archive a
 été vérifiée séparément avec le réseau bloqué.
 
-P5.2.2 doit qualifier les quatre cibles avec les artefacts candidats et
-compléter les scénarios d’autonomie de P5.1.1, dont Fish, SSH, les
-terminaux et les accès au stockage. S2-PORT-01 reste ouverte. P5.2.3 doit
-qualifier la distribution Apple signée et notarisée.
-[Détails de production et de contrôle](RELEASE.md).
+P5.2.2 prépare la qualification des quatre snapshots sur les runners
+ci-dessous. P5.2.3 doit qualifier la distribution Apple signée et
+notarisée. S2-PORT-01 reste ouverte.
+[Détails des artefacts](RELEASE.md).
+
+<a id="p522-native"></a>
+
+## P5.2.2 — Qualification native GitHub Actions
+
+| Archive | Runner standard GitHub | État |
+| --- | --- | --- |
+| macOS ARM64 | `macos-15` | Qualification distante en attente. Campagne locale sur macOS ARM64 27.2.1. |
+| macOS AMD64 | `macos-15-intel` | Qualification distante en attente. Inspection du format et des métadonnées en local. |
+| Linux ARM64 | `ubuntu-24.04-arm` | Qualification distante en attente. Inspection du format et des métadonnées en local. |
+| Linux AMD64 | `ubuntu-24.04` | Qualification distante en attente. Inspection du format et des métadonnées en local. |
+
+Les labels sont documentés pour les runners standard des dépôts publics.
+Chaque qualification compare l’architecture du runner, celle du processus
+et celle attendue, relève l’OS et refuse la traduction Rosetta observée.
+Les essais GitHub portent sur des VM de l’architecture cible. La campagne
+locale macOS ARM64 a utilisé une machine Apple Silicon. Le PTY injecte des
+octets et contrôle notamment les signaux, la sauvegarde et la restitution
+de `termios`. L’émulateur terminal, les touches physiques, les planchers
+OS et la candidate restent à qualifier dans leur périmètre de diffusion.
+[Documentation des runners](https://docs.github.com/en/actions/reference/runners/github-hosted-runners).
+
+Sur chaque cible, le binaire est extrait de l’archive transférée par le
+job de production. Le contrôle utilise des données temporaires sur le
+volume du runner, avec corpus EN/FR, première réponse, préférences,
+progression et permissions. Le parcours CLI tourne avec un `PATH` vide.
+Le hors-ligne repose sur `sandbox-exec` (macOS) ou un espace réseau Linux
+distinct avec boucle locale seule. Dans les deux cas, des témoins TCP
+IPv4 et IPv6 doivent réussir depuis le processus parent et échouer dans
+le confinement. Les essais PTY se déroulent dans le même confinement avec
+un `PATH` limité aux sentinelles de presse-papiers.
+
+Linux vérifie aussi le lancement sous Fish sans profils et utilise
+`strace` pendant `--version` pour relever les recherches `xclip`,
+`wl-copy` et `wl-paste`, l’absence d’exécution d’un auxiliaire et
+l’absence d’accès aux données Clisati. Des sentinelles X11 et Wayland
+couvrent également le collage sous PTY. Un client et un serveur SSH
+utilisent la boucle locale sur Linux AMD64 avec des clés de fixture.
+Le test exerce l’entraînement textuel sans PTY et l’aide avec un PTY.
+Fish sur macOS, les terminaux graphiques, les serveurs SSH externes et
+leurs réglages restent hors de cette campagne.

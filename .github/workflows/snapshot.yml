@@ -1,0 +1,132 @@
+name: Snapshot
+
+on:
+  push:
+    branches: ['**']
+
+permissions:
+  contents: read
+
+defaults:
+  run:
+    shell: bash
+
+concurrency:
+  group: snapshot-${{ github.repository }}-${{ github.ref }}
+  cancel-in-progress: true
+
+env:
+  GOTOOLCHAIN: local
+  GOWORK: 'off'
+  GOFLAGS: -mod=readonly
+  PRODUCTION_GO: '1.27.5'
+
+jobs:
+  package:
+    name: Build and verify snapshot archives
+    runs-on: ubuntu-24.04
+    timeout-minutes: 20
+    outputs:
+      artifact-id: ${{ steps.upload.outputs.artifact-id }}
+    steps:
+      - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
+        with:
+          ref: ${{ github.sha }}
+          fetch-depth: 0
+          persist-credentials: false
+      - uses: actions/setup-go@d8cbb8045d7f43706b9177cceb36c1f91a6644d5 # v7.1.0
+        with:
+          go-version: ${{ env.PRODUCTION_GO }}
+          cache: false
+      - uses: goreleaser/goreleaser-action@a4f02ab5355a589de60d917a659ce617ed19b3de # v7.3.0
+        with:
+          distribution: goreleaser
+          version: 'v2.20.6'
+          install-only: true
+      - name: Produce snapshot from the exact clean commit
+        run: |
+          revision=$(git rev-parse HEAD)
+          tree_status=$(git status --porcelain --untracked-files=all)
+          test "$revision" = "$GITHUB_SHA"
+          test -z "$tree_status"
+          goreleaser check
+          goreleaser release --snapshot
+          tree_status=$(git status --porcelain --untracked-files=all)
+          test -z "$tree_status"
+          python3 -B .github/scripts/snapshot.py dist "$GITHUB_SHA" --go "$PRODUCTION_GO"
+      - name: Upload the four archives and checksums
+        id: upload
+        uses: actions/upload-artifact@cf430e030ddbb5b0abf93d22962f4752f3646cd9 # v7.0.2
+        with:
+          name: clisati-snapshot-${{ github.run_attempt }}
+          path: |
+            dist/*.tar.gz
+            dist/checksums.txt
+          if-no-files-found: error
+          retention-days: 7
+          compression-level: 0
+
+  qualify:
+    name: Qualify snapshot (${{ matrix.target }})
+    needs: package
+    runs-on: ${{ matrix.runner }}
+    timeout-minutes: 15
+    strategy:
+      fail-fast: false
+      matrix:
+        include:
+          - target: darwin_arm64
+            runner: macos-15
+          - target: darwin_amd64
+            runner: macos-15-intel
+          - target: linux_arm64
+            runner: ubuntu-24.04-arm
+          - target: linux_amd64
+            runner: ubuntu-24.04
+    steps:
+      - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
+        with:
+          ref: ${{ github.sha }}
+          persist-credentials: false
+      - uses: actions/download-artifact@9000827ccba6bdab643e8b6fd33ac0654aef8333 # v8.0.2
+        with:
+          artifact-ids: ${{ needs.package.outputs.artifact-id }}
+          path: ${{ runner.temp }}/snapshot
+      - name: Install Linux test tools
+        if: runner.os == 'Linux'
+        run: |
+          sudo apt-get update
+          sudo apt-get install -y --no-install-recommends fish strace
+      - name: Install the Linux AMD64 SSH fixture server
+        if: matrix.target == 'linux_amd64'
+        run: |
+          sudo apt-get install -y --no-install-recommends openssh-server
+          sudo install -d -m 0755 /run/sshd
+      - name: Extract and qualify the native archive
+        env:
+          TARGET: ${{ matrix.target }}
+        run: |
+          args=()
+          if [[ "$TARGET" == linux_amd64 ]]; then
+            args+=(--ssh)
+          fi
+          python3 -B .github/scripts/qualify.py "$RUNNER_TEMP/snapshot" "$TARGET" "$GITHUB_SHA" "${args[@]}"
+
+  attest:
+    name: Attest qualified dev snapshot
+    if: github.repository == 'benabot/clisati' && github.ref == 'refs/heads/dev'
+    needs: [package, qualify]
+    runs-on: ubuntu-24.04
+    timeout-minutes: 5
+    permissions:
+      contents: read
+      id-token: write
+      attestations: write
+    steps:
+      - uses: actions/download-artifact@9000827ccba6bdab643e8b6fd33ac0654aef8333 # v8.0.2
+        with:
+          artifact-ids: ${{ needs.package.outputs.artifact-id }}
+          path: ${{ runner.temp }}/snapshot
+      - uses: actions/attest@1e69f48acb82d1966a394da916b4c1698aa569d6 # v4.2.2
+        with:
+          subject-path: ${{ runner.temp }}/snapshot/*.tar.gz

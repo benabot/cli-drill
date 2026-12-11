@@ -12,6 +12,7 @@ type CLIText struct {
 	Root, Chapters, Train, Stats, Reset, Prefs, Help, Completion           CommandText
 	ProgressFlag, DifficultyFlag, ModeFlag, AllFlag, YesFlag               string
 	EnableFlag, DisableFlag, DefaultDifficultyFlag, LanguageFlag, HelpFlag string
+	VersionFlag                                                            string
 	Usage, Commands, Flags, GlobalFlags                                    string
 	Language, DefaultDifficulty, Modules, Enabled, Disabled                string
 	PreferencesSaved, PreferencesUnchanged, ProgressReset                  string
@@ -37,6 +38,7 @@ func (c Catalog) CLI() CLIText {
 			DefaultDifficultyFlag: "définir le niveau par défaut (beginner, intermediate, advanced)",
 			LanguageFlag:          "enregistrer la langue préférée (en ou fr)",
 			HelpFlag:              "afficher l’aide de cette commande",
+			VersionFlag:           "afficher la version et le SHA de compilation",
 			Usage:                 "Utilisation", Commands: "Commandes disponibles", Flags: "Options", GlobalFlags: "Options globales",
 			Language: "Langue", DefaultDifficulty: "Difficulté par défaut", Modules: "Modules CLI (sans installation)",
 			Enabled: "activé", Disabled: "désactivé",
@@ -57,7 +59,8 @@ func (c Catalog) CLI() CLIText {
 		EnableFlag: "enable a CLI module", DisableFlag: "disable a CLI module",
 		DefaultDifficultyFlag: "set the default difficulty (beginner, intermediate, advanced)", LanguageFlag: "save the preferred language (en or fr)",
 		HelpFlag: "help for this command", Usage: "Usage", Commands: "Available Commands", Flags: "Flags", GlobalFlags: "Global Flags",
-		Language: "Language", DefaultDifficulty: "Default difficulty", Modules: "CLI modules (no installation required)",
+		VersionFlag: "show the version and build SHA",
+		Language:    "Language", DefaultDifficulty: "Default difficulty", Modules: "CLI modules (no installation required)",
 		Enabled: "enabled", Disabled: "disabled", PreferencesSaved: "Preferences saved.", PreferencesUnchanged: "Preferences unchanged.", ProgressReset: "Progress reset.",
 	}
 }

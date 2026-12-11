@@ -1144,3 +1144,33 @@ Les valeurs prévues sont les suivantes.
 
 Le correctif fait partie de P5.2.2, avec GitHub Actions, la CI multiplateforme
 et les contrôles de publication. [Backlog P5.2](../TODO.md#p521-snapshots).
+
+
+### 2026-12-11 — Intégration de P5.2.1
+
+Le mainteneur a intégré et publié P5.2.1 sur `dev` à
+`c018b74a086ff84d04bbb592c933f0164617246f`. Les archives ZIP et TAR.GZ
+servies par GitHub pour ce commit ont été ouvertes et la bannière WebP
+en est absente. La question des droits graphiques reste ouverte.
+
+### 2026-12-11 — P5.2.2, CI et autorisation de publication
+
+Deux workflows dissocient la validation des sources de la qualification
+des archives produites une seule fois par GoReleaser. Les pushes de
+branche permettent d’associer les checks au commit exact avant le
+fast-forward. Les contributions externes passent par `pull_request`
+avec un jeton en lecture. Les archives contrôlées restent dans GitHub
+Actions sept jours. La provenance GitHub est isolée sur `dev`, après
+qualification, avec les seules écritures d’attestation et OIDC.
+
+Le contrôle de publication séparé exige le tag, le SHA compilé et le
+canal explicitement autorisés. Le futur job autorisé utilisera un
+environnement GitHub protégé et un secret propre au canal. Une stable
+doit correspondre au SHA approuvé de la tête de `main` vérifiée au moment
+de publier. Le cycle obligatoire `v1.0.0-rc.1` puis `v1.0.0` s’applique.
+La capacité de publication GitHub et l’écriture éventuelle dans le tap
+stable relèveront de jobs distincts. La mission actuelle se termine après
+la préparation et les validations locales. Le mainteneur garde la main
+sur le premier push et les trois rulesets.
+[Procédure et contrôles](RELEASE.md#p522-ci) ·
+[Cycle des releases](#cycle-v1).

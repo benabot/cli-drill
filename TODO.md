@@ -14,9 +14,9 @@ et publiée sur `dev` à `7a95d2a`, puis a supprimé la branche de travail.
 P4 et la transition Clisati sont clôturées. P5.0 est intégrée et publiée
 sur `dev` à `4ba82ab`. P5.1 est acceptée, intégrée et publiée sur `dev`
 à `e6334c4` et `13a1019`. P5.1.1 est acceptée localement, intégrée et
-publiée sur `dev` à `cae098d`. P5.2.1 est acceptée localement et sera
-clôturée après intégration et publication sur `dev`. P5.2.2 est la
-prochaine mission.
+publiée sur `dev` à `cae098d`. P5.2.1 est acceptée, intégrée et
+publiée sur `dev` à `c018b74`. P5.2.2 attend la première exécution
+GitHub Actions sur la branche de travail.
 [Validation bilingue](docs/P34_BILINGUAL_VALIDATION.md) ·
 [Rapport P4.1](docs/P41_LEGACY_REFERENCES.md) ·
 [Rapport P4.2](docs/P42_RELEASE_CONSISTENCY.md).
@@ -354,7 +354,7 @@ de préparation déjà réalisées.
 | Moment | Travaux et conditions |
 | --- | --- |
 | Préparation commune | Mettre en œuvre la licence MIT choisie et qualifier les cibles de distribution, auditer les références V1, inventorier les textes et concevoir la localisation. |
-| Ordre des prochains lots | Intégrer et publier le lot accepté [P5.2.1](#p521-snapshots) sur `dev`, puis ouvrir P5.2.2. |
+| Ordre des prochains lots | Valider le commit [P5.2.2](#p522-ci) sur la branche temporaire distante, puis examiner les résultats avant intégration. |
 | Version candidate | Publier la prérelease obligatoire `v1.0.0-rc.1` à la convergence de P5.2 et P5.3. Qualifier les artefacts et canaux réels avant la stable. |
 | Lancement | La release publique bilingue exige traductions et recettes validées, binaires et installateurs vérifiés, validation de [P5.1.1](#p511-shell-independence), README fidèle, Pages et Wiki EN/FR, licence et contribution. Les annonces suivent un essai complet de découverte, d’installation et de première séance. La [publication officielle P6.6](#p66-publication-officielle) et la communication requièrent une autorisation explicite. P7 est optionnel après la première release. |
 
@@ -650,32 +650,23 @@ P5 prépare la distribution de Clisati après la clôture de P4.
 - [ ] **P5.2 — Chaîne de release.** La convergence de P5.2 et P5.3
   donne lieu à la [prérelease obligatoire](#p51-premiere-candidate).
   La publication stable suit le déroulement de P6.6.
-  - [ ] <a id="p521-snapshots"></a> **P5.2.1 — GoReleaser et snapshots.**
+  - [x] <a id="p521-snapshots"></a> **P5.2.1 — GoReleaser et snapshots.**
     Configuration OSS 2.20.6 et Go 1.27.5 éprouvées localement depuis
     `cae098d`. Quatre archives et checksums vérifiés. Parcours du binaire
-    macOS ARM64 extrait réussi sous confinement. Acceptée localement sans
-    réserve bloquante. Intégration et publication sur `dev` en attente. [Procédure et preuves](docs/RELEASE.md).
-  - [ ] **P5.2.2 — GitHub Actions, CI multiplateforme et contrôles de publication.**
-    Commencer par le correctif minimal `clisati --version` et l’accès au
-    SHA de compilation, avec des valeurs explicites pour les builds
-    locaux, snapshots, préreleases et stables.
-    [Comportement prévu](docs/DECISIONS.md#acceptation-p521).
-    Tester les branches Go 1.26 et 1.27 avec leurs correctifs maintenus.
-    Épingler les actions à leurs SHA complets, épingler les scanners,
-    analyser les dépendances, limiter les permissions et isoler les
-    accès de publication. Préparer `SECURITY.md` et les attestations
-    de provenance lorsque pertinentes. Vérifier les checks CI requis
-    et leur compatibilité avec les pushes fast-forward directs.
-    Exécuter nativement les quatre cibles, valider leurs planchers,
-    la [recette d’autonomie](docs/COMPATIBILITY.md#p511-execution),
-    les prérequis TTY et stockage, Fish, SSH et le hors-ligne. Vérifier
-    les licences et notices des artefacts réels et les archives de
-    sources GitHub. Contrôler le SemVer, la catégorie de tag, son SHA
-    résolu et l’autorisation exacte portant sur le tag et le SHA.
-    Pour une stable, vérifier le commit autorisé sur `main`. Éprouver
-    le refus des tags invalides, SHA divergents, autorisations absentes
-    et pushes de branche. Documenter contrôles statiques, permissions
-    et accès au tap, artefacts, checksums, notes et critères bloquants.
+    macOS ARM64 extrait réussi sous confinement. Acceptée, intégrée et
+    publiée sur `dev` à `c018b74`. [Preuves](docs/RELEASE.md).
+  - [ ] <a id="p522-ci"></a> **P5.2.2 — GitHub Actions, CI multiplateforme et contrôles de publication.**
+    `--version`, workflows, inspections d’archives et garde-fou testable
+    préparés. Archives de sources GitHub ZIP et TAR.GZ vérifiées à
+    `c018b74`. Le mainteneur doit pousser le commit exact sur
+    `build/p522-github-actions`, puis examiner la CI et les quatre jobs
+    natifs. Relever les noms de checks observés avant d’étudier une
+    obligation sur `dev` compatible fast-forward. Vérifier la provenance
+    sur `dev` lorsque le job d’attestation s’y exécute. Le canal privé
+    de signalement est à activer. Les planchers système et la qualification
+    des artefacts candidats restent ouverts avant diffusion.
+    [Procédure et preuves](docs/RELEASE.md#p522-ci) ·
+    [Matrice native](docs/COMPATIBILITY.md#p522-native).
   - [ ] **P5.2.3 — Signature Apple, notarisation et PKG universel.**
     Vérifier les identités Developer ID Application et Developer ID
     Installer. Signer les binaires ARM64/AMD64 avec Hardened Runtime
@@ -709,8 +700,8 @@ La release publique bilingue dépend de P3.4 et de la convergence P4 à P6.
 
 Vérifier la provenance et les droits de `docs/assets/cli-drill-hero.webp`.
 P5.2.1 l’exclut des archives binaires et des exports Git via `export-ignore`.
-En P5.2.2 ou lors de la candidate, contrôler les deux archives de sources
-effectivement fournies par GitHub avant diffusion. Si les droits ne
+P5.2.2 a contrôlé les deux archives de sources servies par GitHub pour
+`c018b74`. Refaire le contrôle pour la candidate avant diffusion. Si les droits ne
 peuvent pas être établis, traiter sa
 présence dans le dépôt public avant diffusion, sans réécriture de
 l’historique. Prévoir un retrait de l’arbre courant par commit ordinaire

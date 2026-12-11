@@ -75,7 +75,7 @@ class Capture:
 
 
 @contextlib.contextmanager
-def session(binary, difficulty="beginner", all_exercises=False, chapter_id="01-raccourcis-terminal", language=None, preferences_may_change=False):
+def session(binary, difficulty="beginner", all_exercises=False, chapter_id="01-raccourcis-terminal", language=None, preferences_may_change=False, wayland=False):
     with tempfile.TemporaryDirectory(prefix="clisati-capture-") as temp:
         progress = Path(temp) / "progress.json"
         marker = Path(temp) / "clipboard-called"
@@ -101,7 +101,8 @@ def session(binary, difficulty="beginner", all_exercises=False, chapter_id="01-r
             args,
             stdin=slave, stdout=slave, stderr=slave,
             env={"HOME": temp, "XDG_DATA_HOME": temp, "XDG_CONFIG_HOME": temp, "XDG_STATE_HOME": temp,
-                 "PATH": temp, "CLIPBOARD_SENTINEL": str(marker), "TERM": "xterm-256color", "NO_COLOR": "1"},
+                 "PATH": temp, "CLIPBOARD_SENTINEL": str(marker), "TERM": "xterm-256color", "NO_COLOR": "1",
+                 "WAYLAND_DISPLAY": "clisati-fixture" if wayland else ""},
         )
         capture = Capture(process, master, slave, progress, chapter_id)
         capture.preferences = preferences
@@ -295,10 +296,10 @@ def check_tui_full_count(binary):
     print("OK TUI: full beginner session displays Exercise 1/12")
 
 
-def check_clipboard_processes(binary):
+def check_clipboard_processes(binary, wayland=False):
     observed = {}
     for route in ("answer", "filter"):
-        with session(binary, difficulty=None, chapter_id="00-premiers-pas") as terminal:
+        with session(binary, difficulty=None, chapter_id="00-premiers-pas", wayland=wayland) as terminal:
             terminal.expect("Start training")
             terminal.send(b"\r" if route == "answer" else b"\x1b[B\r")
             if route == "answer":
@@ -664,8 +665,7 @@ def check_french_training(binary):
     print("OK FR text session: localized interface, original corpus, saved answer")
 
 
-if __name__ == "__main__":
-    binary = str(Path(sys.argv[1]).resolve())
+def run_checks(binary):
     check_cli_localization(binary)
     check_tui_language_changes(binary)
     check_french_training(binary)
@@ -682,3 +682,7 @@ if __name__ == "__main__":
     check_tui_terminal_paste(binary)
     check_guarded_tui_input(binary)
     check_guarded_text_input(binary)
+
+
+if __name__ == "__main__":
+    run_checks(str(Path(sys.argv[1]).resolve()))

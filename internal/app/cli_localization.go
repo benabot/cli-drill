@@ -54,8 +54,30 @@ func NewRootCommandWithPreferences(defaults Options) *cobra.Command {
 	return newRootCommand(defaults)
 }
 
+// NewRootCommandForArgs lets Cobra recognize a root version request before
+// reading preferences for localized help, errors, or command execution.
+func NewRootCommandForArgs(defaults Options, args []string) *cobra.Command {
+	root := newRootCommand(defaults)
+	target, flags, err := root.Find(args)
+	if err == nil && target == root && root.Version != "" && root.ParseFlags(flags) == nil {
+		version, _ := root.Flags().GetBool("version")
+		help, _ := root.Flags().GetBool("help")
+		if version && !help {
+			root.SetArgs(args)
+			return root
+		}
+	}
+	root = NewRootCommandWithPreferences(defaults)
+	root.SetArgs(args)
+	return root
+}
+
 func configureCLI(root *cobra.Command, opts *Options) {
 	text := opts.Messages.CLI()
+	root.InitDefaultVersionFlag()
+	if flag := root.Flags().Lookup("version"); flag != nil {
+		flag.Usage = text.VersionFlag
+	}
 	specs := map[string]i18n.CommandText{
 		root.Name(): text.Root, "chapters": text.Chapters, "train": text.Train,
 		"stats": text.Stats, "reset": text.Reset, "prefs": text.Prefs,

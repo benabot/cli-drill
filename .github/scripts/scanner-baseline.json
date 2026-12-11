@@ -1,0 +1,15 @@
+[
+  ["gosec", "all", "G115", "internal/app/capture_terminal_unix.go:119:34", "integer overflow conversion uintptr -> int32", "fds := [1]unix.PollFd{{Fd: int32(file.Fd()), Events: unix.POLLIN}}"],
+  ["gosec", "all", "G115", "internal/app/capture_terminal_unix.go:57:33", "integer overflow conversion uintptr -> int32", "fds := []unix.PollFd{{Fd: int32(fd), Events: unix.POLLIN}}"],
+  ["gosec", "all", "G115", "internal/tui/paste_input_unix.go:66:34", "integer overflow conversion int -> int32", "fds := [1]unix.PollFd{{Fd: int32(fd), Events: unix.POLLIN}}"],
+  ["gosec", "all", "G304", "internal/xdg/xdg.go:79:15", "Potential file inclusion via variable", "file, err := os.Open(access)"],
+  ["gosec", "all", "G602", "internal/app/capture_input.go:117:10", "slice index out of range", "prefix[i] = b"],
+  ["gosec", "all", "G703", "internal/xdg/xdg.go:57:23", "Path traversal via taint analysis: os.Lstat", "info, err := os.Lstat(path)"],
+  ["gosec", "all", "G703", "internal/xdg/xdg.go:65:22", "Path traversal via taint analysis: os.Stat", "info, err = os.Stat(path)"],
+  ["gosec", "all", "G703", "internal/xdg/xdg.go:79:22", "Path traversal via taint analysis: os.Open", "file, err := os.Open(access)"],
+  ["gosec", "darwin", "G103", "internal/storage/platform_darwin.go:25:11", "Use of unsafe calls should be audited", "uintptr(unsafe.Pointer(&attributes)), uintptr(unsafe.Pointer(&data[0])), uintptr(len(data)), 0, 0)"],
+  ["gosec", "darwin", "G103", "internal/storage/platform_darwin.go:25:49", "Use of unsafe calls should be audited", "uintptr(unsafe.Pointer(&attributes)), uintptr(unsafe.Pointer(&data[0])), uintptr(len(data)), 0, 0)"],
+  ["staticcheck", "all", "ST1005", "internal/app/root.go:48:27", "error strings should not be capitalized", "errCaptureUnavailable  = errors.New(\"Keyboard capture requires a terminal for input and output. Choose a text chapter to continue.\")"],
+  ["staticcheck", "all", "ST1005", "internal/app/root.go:48:27", "error strings should not end with punctuation or newlines", "errCaptureUnavailable  = errors.New(\"Keyboard capture requires a terminal for input and output. Choose a text chapter to continue.\")"],
+  ["staticcheck", "darwin", "SA1019", "internal/storage/platform_darwin.go:24:31", "golang.org/x/sys/unix.SYS_FGETATTRLIST is deprecated: Use libSystem wrappers instead of direct syscalls.", "_, _, errno := unix.Syscall6(unix.SYS_FGETATTRLIST, uintptr(fd),"]
+]

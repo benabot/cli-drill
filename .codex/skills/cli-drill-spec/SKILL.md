@@ -69,3 +69,16 @@ Respecter les branches atomiques et la validation humaine définies dans
 push, merge ou créer de PR sans autorisation correspondante. Ne pas déplacer,
 dupliquer ou réinstaller cette skill ; sa présence ne change pas le périmètre
 accordé par l'utilisateur.
+
+
+## CI et distribution
+
+Pour une tâche de CI ou distribution, lire [la procédure GoReleaser et
+GitHub Actions](../../../docs/RELEASE.md) et
+[les qualifications](../../../docs/COMPATIBILITY.md#p522-native).
+Valider le binaire extrait des archives réellement produites. Préserver
+les sorties de `dist/` pour les recettes locales, distinguer inspection
+croisée, exécution native et PTY, et vérifier le confinement réseau par
+des témoins. Le mainteneur pousse le commit exact pour lancer la recette
+distante. L’acceptation, les protections GitHub, les tags et la
+publication suivent les décisions du dépôt.

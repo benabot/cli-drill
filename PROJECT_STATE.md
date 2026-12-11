@@ -342,7 +342,7 @@ reste ouverte. La qualification définitive de l’autonomie des artefacts
 est obligatoire avant la diffusion de `v1.0.0-rc.1`.
 [Cycle de la première release](docs/DECISIONS.md#cycle-v1).
 
-## P5.2.1 — Acceptée localement, intégration et publication en attente
+## P5.2.1 — Acceptée, intégrée et publiée
 
 Sur `build/p521-goreleaser` à partir de `cae098d`, GoReleaser OSS 2.20.6
 et Go 1.27.5 ont produit sans tag les quatre archives macOS et Linux
@@ -354,18 +354,37 @@ capture sous PTY avec restauration du terminal. Ces essais se sont
 déroulés sous confinement macOS avec témoins de refus. Le snapshot
 porte le SHA de base et le suffixe `-dirty`.
 
-L’ancienne bannière WebP est exclue des archives binaires et des exports
-Git utilisant la nouvelle règle `export-ignore`. Les archives de
-sources GitHub, les qualifications natives restantes et la CI relèvent
-de P5.2.2. La signature, la notarisation et le PKG macOS relèvent de
-P5.2.3. Le mainteneur accepte P5.2.1 localement, sans réserve bloquante.
-Le recours au proxy Go pour compléter le cache de compilation est
-accepté. L’autonomie à l’exécution a été vérifiée séparément sous
-confinement. L’intégration et la publication sur `dev` clôtureront le lot.
-P5.2.2 débutera par le correctif minimal pour `clisati --version` et le
-SHA de compilation. [Acceptation](docs/DECISIONS.md#acceptation-p521).
-[Procédure et preuves](docs/RELEASE.md) ·
-[Qualifications restantes](docs/COMPATIBILITY.md#snapshot-p521).
+Le mainteneur a accepté et publié P5.2.1 sur `dev` à
+`c018b74a086ff84d04bbb592c933f0164617246f` le 11 décembre 2026.
+Les archives binaires et les deux archives de sources GitHub de ce commit
+excluent l’ancienne bannière WebP. La provenance et les droits de la
+ressource restent à confirmer. [Acceptation](docs/DECISIONS.md#acceptation-p521) ·
+[Contrôles des archives](docs/RELEASE.md#archives-de-sources-et-bannière-webp).
+
+## P5.2.2 — CI et qualification préparées localement
+
+`clisati --version` affiche l’identifiant du build et le SHA Go sans accéder
+aux données utilisateur. Deux workflows préparent les tests Go, la qualité,
+la production snapshot et la qualification des quatre archives transférées
+entre jobs. Le garde-fou de publication est testé sur des dépôts de
+fixture et reste indépendant des workflows. Le job d’attestation est
+réservé aux snapshots qualifiés de `dev`. Le formulaire privé décrit dans
+[SECURITY.md](SECURITY.md) reste à activer.
+
+Sur macOS ARM64 27.2.1, la suite Go a réussi avec les deux correctifs
+maintenus. Le snapshot local `-dirty` a passé l’inspection des quatre
+archives et la qualification native macOS ARM64 avec confinement vérifié.
+Les versions GoReleaser de candidate et de stable ont été éprouvées
+sur des tags synthétiques. Les scanners, actionlint et les refus du
+garde-fou ont réussi dans leur périmètre documenté.
+
+La première validation GitHub Actions doit porter sur le commit exact de
+la branche temporaire poussée par le mainteneur. L’acceptation P5.2.2 et
+les éventuels checks obligatoires dépendent de l’examen de ce run. Les
+planchers système, S2-PORT-01, la qualification de la candidate et la
+distribution Apple signée restent ouverts.
+[Procédure et validations](docs/RELEASE.md#p522-ci) ·
+[Matrice](docs/COMPATIBILITY.md#p522-native).
 
 ## Historique des jalons P0 à P2
 

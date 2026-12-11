@@ -31,6 +31,7 @@ type Options struct {
 	AllExercises       bool
 	Messages           i18n.Catalog
 	PreferencesPath    string
+	Version            string
 	initialPreferences *preferences
 	preferencesError   error
 	dataDirectory      xdg.DataDirectory
@@ -55,7 +56,8 @@ func NewRootCommand(defaultFS fs.FS) *cobra.Command {
 
 func newRootCommand(opts Options) *cobra.Command {
 	root := &cobra.Command{
-		Use: "clisati",
+		Use:     "clisati",
+		Version: opts.Version,
 		RunE: func(cmd *cobra.Command, args []string) error {
 			runOpts := commandOptions(cmd, opts)
 			if err := checkTUITerminal(runOpts); err != nil {

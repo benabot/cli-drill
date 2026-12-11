@@ -2,25 +2,26 @@
 
 ## Produire un snapshot local
 
-P5.2.1 utilise **GoReleaser OSS 2.20.6** et **Go 1.27.5**. Le module
-déclare Go 1.26.0. `GOTOOLCHAIN=local` utilise le Go installé, sans
-téléchargement automatique de toolchain. Vérifier les versions au début
-de la campagne. Depuis la racine du dépôt, avec `dist/` absent :
+La chaîne utilise **GoReleaser OSS 2.20.6** et **Go 1.27.5**. Le module
+déclare Go 1.26.0. `GOTOOLCHAIN=local` sélectionne le Go installé.
+Depuis la racine du dépôt, créer une configuration temporaire pour
+conserver tout snapshot déjà présent dans `dist/`.
 
 ```sh
-GOTOOLCHAIN=local go version
+export GOTOOLCHAIN=local GOWORK=off GOFLAGS=-mod=readonly
+go version
 goreleaser --version
-goreleaser check
-goreleaser release --snapshot
+snapshot_dir=$(mktemp -d)
+printf 'dist: "%s/output"\n' "$snapshot_dir" > "$snapshot_dir/goreleaser.yaml"
+cat .goreleaser.yaml >> "$snapshot_dir/goreleaser.yaml"
+goreleaser check -f "$snapshot_dir/goreleaser.yaml"
+goreleaser release --snapshot -f "$snapshot_dir/goreleaser.yaml"
 ```
 
-Examiner `dist/` s’il existe. Déplacer les sorties à conserver avant de
-relancer la production. `--clean` supprime la totalité du dossier `dist/`
-et s’utilise uniquement lorsque le contenu a été inspecté et peut être
-supprimé. `dist/` est déjà ignoré par Git. Les quatre archives et le
-fichier `checksums.txt` constituent le lot de distribution local. Les
-binaires intermédiaires et fichiers JSON/YAML produits par GoReleaser
-servent à la construction et à l’inspection.
+Les quatre archives et `checksums.txt` constituent le lot à qualifier.
+Les binaires intermédiaires et fichiers JSON/YAML servent à la construction.
+GitHub Actions produit dans `dist/` sur un checkout neuf. `--clean`
+supprime toute sortie du dossier configuré.
 
 La [configuration](../.goreleaser.yaml) est au format 2 et référence le
 schéma `v2.20.6`. Les builds de `./cmd/clisati` sont en mode modules
@@ -32,16 +33,21 @@ bit à bit entre hôtes ou entre reconstructions n’a pas été vérifiée.
 
 | Type | Identifiant | Usage |
 | --- | --- | --- |
+| Local | `dev` | Développement depuis les sources. SHA Git via Go, ou `unknown`. |
 | Snapshot | `0.0.0-snapshot.<SHA complet>` suivi de `-dirty` si l’arbre a des changements | Sortie locale de test, possible sans tag. `-dirty` indique que le SHA seul ne suffit pas à reproduire cette sortie. |
 | Candidate | `v1.0.0-rc.1` | Première prérelease obligatoire, à la convergence de P5.2 et P5.3, sur le SHA explicitement autorisé. |
 | Stable | `v1.0.0` | Publication après validation de la candidate, sur le commit autorisé de `main`. |
 
+`clisati --version` affiche `clisati version <identifiant> (SHA <révision>)`
+avec le SHA `vcs.revision` intégré par Go. GoReleaser injecte le même
+identifiant que celui du nom de l’archive. Hors snapshot l’identifiant
+est le tag complet, avec un seul `v`. L’affichage est commun aux deux
+langues, avec l’option décrite dans l’aide EN/FR. Le chemin version
+intervient avant l’accès aux préférences, à la progression et à la TUI.
+
 `--snapshot` exclut les étapes de publication. La configuration désactive
-aussi GitHub Releases et ne configure aucun tap Homebrew. La production du
-snapshot ne nécessite aucun jeton de publication ni certificat. Clisati
-ne fournit actuellement pas d’option `--version`. Le correctif minimal
-ouvrira P5.2.2 et affichera la version et le SHA de compilation selon le
-type de build. [Valeurs prévues](DECISIONS.md#acceptation-p521) ·
+aussi GitHub Releases avec `release.disable: true`. La recette ne demande
+ni tap Homebrew, ni jeton de publication, ni certificat.
 [Cycle de distribution](DECISIONS.md#cycle-v1).
 
 ## Vérifier les archives
@@ -54,8 +60,9 @@ sont archivés avec un propriétaire et un groupe `root`, sans chemin
 du poste de compilation. BSD et Windows sont hors de cette matrice.
 
 ```sh
-(cd dist && shasum -a 256 -c checksums.txt)
-tar -tvf dist/clisati_*_darwin_arm64.tar.gz
+# Ajouter --dirty si l’arbre de construction était modifié.
+python3 -B .github/scripts/snapshot.py "$snapshot_dir/output" "$(git rev-parse HEAD)" --go 1.27.5
+python3 -B .github/scripts/qualify.py "$snapshot_dir/output" darwin_arm64 "$(git rev-parse HEAD)"
 ```
 
 Le 11 décembre 2026, `goreleaser check` et la production ont réussi sur
@@ -92,31 +99,168 @@ lecture Homebrew ont réussi. [Résultats et limites par cible](COMPATIBILITY.md
 
 ## Archives de sources et bannière WebP
 
-L’ancienne bannière n’est incluse dans aucune archive binaire. La règle
-`export-ignore` de [`.gitattributes`](../.gitattributes) a exclu la bannière
-en ZIP et TAR.GZ dans `git archive --worktree-attributes HEAD`. À titre de
-contrôle, `git archive HEAD` inclut encore le fichier car la règle est
-locale à ce stade. GoReleaser ne génère pas d’archive de sources dans ce
-lot. GitHub génère séparément les liens **Source code (zip)** et **Source
-code (tar.gz)**. En P5.2.2 ou lors de la candidate, obtenir les deux
-archives de GitHub pour la révision retenue et vérifier effectivement
-l’absence de la bannière avant diffusion. Le suivi des droits graphiques
-reste ouvert. [Suivi de la bannière](../TODO.md#p51-banniere-webp) ·
-[Archives de sources GitHub](https://docs.github.com/en/repositories/working-with-files/using-files/downloading-source-code-archives) ·
-[`git archive`](https://git-scm.com/docs/git-archive.html).
+Les distributions binaires GoReleaser excluent l’ancienne bannière WebP
+et la génération d’archives de sources GoReleaser est désactivée. GitHub
+produit ses propres archives ZIP et TAR.GZ. Le 11 décembre 2026, les
+archives ci-dessous ont été téléchargées et ouvertes, chacune avec 231
+entrées sous la racine du SHA exact. Le fichier `.gitattributes` est présent
+et `docs/assets/cli-drill-hero.webp` est absent dans les deux formats.
 
-## Qualifications suivantes
+| Format à `c018b74a086ff84d04bbb592c933f0164617246f` | SHA-256 observé |
+| --- | --- |
+| [ZIP](https://codeload.github.com/benabot/clisati/zip/c018b74a086ff84d04bbb592c933f0164617246f) | `dfc6423b47213aa063e1d7c28924deff876bff69209f6a5b2574112ce38f168b` |
+| [TAR.GZ](https://codeload.github.com/benabot/clisati/tar.gz/c018b74a086ff84d04bbb592c933f0164617246f) | `7f3fdb4fc07354632a9fc106186f03354172cbb7c0bda0f27c02724f716ecc17` |
 
-P5.2.2 prépare la CI Go minimale et stable, les actions épinglées à leurs
-SHA complets, les scanners, les permissions minimales, `SECURITY.md`, les
-attestations pertinentes et le contrôle de l’autorisation exacte du tag
-et du SHA. Les exécutions natives des snapshots macOS AMD64 et Linux
-ARM64/AMD64 restent à réaliser, de même que les qualifications de la
-candidate sur les quatre cibles, les planchers et les essais d’autonomie
-restants, dont la réserve S2-PORT-01. P5.2.3 couvre la signature Apple, la
-notarisation et le PKG universel. [Backlog P5.2](../TODO.md#p521-snapshots).
+Contrôler de nouveau les deux formats sur la candidate. La présence de
+la ressource dans l’arbre public et sa provenance restent deux sujets
+ouverts. [Suivi](../TODO.md#p51-banniere-webp) ·
+[Archives de sources GitHub](https://docs.github.com/en/repositories/working-with-files/using-files/downloading-source-code-archives).
 
-[Démarrage GoReleaser](https://goreleaser.com/getting-started/quick-start/) ·
-[Schéma v2.20.6](https://github.com/goreleaser/goreleaser/blob/v2.20.6/www/static/schema.json) ·
-[Archives GoReleaser](https://goreleaser.com/customization/package/archives/) ·
-[Snapshots GoReleaser](https://goreleaser.com/customization/publish/snapshots/).
+<a id="p522-ci"></a>
+
+## P5.2.2 — CI, snapshots et qualification
+
+| Workflow | Déclencheurs | Périmètre |
+| --- | --- | --- |
+| [CI](../.github/workflows/ci.yml) | Push de branche, dont les branches de travail et `dev`, et `pull_request` | `go test -count=1 ./...` avec Go 1.26.12 et 1.27.5 sur Ubuntu AMD64, et 1.27.5 sur macOS ARM64. Ubuntu AMD64 en Go 1.27.5 ajoute `go test -race -count=1 ./...`, `go vet ./...`, `go build -mod=readonly ./...` et `go mod verify`. Le job qualité centralise les scanners, le formatage, les workflows et les fixtures d’autorisation. |
+| [Snapshot](../.github/workflows/snapshot.yml) | Push de branche | Un build sur Ubuntu AMD64 part du SHA exact et exige un arbre propre. Après `goreleaser check`, `goreleaser release --snapshot` produit et vérifie les quatre cibles. Les jobs natifs téléchargent par ID d’artefact et extraient les binaires de ce lot. |
+
+Les deux workflows annulent les exécutions précédentes sur la même ref
+et fixent des limites par job. `pull_request` contrôle les contributions
+externes sans secret de publication. Les checkouts ne persistent pas
+leurs identifiants. Le jeton reçoit `contents: read`. Le lot Actions
+contient les quatre `.tar.gz` et leurs sommes SHA-256, avec une
+conservation de sept jours. Le binaire Go, ses notices, les permissions
+et formats sont vérifiés dans la production, puis le nom de version, le
+SHA affiché et les parcours natifs sur chacun des quatre runners.
+[Qualifications natives](COMPATIBILITY.md#p522-native) ·
+[Recommandations GitHub Actions](https://docs.github.com/en/actions/reference/security/secure-use).
+
+Les versions Go 1.26.12 et 1.27.5 figuraient comme correctifs maintenus le
+11 décembre 2026. Go 1.26.0 reste le plancher du module, Go 1.27.5 la
+toolchain de production. Les références suivantes ont été résolues dans
+les dépôts officiels jusqu’à leur commit. [Versions Go](https://go.dev/dl/) ·
+[GoReleaser OSS 2.20.6](https://github.com/goreleaser/goreleaser/releases/tag/v2.20.6).
+
+| Action | Version | SHA épinglé |
+| --- | --- | --- |
+| `actions/checkout` | v7.0.1 | `3d3c42e5aac5ba805825da76410c181273ba90b1` |
+| `actions/setup-go` | v7.1.0 | `d8cbb8045d7f43706b9177cceb36c1f91a6644d5` |
+| `goreleaser/goreleaser-action` | v7.3.0 | `a4f02ab5355a589de60d917a659ce617ed19b3de` |
+| `actions/upload-artifact` | v7.0.2 | `cf430e030ddbb5b0abf93d22962f4752f3646cd9` |
+| `actions/download-artifact` | v8.0.2 | `9000827ccba6bdab643e8b6fd33ac0654aef8333` |
+| `actions/attest` | v4.2.2 | `1e69f48acb82d1966a394da916b4c1698aa569d6` |
+
+### Scanners et diagnostics revus
+
+`actionlint` **v1.7.12** vérifie la syntaxe et les expressions Actions.
+`govulncheck` **v1.10.0**, `gosec` **v2.30.0** et Staticcheck **2026.2.2**
+(module **v0.8.2**) sont installés avec `go install ...@version` par la CI.
+[Le script qualité](../.github/scripts/quality.py) analyse Linux et Darwin
+AMD64 en mode CGO désactivé et échoue sur les erreurs d’analyse et les
+nouveaux diagnostics. Le relevé exact de [la base de scanners](../.github/scripts/scanner-baseline.json)
+fixe la cible, la règle, l’emplacement, le diagnostic et la ligne de source.
+Toute modification de ce périmètre demande une revue.
+
+| Diagnostic visible | Justification et portée |
+| --- | --- |
+| `GO-2026-5024` | `x/sys@v0.30.0`, niveau module seulement, plateforme Windows hors diffusion. Toute remontée au niveau paquet ou symbole fait échouer le contrôle. Le catalogue OSV reste actualisé en ligne. |
+| G115, trois emplacements | Conversion de descripteurs de fichiers du système vers le champ signé de `pollfd`, sur les parcours TTY et de collage. Le descripteur est fourni par l’OS. |
+| G602, un emplacement | L’écriture du préfixe de capture est dominée par le test `i < len(prefix)`. |
+| G103, deux emplacements, et SA1019, Darwin seulement | Pointeurs vers les buffers du syscall de lecture de métadonnées ACL de l’adaptateur Darwin, utilisé pour refuser une écriture quand la sécurité ne peut pas être établie. La dépréciation de ce syscall reste visible. |
+| G304 et G703, quatre emplacements | Les chemins synthétisés sous la base XDG/HOME sélectionnée par l’utilisateur sont examinés volontairement par `Lstat`, `Stat` ou l’ouverture en lecture de `/.` pour vérifier un dossier et sa traversée. Cette vérification ne donne pas accès à un fichier arbitraire via une réponse d’exercice. Elle relève du modèle local de confiance d’APP-06 et des garanties S2. |
+| ST1005, deux diagnostics au même emplacement | Phrase anglaise historique de capture clavier, conservée avec sa casse et sa ponctuation en tant que diagnostic utilisateur. |
+
+Les différences de couverture et les alertes historiques sont décrites
+dans les [preuves S3](CLIPBOARD_SAFETY.md#vérification),
+[l’audit](SECURITY_AUDIT.md) et le [contrat XDG](CLISATI_TRANSITION.md#politique-xdg-et-correction-app-06).
+P5.2.2 reprend aussi les emplacements présents à `c018b74` qui dépassent
+le relevé S3, sans changer le code de stockage ni élargir l’exception à
+une famille de règles.
+
+### Garde-fou de publication préparatoire
+
+`python3 -B .github/scripts/test_release_guard.py` vérifie les catégories
+SemVer, y compris les identifiants de prérelease et les métadonnées, ainsi
+que la résolution d’un tag léger et d’un tag annoté dans des dépôts
+synthétiques. Les refus couvrent un tag invalide, un snapshot, un SHA
+différent, des autorisations absentes ou divergentes, un push de branche,
+une stable hors du commit de `main` et une candidate demandant le canal
+Homebrew stable.
+
+[Le garde-fou](../.github/scripts/release_guard.py) vérifie séparément le
+ref d’événement, le SHA attendu, le SHA compilé, le tag résolu et le
+checkout. Pour une stable, il exige la concordance avec
+`refs/remotes/origin/main`. Le futur appelant devra rafraîchir cette ref
+depuis le dépôt officiel, refuser une construction modifiée et tirer le
+SHA compilé des métadonnées vérifiées de l’artefact qualifié.
+
+Le mécanisme prévu utilise des environnements protégés distincts pour
+GitHub Releases et le tap stable, limités aux tags autorisés. Le
+mainteneur configurera pour le canal concerné le secret d’environnement
+`CLISATI_RELEASE_AUTHORIZATION` sous la forme
+`<tag> <SHA complet> <github|homebrew-stable>`, puis le retirera après le
+run autorisé. Le workflow de confiance transmettra les valeurs
+d’événement GitHub et les métadonnées qualifiées sans les interpoler dans
+un script. Sur ce dépôt public, GitHub permet aussi des approbateurs
+d’environnement. Avec un seul mainteneur, l’exigence anti-auto-approbation
+supposerait un deuxième approbateur. Le couple exact approuvé et le canal
+sont contrôlés même en présence d’une approbation d’environnement.
+
+La construction garde `contents: read`. Le futur job GitHub Releases
+recevra `contents: write` seulement dans son propre périmètre. Une future
+écriture dans le tap utilisera une identité distincte limitée à ce dépôt,
+après autorisation pour le canal stable. Aucun job de publication
+n’appelle le garde-fou dans cette livraison. La candidate
+`v1.0.0-rc.1` doit être publiée et acceptée avant `v1.0.0`.
+[Environnements et secrets GitHub](https://docs.github.com/en/actions/reference/workflows-and-actions/deployments-and-environments).
+
+### Attestation et première validation distante
+
+Le job d’attestation s’exécute après les quatre qualifications, uniquement
+sur `dev` dans le dépôt public `benabot/clisati`. Il atteste les quatre
+archives téléchargées dans le même workflow, sans checkout. Ses
+permissions supplémentaires sont `id-token: write` et
+`attestations: write`. GitHub fournit ce mécanisme aux dépôts publics.
+L’attestation associe le digest à la provenance GitHub Actions. La
+sécurité du code, la signature Apple et la reproductibilité bit à bit
+s’évaluent séparément. Après un premier run sur `dev`, vérifier les
+archives téléchargées avec `gh attestation verify <archive> -R benabot/clisati`.
+[Attestations GitHub](https://docs.github.com/en/actions/how-tos/secure-your-work/use-artifact-attestations/use-artifact-attestations).
+
+### Campagne locale du 11 décembre 2026
+
+| Contrôle | Résultat observé |
+| --- | --- |
+| Go sur macOS ARM64 27.2.1 (26B131) | Tests complets avec Go 1.26.12 et 1.27.5. Race, vet, build readonly et vérification des modules réussis avec 1.27.5. Formatage conforme. |
+| Version | Builds locaux `dev` avec SHA Git et `unknown` vérifiés. Correspondance archive, tag et version affichée pour `v1.0.0-rc.1` et `v1.0.0` vérifiée sur des tags de fixture dans un dépôt temporaire, publication désactivée. |
+| GoReleaser et archives | `check`, snapshot local `-dirty`, quatre sommes SHA-256, modes, formats, métadonnées et 23 modules vérifiés. Production dans un dossier temporaire et anciennes sommes de `dist/` revérifiées. |
+| Binaire macOS ARM64 extrait | Version, aides et corpus EN/FR, première séance, progression, préférences et modes réussis. Suite PTY sous `sandbox-exec`, restitution de `termios`, témoins IPv4/IPv6 et lancements `sh`, Bash et Zsh validés. |
+| Qualité et garde-fou | Actionlint et ShellCheck locaux, analyses de sources Linux/Darwin AMD64, et tests des refus et acceptations synthétiques réussis. Aucun nouveau diagnostic hors des exceptions documentées. |
+
+### Déclencher le premier run
+
+Une fois le commit créé par le mainteneur sur
+`build/p522-github-actions`, les commandes suivantes poussent ce commit
+et listent ses exécutions. L’aide Git locale ou l’onglet Actions permet de
+suivre leurs résultats.
+
+```sh
+git rev-parse HEAD
+git push -u origin build/p522-github-actions
+gh run list --branch build/p522-github-actions --commit "$(git rev-parse HEAD)"
+```
+
+Les trois rulesets existants demeurent actifs. Une fois les deux workflows
+réussis sur le SHA exact de la branche temporaire, relever les vrais
+noms et sources des checks. Examiner alors avec le mainteneur une règle
+de checks sur `dev`, sans règle imposant une PR. L’intégration fast-forward
+doit porter sur le même SHA vert. Si la tête de `dev` a changé et que le
+commit d’intégration diffère, valider ce nouveau SHA sur une branche
+temporaire avant tout push dans `dev`. Les réglages GitHub viennent après
+la preuve distante et relèvent du mainteneur.
+[Checks de rulesets](https://docs.github.com/en/repositories/configuring-branches-and-merges-in-your-repository/managing-rulesets/available-rules-for-rulesets#require-status-checks-to-pass-before-merging).
+
+P5.2.2 attend la première qualification distante. P5.2.3 couvre signature
+Apple, notarisation et PKG universel. Les planchers système, S2-PORT-01 et
+la qualification de la candidate restent ouverts.
